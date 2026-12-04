@@ -31,12 +31,14 @@
 
 ---
 
-## 3. Verified RC Metrics (Updated on Step 8 Seal)
+## 3. Verified RC Metrics (Final Step 8 Seal)
 
-- **Android Unit Tests & Lint:** Pending final Step 7 run (`161` JUnit suites targeted)
-- **Physical Pixel 11 Pro XL UI Tests:** Pending final Step 7 run (`193` UI tests targeted)
-- **Android Release Artifacts (`1.0.0`):** Pending final Step 7 build
-- **Offline PWA (`mtm-offline-pwa-1.0.0.zip`):** `21` entries, `56,123` B, `11/11` Node tests, SW cache `mtm-universal-vault-v12`
-- **MV3 WebExtensions:** Chromium `20,140` B, Firefox `20,211` B, `2/2` Node tests, Safari macOS Release verified
+- **Android Unit Tests & Lint:** `161` JUnit suites / `466` tests passed (`0` failures, `0` errors), `lintDebug` & `lintVitalRelease` `0` Fatal/Error findings
+- **Physical Pixel 11 Pro XL UI Tests (`org.solfecraft.musictheory`):** `193 / 193` passed (`OK (193 tests)` in `260.85s`), 4 Phase 9 visual screenshots verified across Midnight, Sheet Light, Dyslexia Pastel, and E-Ink themes, cold start `1,167 ms` (`0` crashes)
+- **Android Release Artifacts (`1.0.0`):**
+  - `app-release.aab`: `11,002,252` B (`10.49 MiB`), SHA-256 `eb6d88ab414f838c46d1421ccb21ff9c8b4abffc8efb84907a78da26c1ee3921`, `pii_hits=0`, `custom_so=[]`, `elf64_non16k=[]`
+  - `app-release-unsigned.apk`: `4,245,530` B (`4.05 MiB`), SHA-256 `9308df19180424188fd9ffccdeaf8e371dea5c8167cbcaaeb5f0595570287869`, `pii_hits=0`, `custom_so=[]`, `elf64_non16k=[]`
+- **Offline PWA (`mtm-offline-pwa-1.0.0.zip`):** `21` entries, `56,123` B, `11/11` Node tests, live Service Worker cache `mtm-universal-vault-v12` (`21` cached shell files, `0` console errors)
+- **MV3 WebExtensions:** Chromium `20,140` B, Firefox `20,211` B, `2/2` Node tests, Safari macOS Release `xcodebuild` (`** BUILD SUCCEEDED **`)
 - **Desktop POSIX JVM (`mtm-universal-vault-cli-1.0.0.jar`):** `16` entries, `46,820` B
 - **Apple Swift 6 Core:** `2/2` XCTest passing + `PrivacyInfo.xcprivacy` verified

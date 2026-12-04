@@ -44,7 +44,7 @@ object SchoolBandTransposerEngine {
     fun transposeForInstrument(
         instrument: SchoolBandInstrument,
         concertPitchClass: Int = 10, // Concert Bb
-        concertMidiMelody: List<Int> = listOf(58, 60, 62, 65)
+        concertMidiMelody: List<Int> = listOf(62, 65, 67, 70)
     ): BandTransposedPart {
         val concertPc = ((concertPitchClass % 12) + 12) % 12
         val writtenPc = (concertPc + instrument.writtenSemitoneShift) % 12
@@ -61,7 +61,7 @@ object SchoolBandTransposerEngine {
 
     fun buildEnsembleSheet(
         concertPitchClass: Int = 10, // Concert Bb
-        concertMidiMelody: List<Int> = listOf(58, 60, 62, 65)
+        concertMidiMelody: List<Int> = listOf(62, 65, 67, 70)
     ): BandEnsembleSheet {
         val concertLabel = noteName(concertPitchClass)
         val clar = transposeForInstrument(SchoolBandInstrument.CLARINET_BB, concertPitchClass, concertMidiMelody)

@@ -34,4 +34,5 @@
 - **Data Collected:** None (`0` data types)
 - **Data Shared:** None (`0` third parties)
 - **Network / Mic / Bluetooth / Camera / Calendar Permissions:** None declared
+- **Verified Android Release Binaries (`1.0.0`):** `app-release.aab` (`11,002,252` B / `10.49 MiB`, SHA-256 `eb6d88ab414f838c46d1421ccb21ff9c8b4abffc8efb84907a78da26c1ee3921`) and `app-release-unsigned.apk` (`4,245,530` B / `4.05 MiB`, SHA-256 `9308df19180424188fd9ffccdeaf8e371dea5c8167cbcaaeb5f0595570287869`) — both verified `pii_hits=0`, `custom_so=[]`, `elf64_non16k=[]`.
 - **Strict Auditor Gate (`audit_project.py --strict`):** Verified `0 error(s), 0 warning(s)` across GitHub, Android, iOS, CWS Chromium `.zip` (with authorized store-only attribution), and Android Release APK in Step 8.
