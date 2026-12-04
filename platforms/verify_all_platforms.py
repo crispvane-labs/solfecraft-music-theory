@@ -14,6 +14,24 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATFORMS = os.path.join(ROOT, "platforms")
 
+
+def resolve_java() -> str:
+    jh = os.environ.get("JAVA_HOME", "").strip()
+    if jh:
+        cand = os.path.join(jh, "bin", "java")
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    hb = "/opt/homebrew/opt/openjdk@21/bin/java"
+    if os.path.isfile(hb) and os.access(hb, os.X_OK):
+        return hb
+    found = shutil.which("java")
+    if found:
+        return found
+    raise FileNotFoundError("Unable to locate Java 17+ runtime")
+
+
+JAVA_BIN = resolve_java()
+
 EXPECTED_ROOT = "186440d4af16b315b20656ef899cd44eb0ed2bf1031df8884c8fae2eb027c7ff"
 EXPECTED_PHASE1_PARITY = "H|B|D-Dur|ハ|嬰ヘ|crotchet|C-sharp half-diminished seventh|Đ7|1,6,15|5,9"
 EXPECTED_PHASE2_PARITY = "Em|G/B|-9|36|7|F/A|Am7-D7-Gmaj7|MThd|Ta-ka-di-mi|Ti-ri-ti-ri|8/16|vi->ii"
@@ -58,7 +76,7 @@ def verify_six_runtime_roots() -> None:
     assert_true(ext_root == EXPECTED_ROOT, f"WebExtension root mismatch: {ext_root}")
 
     jvm_out = subprocess.check_output(
-        ["/opt/homebrew/opt/openjdk@21/bin/java", "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli"],
+        [JAVA_BIN, "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli"],
         text=True,
     )
     m = re.search(r"JVM_STARTER_VAULT_MERKLE_ROOT=([0-9a-f]{64})", jvm_out)
@@ -104,7 +122,7 @@ def verify_cross_runtime_json_interop() -> None:
         text=True,
     )
     java_json = subprocess.check_output(
-        ["/opt/homebrew/opt/openjdk@21/bin/java", "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli", "--export"],
+        [JAVA_BIN, "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli", "--export"],
         text=True,
     )
 
@@ -120,7 +138,7 @@ def verify_cross_runtime_json_interop() -> None:
     # Verify Java accepts both PWA and WebExtension exports
     for label in ("pwa", "webext", "java"):
         out = subprocess.check_output(
-            ["/opt/homebrew/opt/openjdk@21/bin/java", "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli", "--verify", files[label]],
+            [JAVA_BIN, "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli", "--verify", files[label]],
             text=True,
         )
         assert_true(f"VERIFIED_OK root={EXPECTED_ROOT}" in out, f"Java failed verifying {label}: {out}")
@@ -250,8 +268,9 @@ def verify_manifests_and_assets() -> None:
 
 def _load_sensitive_developer_tokens() -> set[str]:
     dyn_tokens: set[str] = set()
-    cur_user = os.environ.get("USER") or getpass.getuser()
-    if cur_user and len(cur_user) >= 3:
+    generic_ci_users = {"runner", "root", "ubuntu", "github", "actions", "vscode", "admin", "user", "nobody"}
+    cur_user = (os.environ.get("USER") or getpass.getuser() or "").strip()
+    if cur_user and len(cur_user) >= 3 and cur_user.lower() not in generic_ci_users:
         dyn_tokens.add(cur_user.lower())
     local_attr_path = os.path.join(PLATFORMS, "webextension-mv3/store-attribution.local.json")
     if os.path.isfile(local_attr_path):
@@ -344,7 +363,7 @@ def verify_phase1_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase1-check",
@@ -410,7 +429,7 @@ def verify_phase2_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase2-check",
@@ -476,7 +495,7 @@ def verify_phase3_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase3-check",
@@ -542,7 +561,7 @@ def verify_phase4_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase4-check",
@@ -608,7 +627,7 @@ def verify_phase5_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase5-check",
@@ -674,7 +693,7 @@ def verify_phase6_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase6-check",
@@ -740,7 +759,7 @@ def verify_phase7_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase7-check",
@@ -806,7 +825,7 @@ def verify_phase8_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase8-check",
@@ -872,7 +891,7 @@ def verify_phase9_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
 
     jvm_out = subprocess.check_output(
         [
-            "/opt/homebrew/opt/openjdk@21/bin/java",
+            JAVA_BIN,
             "-cp", os.path.join(java_dir, "out"),
             "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
             "--phase9-check",
@@ -935,7 +954,7 @@ def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) ->
     jar_path = os.path.join(PLATFORMS, "desktop-posix-jvm/dist/mtm-universal-vault-cli-1.0.0.jar")
     assert_true(os.path.isfile(jar_path), f"Missing portable Desktop JAR: {jar_path}")
     jar_out = subprocess.check_output(
-        ["/opt/homebrew/opt/openjdk@21/bin/java", "-jar", jar_path, "--phase9-check"],
+        [JAVA_BIN, "-jar", jar_path, "--phase9-check"],
         text=True,
     )
     jm = re.search(r"JVM_PHASE9_PARITY=(.+)", jar_out)
