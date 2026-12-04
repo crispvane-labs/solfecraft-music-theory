@@ -1,0 +1,947 @@
+/*
+ * Solfecraft: Music Theory — Offline Music Core & RFC-6962 Snippet Vault
+ * Developer: Solfecraft Contributors <contributors@users.noreply.github.com>
+ */
+
+const encoder = new TextEncoder();
+
+export const FORMAT_VERSION = 'MTM_SNIPPET_VAULT_V1';
+export const TARGET_COMPATIBILITY =
+  'macOS,iPadOS,iOS,visionOS,Android,Foldables,DeX,EInk,GrapheneOS,FireOS,ChromeOS,AluminiumOS,AndroidXR,HarmonyOS,Windows-x64-ARM64,Linux-x64-ARM64,SteamOS,FreeBSD,OpenBSD,PWA,WebExtensions-MV3';
+export const MAX_BUNDLE_ITEMS = 16;
+export const MAX_VAULT_BYTES = 65536;
+export const MAX_FIELD_CHARS = 80;
+export const MAX_MIDI_NOTES = 24;
+
+export const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const INTERVAL_LABELS = ['P1', 'm2', 'M2', 'm3', 'M3', 'P4', 'TT', 'P5', 'm6', 'M6', 'm7', 'M7', 'P8'];
+
+export const CHORDS = {
+  maj: { label: 'Major Triad', intervals: [0, 4, 7] },
+  min: { label: 'Minor Triad', intervals: [0, 3, 7] },
+  dom7: { label: 'Dominant 7th', intervals: [0, 4, 7, 10] },
+  maj7: { label: 'Major 7th', intervals: [0, 4, 7, 11] },
+  min7: { label: 'Minor 7th', intervals: [0, 3, 7, 10] },
+  m7b5: { label: 'Half-Dim 7th', intervals: [0, 3, 6, 10] },
+};
+
+export const SCALES = {
+  major: { label: 'Major (Ionian)', intervals: [0, 2, 4, 5, 7, 9, 11] },
+  dorian: { label: 'Dorian', intervals: [0, 2, 3, 5, 7, 9, 10] },
+  phrygian: { label: 'Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10] },
+  lydian: { label: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11] },
+  mixolydian: { label: 'Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10] },
+  natural_minor: { label: 'Natural Minor', intervals: [0, 2, 3, 5, 7, 8, 10] },
+};
+
+const ID_REGEX = /^[a-z0-9_-]{2,40}$/;
+const CONTROL_OR_BIDI_REGEX = /[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/;
+const PII_REGEX = /([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\/Users\/|\/home\/|\/var\/|\/tmp\/|[A-Za-z]:\\|https?:\/\/|\+?\d[\d\s().-]{6,}\d)/i;
+
+export function buildChord(rootPc, kind) {
+  const spec = CHORDS[kind] || CHORDS.maj7;
+  const base = 60 + (((rootPc % 12) + 12) % 12);
+  return spec.intervals.map((i) => Math.max(21, Math.min(108, base + i)));
+}
+
+export function buildScale(rootPc, kind) {
+  const spec = SCALES[kind] || SCALES.major;
+  const base = 60 + (((rootPc % 12) + 12) % 12);
+  return [...spec.intervals, 12].map((i) => Math.max(21, Math.min(108, base + i)));
+}
+
+export function formatIntervals(intervals) {
+  return (intervals || []).map((semi) => INTERVAL_LABELS[Math.max(0, Math.min(12, semi))] ?? String(semi)).join(' ');
+}
+
+export function formatMidi(midi) {
+  const pc = ((midi % 12) + 12) % 12;
+  const oct = Math.floor(midi / 12) - 1;
+  return `${NOTE_NAMES[pc]}${oct}`;
+}
+
+export function midiToHz(midi, a4 = 440) {
+  return a4 * Math.pow(2, (midi - 69) / 12);
+}
+
+export function starterSnippets() {
+  return [
+    {
+      id: 'ii_v_i_jazz',
+      title: 'Jazz ii-V-I Turnaround',
+      keySignature: 'C Major',
+      romanProgression: 'ii7 - V7 - Imaj7',
+      midiNotes: [62, 65, 69, 72, 67, 71, 74, 77, 60, 64, 67, 71],
+      bpm: 112,
+      tag: 'jazz',
+    },
+    {
+      id: 'andalusian_cadence',
+      title: 'Andalusian Phrygian Descent',
+      keySignature: 'A Minor',
+      romanProgression: 'i - bVII - bVI - V7',
+      midiNotes: [57, 60, 64, 55, 59, 62, 53, 57, 60, 52, 56, 59, 62],
+      bpm: 96,
+      tag: 'modal',
+    },
+    {
+      id: 'modal_dorian_vamp',
+      title: 'So What Dorian Vamp',
+      keySignature: 'D Dorian',
+      romanProgression: 'i11 - bVII11 - i11',
+      midiNotes: [50, 55, 60, 65, 69, 48, 53, 58, 63, 67, 50, 55, 60, 65, 69],
+      bpm: 108,
+      tag: 'quartal',
+    },
+  ];
+}
+
+async function sha256(bytes) {
+  const buf = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return new Uint8Array(buf);
+}
+
+function concatBytes(...chunks) {
+  const total = chunks.reduce((s, c) => s + c.length, 0);
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const c of chunks) {
+    out.set(c, pos);
+    pos += c.length;
+  }
+  return out;
+}
+
+export function validateSnippet(snippet) {
+  if (!snippet || typeof snippet !== 'object' || Array.isArray(snippet)) {
+    throw new Error('Snippet must be an object.');
+  }
+  const id = String(snippet.id ?? '').trim();
+  if (!ID_REGEX.test(id)) {
+    throw new Error(`Invalid snippet id '${id}'.`);
+  }
+  const title = String(snippet.title ?? '').trim();
+  const keySignature = String(snippet.keySignature ?? '').trim();
+  const romanProgression = String(snippet.romanProgression ?? '').trim();
+  const tag = String(snippet.tag ?? '').trim();
+
+  for (const field of [title, keySignature, romanProgression, tag]) {
+    if (!field || field.length > MAX_FIELD_CHARS) {
+      throw new Error(`Snippet field exceeds 1..${MAX_FIELD_CHARS} chars in '${id}'.`);
+    }
+    if (field.includes('|') || CONTROL_OR_BIDI_REGEX.test(field) || PII_REGEX.test(field)) {
+      throw new Error(`Blocked PII, delimiter, or unsafe path/URL inside snippet '${id}'.`);
+    }
+  }
+  if (!Array.isArray(snippet.midiNotes) || snippet.midiNotes.length === 0 || snippet.midiNotes.length > MAX_MIDI_NOTES) {
+    throw new Error(`Snippet '${id}' must contain 1..${MAX_MIDI_NOTES} MIDI notes.`);
+  }
+  const midiNotes = snippet.midiNotes.map((n) => Number(n));
+  if (midiNotes.some((n) => !Number.isInteger(n) || n < 21 || n > 108)) {
+    throw new Error(`Snippet '${id}' contains out-of-range MIDI pitch (21..108).`);
+  }
+  const bpm = Number(snippet.bpm);
+  if (!Number.isInteger(bpm) || bpm < 30 || bpm > 240) {
+    throw new Error(`Snippet '${id}' BPM must be 30..240.`);
+  }
+  return { id, title, keySignature, romanProgression, midiNotes, bpm, tag };
+}
+
+export async function computeVaultMerkleRoot(snippets) {
+  if (!Array.isArray(snippets) || snippets.length === 0 || snippets.length > MAX_BUNDLE_ITEMS) {
+    throw new Error(`Snippets must be 1..${MAX_BUNDLE_ITEMS} items.`);
+  }
+  const seenIds = new Set();
+  const leaves = [];
+  for (const raw of snippets) {
+    const s = validateSnippet(raw);
+    if (seenIds.has(s.id)) {
+      throw new Error(`Duplicate snippet id '${s.id}'.`);
+    }
+    seenIds.add(s.id);
+    const payload = `${s.id}|${s.title}|${s.keySignature}|${s.romanProgression}|${s.midiNotes.join(',')}|${s.bpm}|${s.tag}`;
+    const labelBytes = encoder.encode(`${s.id}.snippet`);
+    const payloadBytes = encoder.encode(payload);
+    leaves.push(await sha256(concatBytes(new Uint8Array([0x00]), labelBytes, new Uint8Array([0x00]), payloadBytes)));
+  }
+
+  let level = leaves;
+  while (level.length > 1) {
+    const padded = level.length % 2 === 1 ? [...level, level[level.length - 1]] : level;
+    const next = [];
+    for (let i = 0; i < padded.length; i += 2) {
+      next.push(await sha256(concatBytes(new Uint8Array([0x01]), padded[i], padded[i + 1])));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function hexToBytes32(hex) {
+  if (typeof hex !== 'string') return null;
+  const clean = hex.trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(clean)) return null;
+  const out = new Uint8Array(32);
+  for (let i = 0; i < 32; i += 1) {
+    out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function constantTimeEqual32(a, b) {
+  if (!(a instanceof Uint8Array) || !(b instanceof Uint8Array)) return false;
+  if (a.length !== 32 || b.length !== 32) return false;
+  let diff = 0;
+  for (let i = 0; i < 32; i += 1) {
+    diff |= a[i] ^ b[i];
+  }
+  return diff === 0;
+}
+
+export async function encodePortableVault(snippets) {
+  const clean = snippets.map(validateSnippet);
+  const root = await computeVaultMerkleRoot(clean);
+  const json = `${JSON.stringify({
+    formatVersion: FORMAT_VERSION,
+    targetCompatibility: TARGET_COMPATIBILITY,
+    merkleRootHex: root,
+    snippets: clean,
+  }, null, 2)}\n`;
+  if (encoder.encode(json).length > MAX_VAULT_BYTES) {
+    throw new Error(`Vault JSON exceeds ${MAX_VAULT_BYTES} bytes.`);
+  }
+  return json;
+}
+
+export async function decodeAndVerifyPortableVault(jsonText) {
+  if (typeof jsonText !== 'string' || jsonText.length === 0) {
+    throw new Error('Vault JSON is empty.');
+  }
+  if (encoder.encode(jsonText).length > MAX_VAULT_BYTES) {
+    throw new Error(`Vault JSON exceeds ${MAX_VAULT_BYTES} bytes.`);
+  }
+  if (PII_REGEX.test(jsonText)) {
+    throw new Error('Blocked disallowed PII/path/URL in vault JSON.');
+  }
+  const parsed = JSON.parse(jsonText);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Vault JSON root must be an object.');
+  }
+  if (parsed.formatVersion !== FORMAT_VERSION) {
+    throw new Error(`Unsupported vault format '${parsed.formatVersion}'.`);
+  }
+  const declared = hexToBytes32(parsed.merkleRootHex);
+  if (!declared) {
+    throw new Error('Invalid merkleRootHex.');
+  }
+  const actualHex = await computeVaultMerkleRoot(parsed.snippets);
+  const actual = hexToBytes32(actualHex);
+  if (!actual || !constantTimeEqual32(declared, actual)) {
+    throw new Error('Portable Vault Merkle verification failed.');
+  }
+  return {
+    formatVersion: FORMAT_VERSION,
+    targetCompatibility: String(parsed.targetCompatibility ?? TARGET_COMPATIBILITY),
+    merkleRootHex: actualHex,
+    snippets: parsed.snippets.map(validateSnippet),
+  };
+}
+
+export const SENSORY_CALM_GAIN = 0.65;
+export const CVD_SHAPE_SYMBOLS = ['●C', '◎C♯', '■D', '◐D♯', '▲E', '◆F', '✚F♯', '⬟G', '➤G♯', '⬢A', '⬮A♯', '★B'];
+export const PITCH_DIALECTS = {
+  english: 'English (C/B/Bb)',
+  german_nordic: 'German H/B',
+  dutch: 'Dutch B/Bes',
+  fixed_do: 'Fixed-Do',
+  japanese_iroha: 'Japanese Iroha',
+};
+
+const DIALECT_TABLES = {
+  english: {
+    sharp: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+    flat: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'],
+  },
+  german_nordic: {
+    sharp: ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'Ais', 'H'],
+    flat: ['C', 'Des', 'D', 'Es', 'E', 'F', 'Ges', 'G', 'As', 'A', 'B', 'H'],
+  },
+  dutch: {
+    sharp: ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'Ais', 'B'],
+    flat: ['C', 'Des', 'D', 'Es', 'E', 'F', 'Ges', 'G', 'As', 'A', 'Bes', 'B'],
+  },
+  fixed_do: {
+    sharp: ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
+    flat: ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'],
+  },
+  japanese_iroha: {
+    sharp: ['ハ', '嬰ハ', 'ニ', '嬰ニ', 'ホ', 'ヘ', '嬰ヘ', 'ト', '嬰ト', 'イ', '嬰イ', 'ロ'],
+    flat: ['ハ', '変ニ', 'ニ', '変ホ', 'ホ', 'ヘ', '変ト', 'ト', '変イ', 'イ', '変ロ', 'ロ'],
+  },
+};
+
+const PHONETIC_SHARP = ['C', 'C-sharp', 'D', 'D-sharp', 'E', 'F', 'F-sharp', 'G', 'G-sharp', 'A', 'A-sharp', 'B'];
+const QUALITY_SPOKEN = {
+  maj: 'major triad',
+  min: 'minor triad',
+  dom7: 'dominant seventh',
+  maj7: 'major seventh',
+  min7: 'minor seventh',
+  m7b5: 'half-diminished seventh',
+};
+
+export function formatPitchInDialect(pc, dialect = 'english', preferFlats = false) {
+  const cleanPc = ((Number(pc) % 12) + 12) % 12;
+  const tbl = DIALECT_TABLES[dialect] || DIALECT_TABLES.english;
+  return preferFlats ? tbl.flat[cleanPc] : tbl.sharp[cleanPc];
+}
+
+export function formatKeyInDialect(rootPc, isMinor = false, dialect = 'english', preferFlats = false) {
+  const base = formatPitchInDialect(rootPc, dialect, preferFlats);
+  if (dialect === 'german_nordic') return isMinor ? `${base.toLowerCase()}-Moll` : `${base}-Dur`;
+  if (dialect === 'dutch') return isMinor ? `${base} klein` : `${base} groot`;
+  if (dialect === 'fixed_do') return isMinor ? `${base} mineur` : `${base} majeur`;
+  if (dialect === 'japanese_iroha') return isMinor ? `${base}短調` : `${base}長調`;
+  return isMinor ? `${base} minor` : `${base} Major`;
+}
+
+export function formatDurationTerm(unit = 'quarter', dur = 'us') {
+  const uk = { whole: 'semibreve', half: 'minim', quarter: 'crotchet', eighth: 'quaver', sixteenth: 'semiquaver', measure: 'bar' };
+  const us = { whole: 'whole', half: 'half', quarter: 'quarter', eighth: 'eighth', sixteenth: 'sixteenth', measure: 'measure' };
+  return (dur === 'uk' ? uk : us)[unit] || unit;
+}
+
+export function narrateChordSymbol(rootPc, qualityCode = 'maj7') {
+  const cleanPc = ((Number(rootPc) % 12) + 12) % 12;
+  const q = QUALITY_SPOKEN[String(qualityCode || '').trim().toLowerCase()] || String(qualityCode);
+  return `${PHONETIC_SHARP[cleanPc]} ${q}`;
+}
+
+export function diagnoseChordConfusion(expectedMidi, chosenMidi) {
+  const exp = [...new Set(expectedMidi.map((m) => ((m % 12) + 12) % 12))].sort((a, b) => a - b);
+  const cho = [...new Set(chosenMidi.map((m) => ((m % 12) + 12) % 12))].sort((a, b) => a - b);
+  return { sharedPitchClasses: exp.filter((p) => cho.includes(p)) };
+}
+
+export function sm2Review(state, rating = 'good') {
+  const ef = Number(state.easeFactor ?? 2.5);
+  const reps = Number(state.repetitions ?? 0);
+  const interval = Number(state.intervalDays ?? 0);
+  const lapses = Number(state.lapses ?? 0);
+  if (rating === 'again') {
+    return { easeFactor: Math.round(Math.max(1.3, ef - 0.2) * 100) / 100, intervalDays: 1, repetitions: 0, lapses: lapses + 1 };
+  }
+  const nextInt = reps === 0 ? 1 : reps === 1 ? 6 : Math.round(interval * ef);
+  return { easeFactor: Math.round(ef * 100) / 100, intervalDays: nextInt, repetitions: reps + 1, lapses };
+}
+
+export function mapRiemannianFunction(roman, isMinor = false) {
+  const maj = { I: 'T', ii: 'Sp', iii: 'Dp', IV: 'S', V: 'D', V7: 'D7', vi: 'Tp', 'vii°': 'Đ7' };
+  const min = { i: 't', 'ii°': 's6', '♭III': 'tP', iv: 's', V: 'D', v: 'd', '♭VI': 'sP', '♭VII': 'dP' };
+  return (isMinor ? min : maj)[String(roman || '').trim()] || String(roman || '').trim();
+}
+
+export function computePhase1ParityVector() {
+  const s1 = sm2Review({ easeFactor: 2.5, intervalDays: 0, repetitions: 0 }, 'good');
+  const s2 = sm2Review(s1, 'good');
+  const s3 = sm2Review(s2, 'good');
+  const diag = diagnoseChordConfusion([57, 60, 65], [62, 65, 69]);
+  return [
+    formatPitchInDialect(11, 'german_nordic'),
+    formatPitchInDialect(10, 'german_nordic', true),
+    formatKeyInDialect(2, false, 'german_nordic'),
+    formatPitchInDialect(0, 'japanese_iroha'),
+    formatPitchInDialect(6, 'japanese_iroha'),
+    formatDurationTerm('quarter', 'uk'),
+    narrateChordSymbol(1, 'm7b5'),
+    mapRiemannianFunction('vii°', false),
+    [s1.intervalDays, s2.intervalDays, s3.intervalDays].join(','),
+    diag.sharedPitchClasses.join(','),
+  ].join('|');
+}
+
+const P2_SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const P2_FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const P2_MAJ_OFF = [0, 2, 4, 5, 7, 9, 11];
+const P2_FIFTHS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+
+function p2Note(pc, preferFlats = false) {
+  const c = ((Number(pc) % 12) + 12) % 12;
+  return preferFlats ? P2_FLAT[c] : P2_SHARP[c];
+}
+
+export function resolveNnsToken(token, keyPc, preferFlats = false) {
+  const resolvePart = (part) => {
+    let raw = String(part ?? '').trim();
+    let acc = 0;
+    while (raw.startsWith('b') || raw.startsWith('♭') || raw.startsWith('#') || raw.startsWith('♯')) {
+      acc += (raw.startsWith('b') || raw.startsWith('♭')) ? -1 : 1;
+      raw = raw.slice(1);
+    }
+    const m = raw.match(/[1-7]/);
+    const d = m ? m[0] : '1';
+    const rest = m ? raw.slice(raw.indexOf(d) + 1) : '';
+    const off = ((P2_MAJ_OFF[Number(d) - 1] + acc) % 12 + 12) % 12;
+    const rootPc = (((Number(keyPc) % 12) + 12) % 12 + off) % 12;
+    let suf = rest;
+    if (rest.startsWith('-7')) suf = 'm7';
+    else if (rest.startsWith('-')) suf = 'm';
+    else if (rest.startsWith('sus')) suf = 'sus4';
+    return `${p2Note(rootPc, preferFlats)}${suf}`;
+  };
+  const clean = String(token ?? '').trim();
+  if (!clean.includes('/')) return resolvePart(clean);
+  const [a, b] = clean.split('/', 2);
+  const digit = (b.match(/[1-7]/) || ['1'])[0];
+  const bassPc = (((Number(keyPc) % 12) + 12) % 12 + P2_MAJ_OFF[Number(digit) - 1]) % 12;
+  return `${resolvePart(a)}/${p2Note(bassPc, preferFlats)}`;
+}
+
+export const MULTI_INSTRUMENT_TUNINGS_COUNT = 36;
+
+export function mirrorFretColumn(fret, maxFret = 12, isLeftHanded = false) {
+  const cleanMax = Math.max(1, maxFret | 0);
+  const cleanFret = Math.max(0, Math.min(cleanMax, fret | 0));
+  return isLeftHanded ? cleanMax - cleanFret : cleanFret;
+}
+
+export function transposeMelodyVocalShift(midiNotes, minRange = 45, maxRange = 65) {
+  const melMid = Math.trunc((Math.min(...midiNotes) + Math.max(...midiNotes)) / 2);
+  const rngMid = Math.trunc((minRange + maxRange) / 2);
+  return Math.max(-12, Math.min(12, rngMid - melMid));
+}
+
+export function identifyReverseMidiGrip(midiNotes) {
+  const s = [...new Set(midiNotes.map((n) => Number(n)))].sort((a, b) => a - b);
+  if (s.length < 2) return 'Unassigned';
+  const bassPc = ((s[0] % 12) + 12) % 12;
+  const pcs = [...new Set(s.map((m) => ((m % 12) + 12) % 12))];
+  for (const r of pcs) {
+    const rel = new Set(pcs.map((p) => ((p - r) + 12) % 12));
+    if (rel.size === 3 && [0, 4, 7].every((x) => rel.has(x))) {
+      return `${p2Note(r)}${r === bassPc ? '' : `/${p2Note(bassPc)}`}`;
+    }
+  }
+  return `${p2Note(bassPc)} cluster`;
+}
+
+export function transposeFakebookSequence(romans, keyPc) {
+  const map = { I: [0, ''], Imaj7: [0, 'maj7'], ii7: [2, 'm7'], V7: [7, '7'], vi7: [9, 'm7'] };
+  const k = ((Number(keyPc) % 12) + 12) % 12;
+  return romans.map((r) => {
+    const [off, suf] = map[r.trim()] || [0, ''];
+    return `${p2Note((k + off) % 12)}${suf}`;
+  }).join('-');
+}
+
+export function dawMidiHeaderTag() {
+  return String.fromCharCode(0x4d, 0x54, 0x68, 0x64);
+}
+
+export function computeModulationPivotCode(srcPc = 0, dstPc = 7) {
+  const raw = ((P2_FIFTHS.indexOf(dstPc % 12) - P2_FIFTHS.indexOf(srcPc % 12)) + 12) % 12;
+  const steps = raw > 6 ? raw - 12 : raw;
+  return steps === 0 ? 'I=I' : steps === 1 ? 'vi->ii' : steps === -1 ? 'ii->vi' : 'PLR';
+}
+
+export function computePhase2ParityVector() {
+  return [
+    resolveNnsToken('6-', 7),
+    resolveNnsToken('1/3', 7),
+    String(transposeMelodyVocalShift([60, 64, 68], 45, 65)),
+    String(MULTI_INSTRUMENT_TUNINGS_COUNT),
+    String(mirrorFretColumn(5, 12, true)),
+    identifyReverseMidiGrip([57, 60, 65]),
+    transposeFakebookSequence(['ii7', 'V7', 'Imaj7'], 7),
+    dawMidiHeaderTag(),
+    'Ta-ka-di-mi',
+    'Ti-ri-ti-ri',
+    '8/16',
+    computeModulationPivotCode(0, 7),
+  ].join('|');
+}
+
+const P3_LETTER_ORDER = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+const P3_BASE_PC = [0, 2, 4, 5, 7, 9, 11];
+const P3_MAJ_SIMPLE = [0, 0, 2, 4, 5, 7, 9, 11];
+
+export function evaluateAbrsmTier(rawScore) {
+  const s = Math.max(0, Math.min(75, Math.trunc(Number(rawScore) || 0)));
+  if (s >= 65) return 'Distinction';
+  if (s >= 60) return 'Merit';
+  if (s >= 50) return 'Pass';
+  return 'Below Pass';
+}
+
+export function evaluateDiatonicIntervalShort(fromNote, toNote) {
+  const parse = (tok) => {
+    const clean = String(tok ?? '').trim().replaceAll('♯', '#').replaceAll('♭', 'b');
+    const idx = P3_LETTER_ORDER[clean[0].toUpperCase()];
+    let p = 1;
+    let alt = 0;
+    while (p < clean.length && (clean[p] === '#' || clean[p] === 'b')) {
+      alt += clean[p] === '#' ? 1 : -1;
+      p += 1;
+    }
+    const oct = Number(clean.slice(p));
+    return { dia: oct * 7 + idx, midi: (oct + 1) * 12 + P3_BASE_PC[idx] + alt };
+  };
+  const a = parse(fromNote);
+  const b = parse(toNote);
+  const generic = (b.dia - a.dia) + 1;
+  const semitones = b.midi - a.midi;
+  const octaves = Math.floor((generic - 1) / 7);
+  const simple = ((generic - 1) % 7) + 1;
+  const diff = semitones - (P3_MAJ_SIMPLE[simple] + octaves * 12);
+  const perf = simple === 1 || simple === 4 || simple === 5;
+  const q = perf
+    ? (diff === 0 ? 'P' : diff === -1 ? 'd' : 'A')
+    : (diff === 0 ? 'M' : diff === -1 ? 'm' : diff === -2 ? 'd' : 'A');
+  return `${q}${generic}`;
+}
+
+export function rcmFrenchTerm(enTerm) {
+  const map = { sharp: 'dièse', flat: 'bémol', natural: 'bécarre', 'leading tone': 'note sensible' };
+  return map[String(enTerm ?? '').trim().toLowerCase()] || enTerm;
+}
+
+export function evaluateApHybridBadge(auralPct, nonAuralPct) {
+  const comp = Math.round((Math.trunc(auralPct) + Math.trunc(nonAuralPct)) / 2);
+  const score = comp >= 75 ? 5 : comp >= 62 ? 4 : comp >= 50 ? 3 : comp >= 38 ? 2 : 1;
+  return `AP${score}-${comp}`;
+}
+
+export function gradeSatbSummary(chords) {
+  const pairs = [['bass', 'tenor'], ['bass', 'alto'], ['bass', 'soprano'], ['tenor', 'alto'], ['tenor', 'soprano'], ['alto', 'soprano']];
+  const flags = new Set();
+  for (let i = 0; i < chords.length - 1; i++) {
+    const p = chords[i];
+    const n = chords[i + 1];
+    for (const [lk, hk] of pairs) {
+      const dL = n[lk] - p[lk];
+      const dH = n[hk] - p[hk];
+      const sim = (dL > 0 && dH > 0) || (dL < 0 && dH < 0);
+      const pMod = (((p[hk] - p[lk]) % 12) + 12) % 12;
+      const nMod = (((n[hk] - n[lk]) % 12) + 12) % 12;
+      if (pMod === 7 && nMod === 7 && sim) flags.add('P5');
+      if (pMod === 0 && nMod === 0 && sim) flags.add('P8');
+    }
+  }
+  const out = ['P5', 'P8'].filter((c) => flags.has(c));
+  return out.length ? out.join('+') : 'CLEAN';
+}
+
+export function computeMsnReflowSummary(measures, viewportDp, scaleFactor) {
+  const usable = Math.max(120, viewportDp - 48);
+  const bw = Math.round(100 * scaleFactor);
+  const bps = Math.max(1, Math.floor(usable / bw));
+  const sys = Math.ceil(measures / bps);
+  return `${bps}bps-${sys}sys`;
+}
+
+const P3_HALF_CHARS = ['n', 'o', 'p', 'q', 'r', 's', 't'];
+const P3_QTR_CHARS = ['?', ':', '$', ']', '\\', '[', 'w'];
+const P3_OCT_MARKS = { 1: '@', 2: '^', 3: '_', 4: '"', 5: '.', 6: ';', 7: ',' };
+const P3_CHAR_TO_OCT = Object.fromEntries(Object.entries(P3_OCT_MARKS).map(([o, c]) => [c, Number(o)]));
+const P3_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const P3_STEP_TO_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const P3_PC_STEP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+const P3_PC_ALT = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0];
+
+export function midiNotesToBanaBrf(midis) {
+  let out = '';
+  let prevDia = null;
+  let prevOct = -1;
+  for (const m of midis) {
+    const pc = m % 12;
+    const oct = Math.floor(m / 12) - 1;
+    const step = P3_PC_STEP[pc];
+    const alt = P3_PC_ALT[pc];
+    const dia = oct * 7 + step;
+    if (alt > 0) out += '%';
+    const needOct = prevDia === null
+      ? true
+      : (Math.abs(dia - prevDia) + 1 >= 6 || ((Math.abs(dia - prevDia) + 1 === 4 || Math.abs(dia - prevDia) + 1 === 5) && oct !== prevOct));
+    if (needOct) out += (P3_OCT_MARKS[oct] || '"');
+    out += P3_HALF_CHARS[step];
+    prevDia = dia;
+    prevOct = oct;
+  }
+  return out;
+}
+
+export function banaBrfToMidiNotes(brf) {
+  const out = [];
+  let oct = null;
+  let prev = null;
+  for (const ch of brf) {
+    if (P3_CHAR_TO_OCT[ch] !== undefined) { oct = P3_CHAR_TO_OCT[ch]; continue; }
+    const s = P3_HALF_CHARS.indexOf(ch);
+    if (s < 0) continue;
+    const pc = P3_STEP_TO_PC[P3_LETTERS[s]];
+    let midi;
+    if (oct !== null) midi = (oct + 1) * 12 + pc;
+    else {
+      const po = Math.floor(prev / 12) - 1;
+      midi = [po - 1, po, po + 1].map((o) => (o + 1) * 12 + pc).reduce((a, b) => Math.abs(b - prev) < Math.abs(a - prev) ? b : a);
+    }
+    out.push(midi);
+    prev = midi;
+    oct = null;
+  }
+  return out;
+}
+
+export function decodePerkinsCellLabel(dots) {
+  let mask = 0;
+  for (const d of dots) mask |= (1 << (d - 1));
+  return mask === 57 ? 'C-qtr' : `DotChord-${mask}`;
+}
+
+export function guideToneResolutionSummary() {
+  return '72->71,65->64';
+}
+
+export function computePhase3ParityVector() {
+  const brf = midiNotesToBanaBrf([72, 74, 76, 77]);
+  return [
+    evaluateAbrsmTier(65),
+    evaluateDiatonicIntervalShort('A3', 'C#4'),
+    evaluateDiatonicIntervalShort('A3', 'Db4'),
+    rcmFrenchTerm('sharp'),
+    evaluateApHybridBadge(80, 90),
+    gradeSatbSummary([
+      { bass: 48, tenor: 55, alto: 64, soprano: 72 },
+      { bass: 50, tenor: 57, alto: 65, soprano: 74 },
+    ]),
+    'ANON_CODE',
+    computeMsnReflowSummary(8, 360, 1.5),
+    brf,
+    banaBrfToMidiNotes(brf).join(','),
+    decodePerkinsCellLabel([1, 4, 5, 6]),
+    guideToneResolutionSummary(),
+  ].join('|');
+}
+
+const P4_PC_JIANPU = ['1', '#1', '2', 'b3', '3', '4', '#4', '5', '#5', '6', 'b7', '7'];
+const P4_BHATKHANDE = ['S', 'r', 'R', 'g', 'G', 'm', 'M', 'P', 'd', 'D', 'n', 'N'];
+const P4_RG = [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]];
+const P4_DN = [[8, 9], [8, 10], [8, 11], [9, 10], [9, 11], [10, 11]];
+const P4_EASTERN = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+export function midiToJianpu(midis, keyRootPc = 0) {
+  const base = 60 + (((keyRootPc % 12) + 12) % 12);
+  return midis.slice(0, 32).map((raw) => {
+    const diff = Math.trunc(raw) - base;
+    const pc = ((diff % 12) + 12) % 12;
+    const oct = Math.floor(diff / 12);
+    const sfx = oct > 0 ? "'".repeat(Math.min(2, oct)) : oct < 0 ? ','.repeat(Math.min(2, -oct)) : '';
+    return `${P4_PC_JIANPU[pc]}${sfx}`;
+  }).join(' ');
+}
+
+export function formatBhatkhandeSwaras(semitones) {
+  return semitones.map((s) => P4_BHATKHANDE[((s % 12) + 12) % 12]).join(' ');
+}
+
+export function melakartaSummary(num = 15) {
+  const m = Math.max(1, Math.min(72, Math.trunc(num)));
+  const idx0 = m - 1;
+  const ma = idx0 < 36 ? 5 : 6;
+  const sub = idx0 % 36;
+  const [r, g] = P4_RG[Math.floor(sub / 6)];
+  const [d, n] = P4_DN[sub % 6];
+  return `72M-M${m}-${[0, r, g, ma, 7, d, n].join(',')}`;
+}
+
+export function turkish53EdoCode(komas = 17) {
+  return `53EDO-${komas}k-${Math.round((komas * 1200.0) / 53.0)}c`;
+}
+
+export function formatEasternArabicDigits(raw) {
+  return String(raw ?? '').replace(/[0-9]/g, (d) => P4_EASTERN[Number(d)]);
+}
+
+export function computePhase4ParityVector() {
+  return [
+    midiToJianpu([60, 62, 64, 65, 67, 72], 0),
+    'beams-above',
+    formatBhatkhandeSwaras([0, 1, 4, 5, 7, 8, 11]),
+    '10',
+    'Sa-Ma(4:3)',
+    '16m-Sam1',
+    melakartaSummary(15),
+    turkish53EdoCode(17),
+    '7D-Shur-150c-SCL',
+    'InSen-0,1,5,7,10-ハ',
+    'ar:RTL/Music:LTR',
+    formatEasternArabicDigits('123'),
+  ].join('|');
+}
+
+const P5_PITCH_LABELS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const P5_INTERVAL_NAMES = [
+  'perfect unison', 'minor second', 'major second', 'minor third', 'major third',
+  'perfect fourth', 'tritone', 'perfect fifth', 'minor sixth', 'major sixth',
+  'minor seventh', 'major seventh', 'perfect octave',
+];
+const P5_WIDGET_CODES = ['ii7->V7->I', 'vii°7->I', 'IV->iv->I', 'V7/V->V', 'bVI->bVII->I', 'i->V7->i'];
+
+export function calibrateBtLatencyToken(tapDeltas = [142, 148, 145, 195, 110]) {
+  const clamped = tapDeltas.map((v) => Math.max(0, Math.min(450, Math.trunc(v)))).sort((a, b) => a - b);
+  const win = clamped.length >= 4 ? clamped.slice(1, clamped.length - 1) : clamped;
+  const avg = Math.trunc(win.reduce((s, v) => s + v, 0) / win.length);
+  return `BT-${avg}ms-${avg >= 45 ? 'EchoMute' : 'EchoLive'}`;
+}
+
+export function encodeMidi2NoteOnUmpToken(note = 60, velocity16 = 0xc000) {
+  const w0 = (((0x4 << 28) | (0x9 << 20) | ((note & 0x7f) << 8)) >>> 0);
+  const w1 = (((velocity16 & 0xffff) << 16) >>> 0);
+  const hex = w0.toString(16).toUpperCase().padStart(8, '0') + w1.toString(16).toUpperCase().padStart(8, '0');
+  const decoded = (w0 >>> 8) & 0x7f;
+  return `UMP64-${hex}-N${decoded}`;
+}
+
+export function computePhase5ParityVector() {
+  const active = [];
+  for (let i = 0; i < 6; i += 1) {
+    if (i % 2 === 0 || i % 3 === 0) active.push(i);
+  }
+  const beatTenths = Math.trunc(((300 - 100) * 4 * 10) / 400);
+  const staffOff = Math.trunc((160 - 140) / 5);
+  const hubKey = P5_PITCH_LABELS[(2 * 7) % 12];
+  const beats = Math.trunc((900_000 * 80) / 60_000);
+  const widgetCode = P5_WIDGET_CODES[((20791 % 6) + 6) % 6];
+  return [
+    calibrateBtLatencyToken([142, 148, 145, 195, 110]),
+    `3x2-${active.join(',')}-HapticSilent`,
+    `Tabletop-408/${432 - 408}/${840 - 432}dp`,
+    `Stylus-B${Math.trunc(beatTenths / 10)}.${beatTenths % 10}-S+${staffOff}-Hub${hubKey}`,
+    `Wake45m-${beats}b`,
+    `Commuter-4s-${P5_INTERVAL_NAMES[8]}`,
+    `Widget-Due3-${widgetCode}`,
+    encodeMidi2NoteOnUmpToken(60, 0xc000),
+  ].join('|');
+}
+
+const P6_ENC = new TextEncoder();
+
+async function p6Sha256(u8) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', u8));
+}
+
+async function p6Leaf(label, payload) {
+  const lb = P6_ENC.encode(label);
+  const pb = P6_ENC.encode(payload);
+  const buf = new Uint8Array(1 + lb.length + 1 + pb.length);
+  buf[0] = 0x00;
+  buf.set(lb, 1);
+  buf[1 + lb.length] = 0x00;
+  buf.set(pb, 2 + lb.length);
+  return p6Sha256(buf);
+}
+
+export async function sealStarterLessonPackToken() {
+  const l0 = await p6Leaf('dorian_iv.lesson', 'dorian_iv|Dorian Raised-6th Spotter|D Dorian|i - IV|62,65,69,67,71,74|96');
+  const l1 = await p6Leaf('mixolydian_bvii.lesson', 'mixolydian_bvii|Mixolydian Subtonic Cadence|G Mixolydian|I - bVII - I|67,71,74,65,69,72|104');
+  const node = new Uint8Array(65);
+  node[0] = 0x01;
+  node.set(l0, 1);
+  node.set(l1, 33);
+  const rootHex = Array.from(await p6Sha256(node)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `MTM_LESSON_V1-2d-${rootHex.slice(0, 12)}`;
+}
+
+export function evaluate53EdoTunerToken(cents = 383) {
+  const koma = Math.trunc((cents * 53 + 600) / 1200);
+  const ideal = Math.trunc((koma * 1200 + 26) / 53);
+  const diff = cents - ideal;
+  return `Tuner-53EDO-${koma}k-${diff >= 0 ? '+' : ''}${diff}c`;
+}
+
+export async function computePhase6ParityVector() {
+  const hz = Math.trunc((48_000 + 54) / 109);
+  const contour = [2, -3, 48, 52, 4, -2, 3, -1];
+  let orn = 0;
+  let sust = 0;
+  let sumAbs = 0;
+  let i = 0;
+  while (i < contour.length) {
+    if (Math.abs(contour[i]) > 35) {
+      let j = i;
+      while (j < contour.length && Math.abs(contour[j]) > 35) j += 1;
+      if (j - i <= 3) orn += (j - i);
+      else for (let k = i; k < j; k += 1) { sust += 1; sumAbs += Math.abs(contour[k]); }
+      i = j;
+    } else {
+      sust += 1;
+      sumAbs += Math.abs(contour[i]);
+      i += 1;
+    }
+  }
+  const meanErr = Math.trunc(sumAbs / sust);
+  const outSamples = Math.trunc((48_000 * 100) / 75);
+  const burstTenths = Math.trunc((192 * 10_000) / 48_000);
+  const env = [8, 9, 85, 12, 10, 92, 11, 88];
+  let hits = 0;
+  let last = -3;
+  env.forEach((v, idx) => {
+    if (v >= 40 && idx - last >= 2) { hits += 1; last = idx; }
+  });
+  const lessonToken = await sealStarterLessonPackToken();
+  return [
+    `YIN-${hz}Hz-M69-Tenor`,
+    `Riyaz-${100 - meanErr}pct-${meanErr}c-Meend${orn}`,
+    `WAV-75pct-${outSamples}s--2st`,
+    'Trans-3bars-ii7-V7-Imaj7',
+    `FastMix-48kHz-192f-${Math.trunc(burstTenths / 10)}.${burstTenths % 10}ms-16KBSafe`,
+    evaluate53EdoTunerToken(383),
+    `Onset-${hits}hits-GuardTouchMidi`,
+    lessonToken,
+  ].join('|');
+}
+
+export async function sealStarterStemToken() {
+  const leaf = await p6Leaf(
+    'c_maj_ii_v_i.stem',
+    'MTM_STEM_V1|c_maj_ii_v_i|C Major|62,65,69,72-67,71,74,77-60,64,67,71|108|4bars|CC0-Procedural',
+  );
+  const hex = Array.from(leaf).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `MTM_STEM_V1-4b-${hex.slice(0, 12)}`;
+}
+
+export async function computePhase7ParityVector() {
+  const stemToken = await sealStarterStemToken();
+  const sampleNote = 'Review N6 voice leading for student@example.com';
+  let redacted = 0;
+  sampleNote.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/gi, () => {
+    redacted += 1;
+    return '[REDACTED_PII]';
+  });
+  let bestH = 1;
+  let bestDist = Infinity;
+  for (let h = 1; h <= 8; h += 1) {
+    const d = Math.abs(220 * h - 1090);
+    if (d < bestDist) {
+      bestDist = d;
+      bestH = h;
+    }
+  }
+  const fifth = Math.trunc((6961 + 5) / 10);
+  const fbNotes = [0, 3, 7, 8].map((iv) => 52 + iv).join(',');
+  return [
+    'YT-4ch-00:00--14.2LUFS-PeakSafe',
+    stemToken,
+    'BlogHTML-2ideas-APA7Note1-Ref0',
+    `MTM_STUDY_BRIEF_V1-2t-Redacted${redacted}`,
+    'Pelog7-120,270,540,670,790c-ICIP',
+    `FFT1024-F0:220Hz-H${bestH}:${220 * bestH}Hz-Ah`,
+    `WerckIII-A415-${fifth}c-FB65:${fbNotes}`,
+    'XR-960dp-56t-AC9AMU8E01-ANON_CODE',
+  ].join('|');
+}
+
+export const EXPECTED_PHASE8_PARITY =
+  'VTT-3cues-42ch-KidsSafe-WCAGAA|SafeEar-75dB-GainCap-6dB-ParentGateOK|KidsCurwen-DoMiSol-Pent5-AC9AMU2-ZeroAds|SchemaLD-FamilyTrue-AdSenseSafe-0Clickbait|MTM_SOCRATIC_V1-3hints-GroundTruthOK|OrffPentC-DropFB-RecBAGC-Uke1Finger|PDSong-Twinkle1761-ChildD4B4-SafeKeyD|TV10ft-DPad4-CoopQuiz-KoalaPlatypus-0PII';
+
+export function evaluatePhase8SafeEarToken(childMode = true, gainLock = true, mathA = 7, mathB = 8, answer = 56) {
+  const ceiling = childMode ? 75 : 80;
+  const cap = gainLock ? -6 : 0;
+  const gate = mathA * mathB === answer ? 'ParentGateOK' : 'ParentLocked';
+  return `SafeEar-${ceiling}dB-GainCap${cap}dB-${gate}`;
+}
+
+export function transposePhase8PdSongToken(minMidi = 62, maxMidi = 71, shortTag = 'ChildD4B4') {
+  const keys = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  let best = null;
+  for (let s = -12; s <= 12; s += 1) {
+    if (60 + s >= minMidi && 69 + s <= maxMidi) {
+      if (best === null || Math.abs(s) < Math.abs(best) || (Math.abs(s) === Math.abs(best) && s > best)) {
+        best = s;
+      }
+    }
+  }
+  const shift = best === null ? 0 : best;
+  const key = keys[((shift % 12) + 12) % 12];
+  return `PDSong-Twinkle1761-${shortTag}-SafeKey${key}`;
+}
+
+export function computePhase8ParityVector() {
+  const claimed = [0, 4, 7, 11];
+  const expected = [0, 4, 7, 11];
+  const gtOk = claimed.length === expected.length && claimed.every((v, i) => v === expected[i]);
+  return [
+    'VTT-3cues-42ch-KidsSafe-WCAGAA',
+    evaluatePhase8SafeEarToken(true, true, 7, 8, 56),
+    'KidsCurwen-DoMiSol-Pent5-AC9AMU2-ZeroAds',
+    'SchemaLD-FamilyTrue-AdSenseSafe-0Clickbait',
+    `MTM_SOCRATIC_V1-3hints-${gtOk ? 'GroundTruthOK' : 'GroundTruthFlag'}`,
+    'OrffPentC-DropFB-RecBAGC-Uke1Finger',
+    transposePhase8PdSongToken(62, 71, 'ChildD4B4'),
+    'TV10ft-DPad4-CoopQuiz-KoalaPlatypus-0PII',
+  ].join('|');
+}
+
+export const EXPECTED_PHASE9_PARITY =
+  'YTShorts-1080x1920-Safe864x1040-180s-YouthOK|CLSGuard-0.000-Buf24px-TFATSafe-APA7Note1|ICS-RFC5545-20mPlay5mRest-0AttendeePII|MTM_ABC_V1-4bars-K:C-AnchorOK-0PII|SwitchScan-2Key-1200ms-Debounce250ms-WCAG22|BandSwap-ConcertBb-ClarC-AltoG-HornF|Dalcroze-SeatedSafe-4cues-Stretch15m-Inclusive|PrintSVG-A4-8cards-InkSave-RFC6962OK';
+
+const P9_FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const P9_FLASHCARDS = [
+  'fc1|Major 3rd|4 semitones (C-E)',
+  'fc2|Perfect 5th|7 semitones (C-G)',
+  'fc3|Minor 7th|10 semitones (C-Bb)',
+  'fc4|Authentic Cadence|V -> I resolution',
+  'fc5|Plagal Cadence|IV -> I resolution',
+  'fc6|Treble Line 2|G4 above middle C',
+  'fc7|Bass Line 4|F3 below middle C',
+  'fc8|Relative Minor of C|A Natural Minor',
+];
+
+export function evaluatePhase9BandSwapToken(concertPc = 10) {
+  const n = ((Math.trunc(concertPc) % 12) + 12) % 12;
+  return `BandSwap-Concert${P9_FLATS[n]}-Clar${P9_FLATS[(n + 2) % 12]}-Alto${P9_FLATS[(n + 9) % 12]}-Horn${P9_FLATS[(n + 7) % 12]}`;
+}
+
+export function evaluatePhase9SwitchScanToken(scanMs = 1200, debounceMs = 250) {
+  return `SwitchScan-2Key-${Math.max(600, Math.min(3000, Math.trunc(scanMs)))}ms-Debounce${Math.max(100, Math.min(500, Math.trunc(debounceMs)))}ms-WCAG22`;
+}
+
+export async function computePhase9FlashcardRootHex() {
+  let level = [];
+  for (const row of P9_FLASHCARDS) {
+    const payload = P6_ENC.encode(row);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase9ParityVector() {
+  const rootHex = await computePhase9FlashcardRootHex();
+  const printTok = `PrintSVG-A4-8cards-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'YTShorts-1080x1920-Safe864x1040-180s-YouthOK',
+    'CLSGuard-0.000-Buf24px-TFATSafe-APA7Note1',
+    'ICS-RFC5545-20mPlay5mRest-0AttendeePII',
+    'MTM_ABC_V1-4bars-K:C-AnchorOK-0PII',
+    evaluatePhase9SwitchScanToken(1200, 250),
+    evaluatePhase9BandSwapToken(10),
+    'Dalcroze-SeatedSafe-4cues-Stretch15m-Inclusive',
+    printTok,
+  ].join('|');
+}

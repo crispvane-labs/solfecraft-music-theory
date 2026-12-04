@@ -1,0 +1,247 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+  decodeAndVerifyVault,
+  defaultStarterSnippets,
+  encodeVault,
+} from '../src/vault_codec.mjs';
+import { buildChordMidi, formatMidiNote, midiToHz } from '../src/music_core.mjs';
+import { encodeNotesToMidi, encodeNotesToMusicXml } from '../src/midi_xml_writer.mjs';
+import { computePhase1ParityVector, envelopeGainForCalm, sm2Review } from '../src/phase1_pedagogy.mjs';
+import { computePhase2ParityVector } from '../src/phase2_songwriting.mjs';
+import {
+  computePhase3ParityVector,
+  exportAnonymousClassroomCsv,
+  musicXmlToBanaBrf,
+  validateClassroomAnonCode,
+} from '../src/phase3_exams_braille.mjs';
+import {
+  computePhase4ParityVector,
+  exportPersianScalaScl,
+  melakartaByNumber,
+} from '../src/phase4_global_musicology.mjs';
+import {
+  computePhase5ParityVector,
+  encodeMidi2NoteOnUmp,
+} from '../src/phase5_hardware_midi2.mjs';
+import {
+  computePhase6ParityVector,
+  sealLessonPack,
+} from '../src/phase6_dsp_curriculum.mjs';
+import {
+  buildSanitizedStudyBrief,
+  computePhase7ParityVector,
+  EXPECTED_PHASE7_PARITY,
+} from '../src/phase7_creator_xr.mjs';
+import {
+  computePhase8ParityVector,
+  EXPECTED_PHASE8_PARITY,
+  transposePublicDomainSong,
+  verifySocraticTutorCard,
+} from '../src/phase8_family_safe.mjs';
+import {
+  buildFamilyRoutineIcs,
+  buildSchoolBandEnsemble,
+  computePhase9ParityVector,
+  EXPECTED_PHASE9_PARITY,
+  verifyGroundedAbcCitation,
+} from '../src/phase9_lifecycle_family.mjs';
+
+test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
+  const starters = defaultStarterSnippets();
+  const json = await encodeVault(starters);
+  const parsed = await decodeAndVerifyVault(json);
+  assert.equal(parsed.formatVersion, 'MTM_SNIPPET_VAULT_V1');
+  assert.equal(parsed.snippets.length, 3);
+  console.log(`PWA_STARTER_VAULT_MERKLE_ROOT=${parsed.merkleRootHex}`);
+
+  // 1-bit tamper rejected
+  const tampered = json.replace('"bpm": 112', '"bpm": 113');
+  await assert.rejects(() => decodeAndVerifyVault(tampered));
+
+  // PII rejected
+  await assert.rejects(() =>
+    encodeVault([{
+      id: 'pii_test',
+      title: 'user@example.com',
+      keySignature: 'C Major',
+      romanProgression: 'I - V',
+      midiNotes: [60, 64, 67],
+      bpm: 100,
+      tag: 'test',
+    }]),
+  );
+  await assert.rejects(() =>
+    encodeVault([{
+      id: 'path_test',
+      title: '/' + 'Users/dev/secret',
+      keySignature: 'C Major',
+      romanProgression: 'I - V',
+      midiNotes: [60, 64, 67],
+      bpm: 100,
+      tag: 'test',
+    }]),
+  );
+
+  // Pipe delimiter & non-object JSON rejected
+  await assert.rejects(() =>
+    encodeVault([{
+      id: 'pipe_test',
+      title: 'Chord|Injected',
+      keySignature: 'C Major',
+      romanProgression: 'I - V',
+      midiNotes: [60, 64, 67],
+      bpm: 100,
+      tag: 'test',
+    }]),
+  );
+  await assert.rejects(() => decodeAndVerifyVault('null'));
+  await assert.rejects(() => decodeAndVerifyVault('[]'));
+});
+
+test('Music math and binary MIDI / multi-measure XXE-free MusicXML + PNG icons work cleanly', () => {
+  assert.ok(Math.abs(midiToHz(69, 440) - 440.0) < 1e-6);
+  const cmaj7 = buildChordMidi(0, 'maj7', 4);
+  assert.deepEqual(cmaj7, [60, 64, 67, 71]);
+  assert.equal(formatMidiNote(60), 'C4');
+
+  const midi30 = encodeNotesToMidi(cmaj7, 30, 'Slow Grave');
+  assert.equal(String.fromCharCode(...midi30.slice(0, 4)), 'MThd');
+  // Tempo meta FF 51 03 followed by 2,000,000 us = 0x1E8480
+  const idx = midi30.indexOf(0x51);
+  assert.ok(idx > 0);
+  const us = (midi30[idx + 2] << 16) | (midi30[idx + 3] << 8) | midi30[idx + 4];
+  assert.equal(us, 2_000_000);
+
+  // 6 notes -> 2 bars in 4/4 (bar 2 padded with 2 quarter rests)
+  const xml = encodeNotesToMusicXml([60, 62, 64, 65, 67, 69], 'Test <Snippet>');
+  assert.equal(xml.includes('<!DOCTYPE'), false);
+  assert.equal(xml.includes('&lt;Snippet&gt;'), true);
+  assert.equal(xml.includes('<measure number="1">'), true);
+  assert.equal(xml.includes('<measure number="2">'), true);
+  assert.equal(xml.includes('<rest/>'), true);
+
+  for (const iconName of ['icon-192.png', 'icon-512.png']) {
+    const png = fs.readFileSync(new URL(`../icons/${iconName}`, import.meta.url));
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    let off = 8;
+    const chunks = [];
+    while (off + 8 <= png.length) {
+      const len = png.readUInt32BE(off);
+      const type = png.subarray(off + 4, off + 8).toString('ascii');
+      chunks.push(type);
+      off += 12 + len;
+    }
+    assert.deepEqual(chunks, ['IHDR', 'IDAT', 'IEND']);
+  }
+
+  const cspHtml = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(cspHtml.includes("default-src 'self'"), true);
+});
+
+test('Phase 1 pedagogy parity, sensory calm, dialects, explain-why, SM-2 & Riemann pass in PWA', () => {
+  const parity = computePhase1ParityVector();
+  console.log(`PWA_PHASE1_PARITY=${parity}`);
+  assert.equal(parity, 'H|B|D-Dur|ハ|嬰ヘ|crotchet|C-sharp half-diminished seventh|Đ7|1,6,15|5,9');
+  assert.equal(envelopeGainForCalm(true), 0.65);
+  assert.equal(envelopeGainForCalm(false), 1.0);
+  const relapsed = sm2Review({ easeFactor: 2.5, intervalDays: 15, repetitions: 3, lapses: 0 }, 'again', 22);
+  assert.equal(relapsed.lapses, 1);
+  assert.equal(relapsed.intervalDays, 1);
+});
+
+test('Phase 2 songwriting, NNS, 36 tunings, reverse grip, Fakebook, DAW MIDI & Takadimi/Kodaly pass in PWA', () => {
+  const parity2 = computePhase2ParityVector();
+  console.log(`PWA_PHASE2_PARITY=${parity2}`);
+  assert.equal(parity2, 'Em|G/B|-9|36|7|F/A|Am7-D7-Gmaj7|MThd|Ta-ka-di-mi|Ti-ri-ti-ri|8/16|vi->ii');
+});
+
+test('Phase 3 exams, BANA Braille, MSN reflow, zero-PII classroom CSV & context ear pass in PWA', async () => {
+  const parity3 = computePhase3ParityVector();
+  console.log(`PWA_PHASE3_PARITY=${parity3}`);
+  assert.equal(parity3, 'Distinction|M3|d4|dièse|AP5-85|P5+P8|ANON_CODE|2bps-4sys|.nopq|72,74,76,77|C-qtr|72->71,65->64');
+
+  assert.throws(() => validateClassroomAnonCode('student@example.com'));
+  assert.throws(() => validateClassroomAnonCode('=HYPERLINK()'));
+  assert.throws(() => musicXmlToBanaBrf('<!DOCTYPE score-partwise><score-partwise/>'));
+  const csv = await exportAnonymousClassroomCsv('STU-042');
+  assert.equal(csv.startsWith('ANON_CODE,PACK_ID,SCORE_PCT,TIER,CHECKSUM_8\n'), true);
+});
+
+test('Phase 4 global musicology, 72-Melakarta, 53-EDO, Dastgah .scl & RTL/LTR isolation pass in PWA', () => {
+  const parity4 = computePhase4ParityVector();
+  console.log(`PWA_PHASE4_PARITY=${parity4}`);
+  assert.equal(
+    parity4,
+    "1 2 3 4 5 1'|beams-above|S r G m P d N|10|Sa-Ma(4:3)|16m-Sam1|72M-M15-0,1,4,5,7,8,11|53EDO-17k-385c|7D-Shur-150c-SCL|InSen-0,1,5,7,10-ハ|ar:RTL/Music:LTR|١٢٣",
+  );
+  assert.deepEqual(melakartaByNumber(29).semitones, [0, 2, 4, 5, 7, 9, 11]);
+  assert.deepEqual(melakartaByNumber(65).semitones, [0, 2, 4, 6, 7, 9, 11]);
+  const scl = exportPersianScalaScl('shur');
+  assert.equal(scl.startsWith('! mtm_shur.scl'), true);
+  assert.equal(scl.includes('150.0000'), true);
+});
+
+test('Phase 5 hardware latency, tactile haptics, foldable split, stylus, wake, commuter, widget & MIDI 2.0 UMP pass in PWA', () => {
+  const parity5 = computePhase5ParityVector();
+  console.log(`PWA_PHASE5_PARITY=${parity5}`);
+  assert.equal(
+    parity5,
+    'BT-145ms-EchoMute|3x2-0,2,3,4-HapticSilent|Tabletop-408/24/408dp|Stylus-B2.0-S+4-HubD|Wake45m-1200b|Commuter-4s-minor sixth|Widget-Due3-vii°7->I|UMP64-40903C00C0000000-N60',
+  );
+  const pkt = encodeMidi2NoteOnUmp(0, 0, 64, 0xc000);
+  assert.equal(pkt.decodedNote, 64);
+});
+
+test('Phase 6 YIN pitch, Riyaz grader, SAF WAV stretch, FastMixer, 53-EDO tuner, onset guard & MTM_LESSON_V1 pass in PWA', async () => {
+  const parity6 = await computePhase6ParityVector();
+  console.log(`PWA_PHASE6_PARITY=${parity6}`);
+  assert.equal(
+    parity6,
+    'YIN-440Hz-M69-Tenor|Riyaz-98pct-2c-Meend2|WAV-75pct-64000s--2st|Trans-3bars-ii7-V7-Imaj7|FastMix-48kHz-192f-4.0ms-16KBSafe|Tuner-53EDO-17k--2c|Onset-3hits-GuardTouchMidi|MTM_LESSON_V1-2d-535b8a4bc7a8',
+  );
+  await assert.rejects(() =>
+    sealLessonPack('bad_pack', [{
+      id: 'bad_js',
+      title: '<script>alert(1)</script>',
+      keySignature: 'C Major',
+      romanPrompt: 'I-V',
+      midiNotes: [60, 64],
+      bpm: 100,
+    }]),
+  );
+});
+
+test('Phase 7 Creator Cue, Procedural Stem, Blogger HTML, AI Brief, Gamelan, FFT, Continuo & XR pass in PWA', async () => {
+  const parity7 = await computePhase7ParityVector();
+  console.log(`PWA_PHASE7_PARITY=${parity7}`);
+  assert.equal(parity7, EXPECTED_PHASE7_PARITY);
+  const brief = buildSanitizedStudyBrief(['N6'], 'Check user@example.com');
+  assert.equal(brief.redacted, 1);
+  assert.equal(brief.markdown.includes('[REDACTED_PII]'), true);
+});
+
+test('Phase 8 Family-Safe Captions, Safe-Ear, Curwen, JSON-LD, Socratic, Orff, Songbook & TV Quiz pass in PWA', () => {
+  const parity8 = computePhase8ParityVector();
+  console.log(`PWA_PHASE8_PARITY=${parity8}`);
+  assert.equal(parity8, EXPECTED_PHASE8_PARITY);
+  assert.throws(() => transposePublicDomainSong('child_d4_b4', 2020));
+  assert.equal(transposePublicDomainSong('cambiata_f3_f4').parityToken, 'PDSong-Twinkle1761-CambiataF3F4-SafeKeyAb');
+  const hallucinated = verifySocraticTutorCard(0, 'maj7', [0, 3, 7, 10], 'Ask kid@example.com');
+  assert.equal(hallucinated.groundTruthVerified, false);
+  assert.equal(hallucinated.redactedPiiCount, 1);
+});
+
+test('Phase 9 Shorts 9:16, Zero-CLS, Calendar .ics, ABC Anchor, Switch Scan, Band Swap, Dalcroze & A4 Cards pass in PWA', async () => {
+  const parity9 = await computePhase9ParityVector();
+  console.log(`PWA_PHASE9_PARITY=${parity9}`);
+  assert.equal(parity9, EXPECTED_PHASE9_PARITY);
+  const ics = buildFamilyRoutineIcs('Family Warmup parent@example.com');
+  assert.equal(ics.zeroPii, true);
+  assert.equal(ics.icsContent.includes('parent@example.com'), false);
+  assert.equal(buildSchoolBandEnsemble(3).parityToken, 'BandSwap-ConcertEb-ClarF-AltoC-HornBb');
+  const badCite = verifyGroundedAbcCitation(2, 'G', 'D', 'Email teacher@example.com');
+  assert.equal(badCite.anchorMatched, false);
+  assert.equal(badCite.redactedPiiCount, 1);
+});

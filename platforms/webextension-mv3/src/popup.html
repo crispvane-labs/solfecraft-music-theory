@@ -1,0 +1,51 @@
+<!-- Developer: Solfecraft Contributors <contributors@users.noreply.github.com> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Solfecraft: Music Theory</title>
+  <link rel="stylesheet" href="./popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <header>
+      <span class="pill">OFFLINE MV3 • ZERO TRACKING</span>
+      <h1>Solfecraft: Music Theory</h1>
+    </header>
+    <div class="row">
+      <button id="pastelBtn" type="button" aria-pressed="false">Dyslexia Pastel</button>
+      <button id="calmBtn" type="button" aria-pressed="false">Sensory Calm</button>
+    </div>
+    <div class="row">
+      <select id="rootSelect" aria-label="Root note"></select>
+      <select id="chordSelect" aria-label="Chord quality"></select>
+    </div>
+    <div class="row">
+      <select id="scaleSelect" aria-label="Scale or mode"></select>
+      <select id="dialectSelect" aria-label="Pitch dialect"></select>
+    </div>
+    <div id="chordReadout" class="box" aria-live="polite">C Major 7th: C4 E4 G4 B4</div>
+    <div id="scaleReadout" class="box">Scale: C4 D4 E4 F4 G4 A4 B4 C5 (P1 M2 M3 P4 P5 M6 M7)</div>
+    <div id="talkingReadout" class="box">Talking: C major seventh</div>
+    <div id="riemannBadge" class="box">Funktionstheorie: I | T • V7 | D7 • vii° | Đ7</div>
+    <div id="songwritingStrip" class="box">NNS: Em / G/B • 36 Tunings (Mirror Col 7) • vi->ii</div>
+    <div id="phase3Strip" class="box">ABRSM: M3 vs d4 • BANA: .nopq • Guide Tones: 72->71,65->64</div>
+    <div id="phase4Strip" class="box">Jianpu: 1 2 3 4 5 1' • 53-EDO 385c • ar:RTL/Music:LTR</div>
+    <div id="phase5Strip" class="box">BT-145ms-EchoMute • Tabletop-408/24/408dp • UMP64-40903C00C0000000-N60</div>
+    <div id="phase6Strip" class="box">YIN-440Hz-M69-Tenor • Tuner-53EDO-17k--2c • MTM_LESSON_V1-2d-535b8a4bc7a8</div>
+    <div id="phase7Strip" class="box">YT-4ch-00:00--14.2LUFS-PeakSafe • MTM_STEM_V1-4b-af2d1948e58f • XR-960dp-56t-AC9AMU8E01-ANON_CODE</div>
+    <div id="phase8Strip" class="box">VTT-3cues-42ch-KidsSafe-WCAGAA • SafeEar-75dB-GainCap-6dB-ParentGateOK • TV10ft-DPad4-CoopQuiz-KoalaPlatypus-0PII</div>
+    <div id="phase9Strip" class="box">YTShorts-1080x1920-Safe864x1040-180s-YouthOK • BandSwap-ConcertBb-ClarC-AltoG-HornF • PrintSVG-A4-8cards-InkSave-RFC6962OK</div>
+    <div class="row">
+      <button id="playBtn" type="button" class="primary">Play Chord</button>
+      <button id="playScaleBtn" type="button">Play Scale</button>
+      <button id="exportVaultBtn" type="button">Export Vault</button>
+    </div>
+    <div id="vaultRoot" class="box">Merkle Root: verifying...</div>
+    <footer>
+      Developer: Solfecraft Contributors (<a href="mailto:contributors@users.noreply.github.com">contributors@users.noreply.github.com</a>)
+    </footer>
+  </div>
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>

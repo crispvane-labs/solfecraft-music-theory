@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Solfecraft: Music Theory",
+  "version": "1.0.0",
+  "description": "Offline chord, scale & interval lookup with Web Audio playback and RFC-6962 Merkle Snippet Vault export.",
+  "permissions": [
+    "storage"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{7e8c9b4a-5610-4f32-9b81-720100720032}",
+      "strict_min_version": "121.0"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Solfecraft: Music Theory",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "scripts": [
+      "src/background.js"
+    ],
+    "type": "module"
+  }
+}

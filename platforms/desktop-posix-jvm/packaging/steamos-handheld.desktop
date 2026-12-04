@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Music Theory Master
+Comment=Offline music theory trainer and Universal Snippet Vault
+Exec=music-theory-master
+Terminal=false
+Categories=Education;Audio;Music;
+Keywords=music;theory;piano;midi;chord;steamdeck;
+StartupNotify=true

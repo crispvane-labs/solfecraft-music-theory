@@ -1,0 +1,145 @@
+package au.curatedtech.musictheorymaster.desktop;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.List;
+
+public final class UniversalVaultCliTest {
+    public static void main(String[] args) {
+        String root = UniversalVaultCli.computeMerkleRootHex(UniversalVaultCli.starterSnippets());
+        System.out.println("JVM_STARTER_VAULT_MERKLE_ROOT=" + root);
+        if (root.length() != 64) {
+            throw new AssertionError("Expected 64-char root hash");
+        }
+
+        // Verify constant-time change on 1-bit flip
+        List<UniversalVaultCli.Snippet> mutated = List.of(
+            new UniversalVaultCli.Snippet("ii_v_i_jazz", "Jazz ii-V-I Turnaround", "C Major", "ii7 - V7 - Imaj7", new int[]{62, 65, 69, 72, 67, 71, 74, 77, 60, 64, 67, 71}, 113, "jazz"),
+            UniversalVaultCli.starterSnippets().get(1),
+            UniversalVaultCli.starterSnippets().get(2)
+        );
+        String tamperedRoot = UniversalVaultCli.computeMerkleRootHex(mutated);
+        if (MessageDigest.isEqual(root.getBytes(StandardCharsets.UTF_8), tamperedRoot.getBytes(StandardCharsets.UTF_8))) {
+            throw new AssertionError("Root must change on 1-bit tamper");
+        }
+
+        // Verify PII gate rejects email and paths
+        boolean rejectedPii = false;
+        try {
+            UniversalVaultCli.computeMerkleRootHex(List.of(
+                new UniversalVaultCli.Snippet("bad_pii", "user@example.com", "C Major", "I-V", new int[]{60, 64, 67}, 100, "test")
+            ));
+        } catch (IllegalArgumentException expected) {
+            rejectedPii = true;
+        }
+        if (!rejectedPii) throw new AssertionError("PII email was not rejected");
+
+        // Verify Windows ARM64, Linux ARM64, SteamOS, FreeBSD, OpenBSD resolvers
+        var winArm = UniversalVaultCli.resolveDesktopProfile("Windows 11", "aarch64", false);
+        var linArm = UniversalVaultCli.resolveDesktopProfile("Linux", "aarch64", false);
+        var steam = UniversalVaultCli.resolveDesktopProfile("Linux", "amd64", true);
+        var fbsd = UniversalVaultCli.resolveDesktopProfile("FreeBSD", "amd64", false);
+        var obsd = UniversalVaultCli.resolveDesktopProfile("OpenBSD", "amd64", false);
+
+        if (!winArm.platformLabel().contains("ARM64") || !linArm.audioBackend().contains("PipeWire") ||
+            !steam.platformLabel().contains("SteamOS") || !fbsd.audioBackend().contains("OSS") ||
+            !obsd.audioBackend().contains("sndio")) {
+            throw new AssertionError("Desktop profile resolution mismatch");
+        }
+
+        byte[] midi = UniversalVaultCli.encodeNotesToMidi(new int[]{60, 64, 67}, 30);
+        if (midi.length < 22 || midi[0] != 'M' || midi[1] != 'T' || midi[2] != 'h' || midi[3] != 'd') {
+            throw new AssertionError("Invalid SMF MIDI header");
+        }
+
+        // JSON vault roundtrip, tamper detection & validation parity
+        String vaultJson = UniversalVaultCli.encodeVaultJson(UniversalVaultCli.starterSnippets());
+        List<UniversalVaultCli.Snippet> decoded = UniversalVaultCli.decodeAndVerifyVaultJson(vaultJson);
+        if (decoded.size() != 3 || !decoded.get(0).id().equals("ii_v_i_jazz")) {
+            throw new AssertionError("Vault JSON roundtrip mismatch");
+        }
+        boolean caughtTamper = false;
+        try {
+            UniversalVaultCli.decodeAndVerifyVaultJson(vaultJson.replace("\"bpm\": 112", "\"bpm\": 113"));
+        } catch (IllegalArgumentException expected) {
+            caughtTamper = true;
+        }
+        if (!caughtTamper) throw new AssertionError("Tampered vault was not rejected");
+
+        for (UniversalVaultCli.Snippet bad : List.of(
+            new UniversalVaultCli.Snippet("bad_pipe", "A|B", "C Major", "I-V", new int[]{60, 64, 67}, 100, "test"),
+            new UniversalVaultCli.Snippet("bad_tag", "Clean", "C Major", "I-V", new int[]{60, 64, 67}, 100, "user@example.com"),
+            new UniversalVaultCli.Snippet("ii_v_i_jazz", "Dup", "C Major", "I-V", new int[]{60, 64, 67}, 100, "test")
+        )) {
+            boolean rejected = false;
+            try {
+                List<UniversalVaultCli.Snippet> list = bad.id().equals("ii_v_i_jazz")
+                    ? List.of(UniversalVaultCli.starterSnippets().get(0), bad)
+                    : List.of(bad);
+                UniversalVaultCli.computeMerkleRootHex(list);
+            } catch (IllegalArgumentException expected) {
+                rejected = true;
+            }
+            if (!rejected) throw new AssertionError("Invalid snippet accepted: " + bad.id());
+        }
+
+        String p1 = Phase1PedagogyEngine.computePhase1ParityVector();
+        System.out.println("JVM_PHASE1_PARITY=" + p1);
+        if (!"H|B|D-Dur|ハ|嬰ヘ|crotchet|C-sharp half-diminished seventh|Đ7|1,6,15|5,9".equals(p1)) {
+            throw new AssertionError("Phase 1 JVM parity mismatch: " + p1);
+        }
+        if (Math.abs(Phase1PedagogyEngine.SENSORY_CALM_GAIN - 0.65) > 0.001) {
+            throw new AssertionError("Sensory calm gain mismatch");
+        }
+
+        String p2 = Phase2SongwritingEngine.computePhase2ParityVector();
+        System.out.println("JVM_PHASE2_PARITY=" + p2);
+        if (!"Em|G/B|-9|36|7|F/A|Am7-D7-Gmaj7|MThd|Ta-ka-di-mi|Ti-ri-ti-ri|8/16|vi->ii".equals(p2)) {
+            throw new AssertionError("Phase 2 JVM parity mismatch: " + p2);
+        }
+
+        String p3 = Phase3ExamsBrailleEngine.computePhase3ParityVector();
+        System.out.println("JVM_PHASE3_PARITY=" + p3);
+        if (!"Distinction|M3|d4|dièse|AP5-85|P5+P8|ANON_CODE|2bps-4sys|.nopq|72,74,76,77|C-qtr|72->71,65->64".equals(p3)) {
+            throw new AssertionError("Phase 3 JVM parity mismatch: " + p3);
+        }
+
+        String p4 = Phase4GlobalMusicologyEngine.computePhase4ParityVector();
+        System.out.println("JVM_PHASE4_PARITY=" + p4);
+        if (!"1 2 3 4 5 1'|beams-above|S r G m P d N|10|Sa-Ma(4:3)|16m-Sam1|72M-M15-0,1,4,5,7,8,11|53EDO-17k-385c|7D-Shur-150c-SCL|InSen-0,1,5,7,10-ハ|ar:RTL/Music:LTR|١٢٣".equals(p4)) {
+            throw new AssertionError("Phase 4 JVM parity mismatch: " + p4);
+        }
+
+        String p5 = Phase5HardwareMidi2Engine.computePhase5ParityVector();
+        System.out.println("JVM_PHASE5_PARITY=" + p5);
+        if (!Phase5HardwareMidi2Engine.EXPECTED_PHASE5_PARITY.equals(p5)) {
+            throw new AssertionError("Phase 5 JVM parity mismatch: " + p5);
+        }
+
+        String p6 = Phase6AudioDspCurriculumEngine.computePhase6ParityVector();
+        System.out.println("JVM_PHASE6_PARITY=" + p6);
+        if (!Phase6AudioDspCurriculumEngine.EXPECTED_PHASE6_PARITY.equals(p6)) {
+            throw new AssertionError("Phase 6 JVM parity mismatch: " + p6);
+        }
+
+        String p7 = Phase7CreatorMusicologyXrEngine.computePhase7ParityVector();
+        System.out.println("JVM_PHASE7_PARITY=" + p7);
+        if (!Phase7CreatorMusicologyXrEngine.EXPECTED_PHASE7_PARITY.equals(p7)) {
+            throw new AssertionError("Phase 7 JVM parity mismatch: " + p7);
+        }
+
+        String p8 = Phase8FamilySafeEngine.computePhase8ParityVector();
+        System.out.println("JVM_PHASE8_PARITY=" + p8);
+        if (!Phase8FamilySafeEngine.EXPECTED_PHASE8_PARITY.equals(p8)) {
+            throw new AssertionError("Phase 8 JVM parity mismatch: " + p8);
+        }
+
+        String p9 = Phase9LifecycleFamilyEngine.computePhase9ParityVector();
+        System.out.println("JVM_PHASE9_PARITY=" + p9);
+        if (!Phase9LifecycleFamilyEngine.EXPECTED_PHASE9_PARITY.equals(p9)) {
+            throw new AssertionError("Phase 9 JVM parity mismatch: " + p9);
+        }
+
+        System.out.println("DESKTOP_JVM_TESTS_PASSED=true");
+    }
+}

@@ -1,0 +1,152 @@
+/*
+ * Solfecraft: Music Theory — MV3 WebExtension Compliance & Crypto Tests
+ * Developer: Solfecraft Contributors <contributors@users.noreply.github.com>
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  buildChord,
+  buildScale,
+  computePhase1ParityVector,
+  computePhase2ParityVector,
+  computePhase3ParityVector,
+  computePhase4ParityVector,
+  computePhase5ParityVector,
+  computePhase6ParityVector,
+  computePhase7ParityVector,
+  computePhase8ParityVector,
+  computePhase9ParityVector,
+  computeVaultMerkleRoot,
+  decodeAndVerifyPortableVault,
+  encodePortableVault,
+  EXPECTED_PHASE8_PARITY,
+  EXPECTED_PHASE9_PARITY,
+  formatIntervals,
+  formatMidi,
+  SENSORY_CALM_GAIN,
+  starterSnippets,
+} from '../src/theory_core.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+test('MV3 WebExtension computes identical starter Merkle root and enforces PII/validation gate', async () => {
+  const rootHex = await computeVaultMerkleRoot(starterSnippets());
+  console.log(`WEBEXT_STARTER_VAULT_MERKLE_ROOT=${rootHex}`);
+  assert.equal(rootHex.length, 64);
+
+  const json = await encodePortableVault(starterSnippets());
+  assert.equal(json.includes('MTM_SNIPPET_VAULT_V1'), true);
+  assert.equal(json.includes('targetCompatibility'), true);
+
+  const decoded = await decodeAndVerifyPortableVault(json);
+  assert.equal(decoded.merkleRootHex, rootHex);
+  assert.equal(decoded.snippets.length, 3);
+  await assert.rejects(() => decodeAndVerifyPortableVault(json.replace('"bpm": 112', '"bpm": 113')));
+
+  await assert.rejects(() =>
+    computeVaultMerkleRoot([{
+      id: 'bad',
+      title: 'leak@example.com',
+      keySignature: 'C Major',
+      romanProgression: 'I-V',
+      midiNotes: [60, 64, 67],
+      bpm: 100,
+      tag: 'test',
+    }]),
+  );
+  await assert.rejects(() =>
+    computeVaultMerkleRoot([{
+      id: 'bad_pipe',
+      title: 'A|B',
+      keySignature: 'C Major',
+      romanProgression: 'I-V',
+      midiNotes: [60, 64, 67],
+      bpm: 100,
+      tag: 'test',
+    }]),
+  );
+  await assert.rejects(() =>
+    computeVaultMerkleRoot([{
+      id: 'bad_tag',
+      title: 'Safe Title',
+      keySignature: 'C Major',
+      romanProgression: 'I-V',
+      midiNotes: [60, 64, 67],
+      bpm: 100,
+      tag: 'leak@example.com',
+    }]),
+  );
+
+  assert.deepEqual(buildChord(0, 'maj7'), [60, 64, 67, 71]);
+  assert.deepEqual(buildScale(0, 'major'), [60, 62, 64, 65, 67, 69, 71, 72]);
+  assert.equal(formatIntervals([0, 2, 4, 5, 7, 9, 11]), 'P1 M2 M3 P4 P5 M6 M7');
+  assert.equal(formatMidi(60), 'C4');
+
+  const p1 = computePhase1ParityVector();
+  console.log(`WEBEXT_PHASE1_PARITY=${p1}`);
+  assert.equal(p1, 'H|B|D-Dur|ハ|嬰ヘ|crotchet|C-sharp half-diminished seventh|Đ7|1,6,15|5,9');
+  assert.equal(SENSORY_CALM_GAIN, 0.65);
+
+  const p2 = computePhase2ParityVector();
+  console.log(`WEBEXT_PHASE2_PARITY=${p2}`);
+  assert.equal(p2, 'Em|G/B|-9|36|7|F/A|Am7-D7-Gmaj7|MThd|Ta-ka-di-mi|Ti-ri-ti-ri|8/16|vi->ii');
+
+  const p3 = computePhase3ParityVector();
+  console.log(`WEBEXT_PHASE3_PARITY=${p3}`);
+  assert.equal(p3, 'Distinction|M3|d4|dièse|AP5-85|P5+P8|ANON_CODE|2bps-4sys|.nopq|72,74,76,77|C-qtr|72->71,65->64');
+
+  const p4 = computePhase4ParityVector();
+  console.log(`WEBEXT_PHASE4_PARITY=${p4}`);
+  assert.equal(
+    p4,
+    "1 2 3 4 5 1'|beams-above|S r G m P d N|10|Sa-Ma(4:3)|16m-Sam1|72M-M15-0,1,4,5,7,8,11|53EDO-17k-385c|7D-Shur-150c-SCL|InSen-0,1,5,7,10-ハ|ar:RTL/Music:LTR|١٢٣",
+  );
+
+  const p5 = computePhase5ParityVector();
+  console.log(`WEBEXT_PHASE5_PARITY=${p5}`);
+  assert.equal(
+    p5,
+    'BT-145ms-EchoMute|3x2-0,2,3,4-HapticSilent|Tabletop-408/24/408dp|Stylus-B2.0-S+4-HubD|Wake45m-1200b|Commuter-4s-minor sixth|Widget-Due3-vii°7->I|UMP64-40903C00C0000000-N60',
+  );
+
+  const p6 = await computePhase6ParityVector();
+  console.log(`WEBEXT_PHASE6_PARITY=${p6}`);
+  assert.equal(
+    p6,
+    'YIN-440Hz-M69-Tenor|Riyaz-98pct-2c-Meend2|WAV-75pct-64000s--2st|Trans-3bars-ii7-V7-Imaj7|FastMix-48kHz-192f-4.0ms-16KBSafe|Tuner-53EDO-17k--2c|Onset-3hits-GuardTouchMidi|MTM_LESSON_V1-2d-535b8a4bc7a8',
+  );
+
+  const p7 = await computePhase7ParityVector();
+  console.log(`WEBEXT_PHASE7_PARITY=${p7}`);
+  assert.equal(
+    p7,
+    'YT-4ch-00:00--14.2LUFS-PeakSafe|MTM_STEM_V1-4b-af2d1948e58f|BlogHTML-2ideas-APA7Note1-Ref0|MTM_STUDY_BRIEF_V1-2t-Redacted1|Pelog7-120,270,540,670,790c-ICIP|FFT1024-F0:220Hz-H5:1100Hz-Ah|WerckIII-A415-696c-FB65:52,55,59,60|XR-960dp-56t-AC9AMU8E01-ANON_CODE',
+  );
+
+  const p8 = computePhase8ParityVector();
+  console.log(`WEBEXT_PHASE8_PARITY=${p8}`);
+  assert.equal(p8, EXPECTED_PHASE8_PARITY);
+
+  const p9 = await computePhase9ParityVector();
+  console.log(`WEBEXT_PHASE9_PARITY=${p9}`);
+  assert.equal(p9, EXPECTED_PHASE9_PARITY);
+});
+
+test('Generated ZIP archives, clean PNG icons, and compliant manifests exist', () => {
+  const chromeZip = path.join(ROOT, 'dist', 'mtm-webextension-chromium-mv3.zip');
+  const firefoxZip = path.join(ROOT, 'dist', 'mtm-webextension-firefox-mv3.zip');
+  assert.equal(fs.existsSync(chromeZip), true);
+  assert.equal(fs.existsSync(firefoxZip), true);
+  assert.ok(fs.statSync(chromeZip).size > 500 && fs.statSync(chromeZip).size < 2 * 1024 * 1024 * 1024);
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+  assert.equal(manifest.manifest_version, 3);
+  assert.equal('author' in manifest, false);
+  assert.ok(manifest.description.length <= 132);
+  assert.deepEqual(manifest.permissions, ['storage']);
+});

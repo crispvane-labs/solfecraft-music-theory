@@ -1,0 +1,14 @@
+{
+  "name": "solfecraft-music-theory-webextension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline MV3 browser extension for Solfecraft: Music Theory (Chrome, Edge, Brave, Arc, Firefox, Safari Desktop).",
+  "author": "Solfecraft Contributors <contributors@users.noreply.github.com>",
+  "license": "MIT",
+  "scripts": {
+    "icons": "python3 scripts/generate_icons.py",
+    "build": "node scripts/build_and_audit.mjs",
+    "test": "node --test tests/webext.test.mjs"
+  }
+}

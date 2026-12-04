@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:;" />
+  <title>Solfecraft: Music Theory — Universal Snippet Vault</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-theme="midnight">
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">OFFLINE PWA • ZERO PII</span>
+        <h1>Universal Snippet Vault</h1>
+      </div>
+      <div class="theme-controls" role="group" aria-label="Theme Switcher">
+        <button type="button" class="chip-btn" data-theme-choice="midnight" aria-pressed="true">Midnight</button>
+        <button type="button" class="chip-btn" data-theme-choice="paper" aria-pressed="false">Sheet Paper</button>
+        <button type="button" class="chip-btn" data-theme-choice="eink" aria-pressed="false">E-Ink</button>
+        <button type="button" class="chip-btn" data-theme-choice="pastel" aria-pressed="false">Dyslexia Pastel</button>
+        <button id="calmToggleBtn" type="button" class="chip-btn" aria-pressed="false">Sensory Calm</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card" aria-labelledby="lab-title">
+        <h2 id="lab-title">Chord &amp; Scale Auditioner</h2>
+        <div class="controls-row">
+          <label>Root
+            <select id="rootSelect"></select>
+          </label>
+          <label>Chord
+            <select id="chordSelect"></select>
+          </label>
+          <label>Scale
+            <select id="scaleSelect"></select>
+          </label>
+          <label>A4 Hz
+            <input id="a4Input" type="number" min="415" max="466" value="440" />
+          </label>
+        </div>
+        <div id="readoutBox" class="mono-box">C Major 7th: C4 E4 G4 B4</div>
+        <div class="actions-row">
+          <button id="playChordBtn" type="button" class="primary">Play Chord</button>
+          <button id="playScaleBtn" type="button">Play Scale</button>
+          <button id="stopAudioBtn" type="button">Stop Audio (Esc)</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="vault-title">
+        <div class="card-head">
+          <h2 id="vault-title">MTM_SNIPPET_VAULT_V1</h2>
+          <span id="merkleBadge" class="status-pill">Verifying...</span>
+        </div>
+        <p class="hint">Cross-OS Merkle-sealed progression vault compatible with Android, iOS, iPadOS, macOS, visionOS, Windows/ARM64, Linux/SteamOS, FreeBSD/OpenBSD, HarmonyOS &amp; ChromeOS.</p>
+        <div id="rootHashBox" class="mono-box">Root: computing...</div>
+        <ul id="snippetList" class="snippet-list"></ul>
+        <form id="addSnippetForm" class="snippet-form">
+          <input id="newTitle" type="text" maxlength="60" placeholder="New snippet title (zero PII)" required />
+          <input id="newKeySig" type="text" maxlength="24" placeholder="Key (e.g. G Minor)" required />
+          <input id="newRoman" type="text" maxlength="40" placeholder="Roman (e.g. i - IV - V7)" required />
+          <button type="submit" class="primary">Seal Snippet Into Vault</button>
+        </form>
+        <div class="actions-row">
+          <button id="exportJsonBtn" type="button">Export Vault .json</button>
+          <button id="exportMidiBtn" type="button">Export Selected .mid</button>
+          <button id="exportXmlBtn" type="button">Export Selected .musicxml</button>
+          <label class="file-btn">Import Vault .json
+            <input id="importJsonInput" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+        <div id="statusLog" class="status-log" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-labelledby="pedagogy-title">
+        <div class="card-head">
+          <h2 id="pedagogy-title">Global Pedagogy &amp; Accessibility</h2>
+          <span id="calmStatusPill" class="status-pill">Standard Envelope</span>
+        </div>
+        <div class="controls-row">
+          <label>Pitch Dialect
+            <select id="dialectSelect"></select>
+          </label>
+          <label>Duration Terms
+            <select id="durationSelect">
+              <option value="us">US Terms</option>
+              <option value="uk">UK Terms</option>
+            </select>
+          </label>
+          <label>CVD Preset
+            <select id="cvdSelect"></select>
+          </label>
+        </div>
+        <div id="talkingScoreBox" class="mono-box" aria-live="polite">Talking Score: C-sharp half-diminished seventh</div>
+        <div id="dialectReadoutBox" class="mono-box">Dialect: B=B • Bb=B♭ • Key=D Major • Beat=quarter</div>
+        <div id="cvdShapesBox" class="mono-box">●C  ◎C♯  ■D  ◐D♯  ▲E  ◆F</div>
+        <div id="riemannBox" class="mono-box">Funktionstheorie: I | T • ii | Sp • IV | S • V7 | D7 • vi | Tp • vii° | Đ7</div>
+        <div id="explainWhyBox" class="mono-box">Explain-Why (IV6 vs ii): shared pcs [5, 9]; bass differs.</div>
+        <div class="actions-row">
+          <button id="sm2AgainBtn" type="button">Again</button>
+          <button id="sm2HardBtn" type="button">Hard</button>
+          <button id="sm2GoodBtn" type="button" class="primary">Good</button>
+          <button id="sm2EasyBtn" type="button">Easy</button>
+        </div>
+        <div id="sm2StatusBox" class="mono-box">SM-2 Card: Interval 0d • Reps 0 • Ease 2.5</div>
+      </section>
+
+      <section class="card" aria-labelledby="songwriting-title">
+        <div class="card-head">
+          <h2 id="songwriting-title">Songwriting, Gig Charting &amp; Multi-Instrument Lab</h2>
+          <span id="p2TuningBadge" class="status-pill">36 Tunings</span>
+        </div>
+        <div class="controls-row">
+          <label>NNS &amp; Fakebook Key
+            <select id="nnsKeySelect">
+              <option value="0">C Major</option>
+              <option value="7" selected>G Major</option>
+              <option value="2">D Major</option>
+              <option value="5">F Major</option>
+              <option value="10">Bb Major</option>
+            </select>
+          </label>
+          <label>Tuning (36)
+            <select id="tuningSelect"></select>
+          </label>
+          <button id="leftMirrorBtn" type="button" class="chip-btn" aria-pressed="false">Left-Handed Mirror</button>
+        </div>
+        <div id="nnsReadoutBox" class="mono-box">NNS (Key G): 6- = Em • 1/3 = G/B</div>
+        <div id="fretboardReadoutBox" class="mono-box">Fretboard: Standard E (36 tunings) • Fret 5 -> Col 5</div>
+        <div id="reverseGripBox" class="mono-box">Reverse Grip [A3 C4 F4]: F/A • Vocal Shift: -9 st</div>
+        <div id="fakebookBox" class="mono-box">Fakebook ii-V-I: Am7-D7-Gmaj7 • DAW: MThd</div>
+        <div class="controls-row">
+          <label>Rhythm Solfège
+            <select id="rhythmSysSelect">
+              <option value="takadimi">Takadimi (Ta-ka-di-mi)</option>
+              <option value="kodaly">Kodály (Ti-ri-ti-ri)</option>
+            </select>
+          </label>
+          <label>Modulation Target
+            <select id="keysLockTargetSelect">
+              <option value="7" selected>G Major</option>
+              <option value="5">F Major</option>
+              <option value="2">D Major</option>
+            </select>
+          </label>
+        </div>
+        <div id="rhythmGhostBox" class="mono-box">Takadimi: Ta-ka-di-mi • Ghost Mode: 8/16</div>
+        <div id="keysLockModBox" class="mono-box">Keys Lock C -> G: Pivot vi->ii</div>
+      </section>
+
+      <section class="card" aria-labelledby="exams-braille-title">
+        <div class="card-head">
+          <h2 id="exams-braille-title">Exams, Braille (.brf), MSN &amp; Classroom Grader</h2>
+          <span id="p3ExamBadge" class="status-pill">AP5-85 • BANA</span>
+        </div>
+        <div class="controls-row">
+          <label>ABRSM Mark (/75)
+            <input id="abrsmMarkInput" type="number" min="0" max="75" value="65" />
+          </label>
+          <label>Diatonic Pair
+            <select id="diatonicPairSelect">
+              <option value="A3|C#4">A3 -> C#4 (M3)</option>
+              <option value="A3|Db4">A3 -> Db4 (d4)</option>
+            </select>
+          </label>
+          <label>MSN Scale
+            <select id="msnScaleSelect">
+              <option value="1.0">1.0x</option>
+              <option value="1.5" selected>1.5x (RNIB)</option>
+              <option value="2.0">2.0x</option>
+            </select>
+          </label>
+        </div>
+        <div id="p3AbrsmBox" class="mono-box">ABRSM: 65/75 (Distinction) • M3 vs d4 • RCM sharp = dièse</div>
+        <div class="actions-row">
+          <button id="apReplayBtn" type="button" class="primary">AP Replay (0/3)</button>
+          <button id="satbModeBtn" type="button" class="chip-btn" aria-pressed="true">SATB Strict P5/P8</button>
+          <button id="exportBrailleBtn" type="button">Export Braille .brf</button>
+          <button id="exportCsvBtn" type="button">Export Classroom .csv</button>
+        </div>
+        <div id="p3GraderMsnBox" class="mono-box">SATB Flags: P5+P8 • MSN: 2bps-4sys • AP5-85</div>
+        <div id="p3BrailleBox" class="mono-box">BANA .brf: .nopq -> [72,74,76,77] • Perkins C-qtr (?) • Guide Tones: 72->71,65->64</div>
+      </section>
+
+      <section class="card" aria-labelledby="global-musicology-title">
+        <div class="card-head">
+          <h2 id="global-musicology-title">Global Musicology &amp; Hybrid RTL/LTR Lab</h2>
+          <span id="p4Badge" class="status-pill">10 Thaats • 72M • 53-EDO</span>
+        </div>
+        <div class="controls-row">
+          <label>Numbered Notation
+            <select id="p4JianpuSelect">
+              <option value="jianpu">Jianpu (beams-below)</option>
+              <option value="angka">Indonesian Angka (beams-above)</option>
+            </select>
+          </label>
+          <label>Thaat / Melakarta
+            <select id="p4ThaatSelect">
+              <option value="bhairav" selected>Bhairav (S r G m P d N)</option>
+              <option value="kalyan">Kalyan (S R G M P D N)</option>
+              <option value="todi">Todi (S r g M P d N)</option>
+            </select>
+          </label>
+          <label>UI Direction Chrome
+            <select id="p4LocaleSelect">
+              <option value="en">English (LTR)</option>
+              <option value="ar">Arabic (ar:RTL/Music:LTR)</option>
+            </select>
+          </label>
+        </div>
+        <div id="p4AsianBox" class="mono-box">Jianpu: 1 2 3 4 5 1' (beams-below) • Bhairav: S r G m P d N • Tanpura Sa-Ma(4:3) • Teental 16m-Sam1</div>
+        <div id="p4MicrotonalBox" class="mono-box">Melakarta: 72M-M15-0,1,4,5,7,8,11 • Makam: 53EDO-17k-385c • Dastgah: 7D-Shur-150c-SCL • InSen-0,1,5,7,10-ハ</div>
+        <div id="p4RtlChromeBox" class="mono-box" dir="ltr">Chrome Layout: en:LTR/Music:LTR • Numerals: 123</div>
+        <div id="p4LtrMusicBox" class="mono-box" dir="ltr">Stave &amp; Transport Isolation (Locked LTR): C4 → D4 → E4 → F4 → G4</div>
+        <div class="actions-row">
+          <button id="p4ExportSclBtn" type="button" class="primary">Export Dastgah Shur .scl</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="hardware-midi2-title">
+        <div class="card-head">
+          <h2 id="hardware-midi2-title">Hardware Latency, Tactile Pulse, Tabletop &amp; MIDI 2.0 UMP Lab</h2>
+          <span id="p5Badge" class="status-pill">BT-145ms • UMP64</span>
+        </div>
+        <div class="controls-row">
+          <label>Audio Route
+            <select id="p5RouteSelect">
+              <option value="bt_a2dp" selected>Bluetooth A2DP (145ms)</option>
+              <option value="bt_le">Bluetooth LE Audio (55ms)</option>
+              <option value="usb">USB-C DAC (12ms)</option>
+              <option value="wired">Wired Aux (8ms)</option>
+            </select>
+          </label>
+          <label>Fold Posture
+            <select id="p5PostureSelect">
+              <option value="tabletop" selected>Tabletop Half-Open (408/24/408dp)</option>
+              <option value="flat">Flat Unified (840dp)</option>
+            </select>
+          </label>
+          <label>UMP64 Note
+            <select id="p5UmpNoteSelect">
+              <option value="60" selected>C4 (60)</option>
+              <option value="64">E4 (64)</option>
+              <option value="67">G4 (67)</option>
+            </select>
+          </label>
+        </div>
+        <div id="p5LatencyHapticsBox" class="mono-box">Route: BT-145ms-EchoMute • Tactile: 3x2-0,2,3,4-HapticSilent • Wake: Wake45m-1200b</div>
+        <div id="p5PostureStylusBox" class="mono-box">Posture: Tabletop-408/24/408dp • Stylus: Stylus-B2.0-S+4-HubD • Widget: Widget-Due3-vii°7->I</div>
+        <div id="p5CommuterMidiBox" class="mono-box">Commuter: Commuter-4s-minor sixth • MIDI 2.0: UMP64-40903C00C0000000-N60</div>
+      </section>
+
+      <section class="card" aria-labelledby="dsp-curriculum-title">
+        <div class="card-head">
+          <h2 id="dsp-curriculum-title">Audio DSP, SAF Time-Stretcher, Multi-Tuner &amp; MTM_LESSON_V1 Studio</h2>
+          <span id="p6Badge" class="status-pill">48/48 • 16KB-Safe</span>
+        </div>
+        <div class="controls-row">
+          <label>SAF WAV Tempo
+            <select id="p6TempoSelect">
+              <option value="50">50% Slow</option>
+              <option value="75" selected>75% Practice</option>
+              <option value="100">100% Original</option>
+              <option value="125">125% Fast</option>
+            </select>
+          </label>
+          <label>Tuner System
+            <select id="p6TunerSelect">
+              <option value="53EDO" selected>Turkish 53-EDO</option>
+              <option value="24EDO">Arabic 24-EDO</option>
+              <option value="12TET">12-TET Equal</option>
+            </select>
+          </label>
+        </div>
+        <div id="p6PitchRiyazBox" class="mono-box">Pitch: YIN-440Hz-M69-Tenor • Riyaz: Riyaz-98pct-2c-Meend2 • Workbook: Trans-3bars-ii7-V7-Imaj7</div>
+        <div id="p6WavFastMixBox" class="mono-box">WAV: WAV-75pct-64000s--2st • Mixer: FastMix-48kHz-192f-4.0ms-16KBSafe</div>
+        <div id="p6TunerLessonBox" class="mono-box">Tuner: Tuner-53EDO-17k--2c • Onset: Onset-3hits-GuardTouchMidi • Pack: MTM_LESSON_V1-2d-535b8a4bc7a8</div>
+        <div class="actions-row">
+          <button id="p6ExportLessonBtn" type="button" class="primary">Export MTM_LESSON_V1 .txt</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="creator-xr-title">
+        <div class="card-head">
+          <h2 id="creator-xr-title">Creator Cue-Sheet, Blogger HTML, Gamelan, FFT, Continuo &amp; XR Studio</h2>
+          <span id="p7Badge" class="status-pill">56/56 • Zero-PII</span>
+        </div>
+        <div class="controls-row">
+          <label>Historical Temperament
+            <select id="p7TempSelect">
+              <option value="werck3" selected>Werckmeister III (1691)</option>
+              <option value="meantone">Quarter-Comma Meantone</option>
+              <option value="vallotti">Vallotti (1754)</option>
+              <option value="pythag">Pythagorean 3:2</option>
+            </select>
+          </label>
+          <label>Gamelan Laras (ICIP)
+            <select id="p7GamelanSelect">
+              <option value="pelog7" selected>Javanese Pelog (7-Tone)</option>
+              <option value="slendro5">Javanese Slendro (5-Tone)</option>
+              <option value="pelogNem5">Pelog Pathet Nem (5-Tone)</option>
+            </select>
+          </label>
+        </div>
+        <div id="p7CreatorBlogBox" class="mono-box">YouTube: YT-4ch-00:00--14.2LUFS-PeakSafe • Stem: MTM_STEM_V1-4b-af2d1948e58f • Blog: BlogHTML-2ideas-APA7Note1-Ref0</div>
+        <div id="p7AiGamelanBox" class="mono-box">Brief: MTM_STUDY_BRIEF_V1-2t-Redacted1 • Gamelan: Pelog7-120,270,540,670,790c-ICIP • FFT: FFT1024-F0:220Hz-H5:1100Hz-Ah</div>
+        <div id="p7ContinuoXrBox" class="mono-box">Continuo: WerckIII-A415-696c-FB65:52,55,59,60 • Spatial XR: XR-960dp-56t-AC9AMU8E01-ANON_CODE</div>
+        <div class="actions-row">
+          <button id="p7ExportBriefBtn" type="button" class="primary">Export Study Brief .md</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="family-safe-title">
+        <div class="card-head">
+          <h2 id="family-safe-title">Family-Safe Captions, Safe-Ear, Curwen, JSON-LD, Socratic, Orff &amp; TV Quiz</h2>
+          <span id="p8Badge" class="status-pill">64/64 • Family-Safe</span>
+        </div>
+        <div class="controls-row">
+          <label>Family Vocal Preset
+            <select id="p8VoiceSelect">
+              <option value="child_d4_b4" selected>Child Safe (D4-B4)</option>
+              <option value="cambiata_f3_f4">Cambiata (F3-F4)</option>
+              <option value="family_a3_a4">Family Unison (A3-A4)</option>
+            </select>
+          </label>
+          <label>Orff Pentatonic Key
+            <select id="p8OrffKeySelect">
+              <option value="C" selected>C Pentatonic (Drop F/B)</option>
+              <option value="F">F Pentatonic (Drop B/E)</option>
+              <option value="G">G Pentatonic (Drop C/F#)</option>
+            </select>
+          </label>
+        </div>
+        <div id="p8VttSafeCurwenBox" class="mono-box">WebVTT: VTT-3cues-42ch-KidsSafe-WCAGAA • SafeEar: SafeEar-75dB-GainCap-6dB-ParentGateOK • Curwen: KidsCurwen-DoMiSol-Pent5-AC9AMU2-ZeroAds</div>
+        <div id="p8SchemaSocraticOrffBox" class="mono-box">Schema: SchemaLD-FamilyTrue-AdSenseSafe-0Clickbait • Socratic: MTM_SOCRATIC_V1-3hints-GroundTruthOK • Orff: OrffPentC-DropFB-RecBAGC-Uke1Finger</div>
+        <div id="p8SongTvBox" class="mono-box">Songbook: PDSong-Twinkle1761-ChildD4B4-SafeKeyD • TV Quiz: TV10ft-DPad4-CoopQuiz-KoalaPlatypus-0PII</div>
+        <div class="actions-row">
+          <button id="p8ExportVttBtn" type="button" class="primary">Export Kids WebVTT .vtt</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="lifecycle-family-title">
+        <div class="card-head">
+          <h2 id="lifecycle-family-title">Shorts 9:16, Zero-CLS, Calendar .ics, ABC Anchor, Switch Scan, Band Swap, Dalcroze &amp; A4 Cards</h2>
+          <span id="p9Badge" class="status-pill">72/72 • Solfecraft RC</span>
+        </div>
+        <div class="controls-row">
+          <label>School Band Concert Key
+            <select id="p9ConcertSelect">
+              <option value="10" selected>Concert Bb</option>
+              <option value="3">Concert Eb</option>
+              <option value="5">Concert F</option>
+              <option value="0">Concert C</option>
+            </select>
+          </label>
+          <label>Switch-Access Step Scan
+            <select id="p9ScanMsSelect">
+              <option value="1200" selected>1200ms (2-Key Default)</option>
+              <option value="900">900ms (Fast)</option>
+              <option value="1800">1800ms (Relaxed)</option>
+            </select>
+          </label>
+        </div>
+        <div id="p9ShortsClsIcsBox" class="mono-box">Shorts: YTShorts-1080x1920-Safe864x1040-180s-YouthOK • CLS: CLSGuard-0.000-Buf24px-TFATSafe-APA7Note1 • ICS: ICS-RFC5545-20mPlay5mRest-0AttendeePII</div>
+        <div id="p9AbcSwitchBandBox" class="mono-box">ABC: MTM_ABC_V1-4bars-K:C-AnchorOK-0PII • Switch: SwitchScan-2Key-1200ms-Debounce250ms-WCAG22 • Band: BandSwap-ConcertBb-ClarC-AltoG-HornF</div>
+        <div id="p9DalcrozePrintBox" class="mono-box">Dalcroze: Dalcroze-SeatedSafe-4cues-Stretch15m-Inclusive • Flashcards: PrintSVG-A4-8cards-InkSave-RFC6962OK</div>
+        <div class="actions-row">
+          <button id="p9ExportIcsBtn" type="button" class="primary">Export Routine .ics</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

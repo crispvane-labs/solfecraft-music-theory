@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.MusicTheoryMaster" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cadence_canvas_base</item>
+    </style>
+    <color name="cadence_canvas_base">#0C0F17</color>
+</resources>

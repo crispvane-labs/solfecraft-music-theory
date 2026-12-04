@@ -1,0 +1,465 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:7e8c9b4a-5610-4f32-9b81-720100720032",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-05T00:00:00Z",
+    "authors": [
+      {
+        "name": "Solfecraft Contributors",
+        "email": "contributors@users.noreply.github.com"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:generic/org.solfecraft/solfecraft-music-theory@1.0.0",
+      "group": "org.solfecraft",
+      "name": "Solfecraft: Music Theory",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "android.agp.version",
+        "value": "8.13.2"
+      },
+      {
+        "name": "kotlin.version",
+        "value": "2.2.21"
+      },
+      {
+        "name": "compliance.baseline.date",
+        "value": "2026-12-05"
+      },
+      {
+        "name": "privacy.zero_pii",
+        "value": "true"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.activity/activity-compose@1.12.1",
+      "group": "androidx.activity",
+      "name": "activity-compose",
+      "version": "1.12.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.activity/activity-compose@1.12.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose/compose-bom@2025.12.01",
+      "group": "androidx.compose",
+      "name": "compose-bom",
+      "version": "2025.12.01",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose/compose-bom@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.material/material-icons-extended@2025.12.01",
+      "group": "androidx.compose.material",
+      "name": "material-icons-extended",
+      "version": "2025.12.01",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.material/material-icons-extended@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.material3/material3@2025.12.01",
+      "group": "androidx.compose.material3",
+      "name": "material3",
+      "version": "2025.12.01",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.material3/material3@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui@2025.12.01",
+      "group": "androidx.compose.ui",
+      "name": "ui",
+      "version": "2025.12.01",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-graphics@2025.12.01",
+      "group": "androidx.compose.ui",
+      "name": "ui-graphics",
+      "version": "2025.12.01",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-graphics@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-test-junit4@2025.12.01",
+      "group": "androidx.compose.ui",
+      "name": "ui-test-junit4",
+      "version": "2025.12.01",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-test-junit4@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-test-manifest@2025.12.01",
+      "group": "androidx.compose.ui",
+      "name": "ui-test-manifest",
+      "version": "2025.12.01",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-test-manifest@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-tooling@2025.12.01",
+      "group": "androidx.compose.ui",
+      "name": "ui-tooling",
+      "version": "2025.12.01",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-tooling@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-tooling-preview@2025.12.01",
+      "group": "androidx.compose.ui",
+      "name": "ui-tooling-preview",
+      "version": "2025.12.01",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-tooling-preview@2025.12.01"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.core/core-ktx@1.17.0",
+      "group": "androidx.core",
+      "name": "core-ktx",
+      "version": "1.17.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.core/core-ktx@1.17.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.datastore/datastore-preferences@1.1.7",
+      "group": "androidx.datastore",
+      "name": "datastore-preferences",
+      "version": "1.1.7",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.datastore/datastore-preferences@1.1.7"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-runtime-ktx",
+      "version": "2.9.4",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.9.4"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-compose@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-viewmodel-compose",
+      "version": "2.9.4",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-compose@2.9.4"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.navigation/navigation-compose@2.9.7",
+      "group": "androidx.navigation",
+      "name": "navigation-compose",
+      "version": "2.9.7",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.navigation/navigation-compose@2.9.7"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.test/rules@1.7.0",
+      "group": "androidx.test",
+      "name": "rules",
+      "version": "1.7.0",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.test/rules@1.7.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.test/runner@1.7.0",
+      "group": "androidx.test",
+      "name": "runner",
+      "version": "1.7.0",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.test/runner@1.7.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.test.espresso/espresso-core@3.7.0",
+      "group": "androidx.test.espresso",
+      "name": "espresso-core",
+      "version": "3.7.0",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.test.espresso/espresso-core@3.7.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.test.ext/junit@1.2.1",
+      "group": "androidx.test.ext",
+      "name": "junit",
+      "version": "1.2.1",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.test.ext/junit@1.2.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.work/work-runtime-ktx@2.12.0",
+      "group": "androidx.work",
+      "name": "work-runtime-ktx",
+      "version": "2.12.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.work/work-runtime-ktx@2.12.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/junit/junit@4.13.2",
+      "group": "junit",
+      "name": "junit",
+      "version": "4.13.2",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "EPL-1.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/junit/junit@4.13.2"
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/org.solfecraft/solfecraft-offline-pwa@1.0.0",
+      "group": "org.solfecraft",
+      "name": "solfecraft-offline-pwa",
+      "version": "1.0.0",
+      "description": "Offline PWA Universal Snippet Vault (0 external npm deps)",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/org.solfecraft/solfecraft-webextension-mv3@1.0.0",
+      "group": "org.solfecraft",
+      "name": "solfecraft-webextension-mv3",
+      "version": "1.0.0",
+      "description": "Cross-Browser MV3 WebExtension (0 external runtime deps)",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/org.solfecraft/solfecraft-apple-swift-core@1.0.0",
+      "group": "org.solfecraft",
+      "name": "solfecraft-apple-swift-core",
+      "version": "1.0.0",
+      "description": "Apple Swift 6 Core Package with PrivacyInfo.xcprivacy",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/org.solfecraft/solfecraft-desktop-posix-jvm@1.0.0",
+      "group": "org.solfecraft",
+      "name": "solfecraft-desktop-posix-jvm",
+      "version": "1.0.0",
+      "description": "Portable Java 17+ Desktop CLI (0 third-party JAR deps)",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/org.solfecraft/solfecraft-harmonyos-next@1.0.0",
+      "group": "org.solfecraft",
+      "name": "solfecraft-harmonyos-next",
+      "version": "1.0.0",
+      "description": "HarmonyOS NEXT ArkTS Zero-Permission Bridge",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing secrets, local store attribution & environment files (never commit)
+keystore.properties
+store-attribution.local.json
+**/store-attribution.local.json
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.p8
+.env
+.env.*
+
+# Release packages & build archives (never commit)
+*.aab
+*.apk
+*.ipa
+*.xcarchive
+*.dSYM.zip
+
+# Companion build outputs & dependencies
+node_modules/
+.venv/
+platforms/apple-swift-shell/.build/
+platforms/desktop-posix-jvm/out/
+platforms/desktop-posix-jvm/dist/
+platforms/pwa-universal-snippet-vault/dist/
+platforms/webextension-mv3/dist/

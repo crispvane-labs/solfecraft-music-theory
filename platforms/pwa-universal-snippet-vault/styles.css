@@ -1,0 +1,231 @@
+:root {
+  --bg: #0c0f17;
+  --card: #161b26;
+  --surface: #1e2536;
+  --text: #e0e2ee;
+  --muted: #a6aec4;
+  --accent: #d0bcff;
+  --accent-ink: #2c006d;
+  --border: rgba(255, 255, 255, 0.14);
+  --ok: #10b981;
+}
+
+body[data-theme="paper"] {
+  --bg: #f7f4ec;
+  --card: #ffffff;
+  --surface: #eee9db;
+  --text: #171923;
+  --muted: #474e5e;
+  --accent: #5b21b6;
+  --accent-ink: #ffffff;
+  --border: rgba(23, 25, 35, 0.22);
+  --ok: #047857;
+}
+
+body[data-theme="eink"] {
+  --bg: #ffffff;
+  --card: #ffffff;
+  --surface: #efefef;
+  --text: #000000;
+  --muted: #1a1a1a;
+  --accent: #000000;
+  --accent-ink: #ffffff;
+  --border: #000000;
+  --ok: #000000;
+}
+
+body[data-theme="pastel"] {
+  --bg: #faf5e4;
+  --card: #fffdf5;
+  --surface: #f1ebd6;
+  --text: #1c232b;
+  --muted: #333d47;
+  --accent: #234b7a;
+  --accent-ink: #ffffff;
+  --border: #c9bfa1;
+  --ok: #1a5e42;
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 2px 0 0;
+  font-size: clamp(22px, 2.5vw, 28px);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-pill {
+  border: 1px solid var(--ok);
+  color: var(--ok);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.controls-row, .actions-row, .theme-controls, .snippet-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+select, input {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+
+button, .file-btn {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mono-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: break-word;
+  word-break: normal;
+  margin-bottom: 6px;
+}
+
+#rootHashBox {
+  word-break: break-all;
+}
+
+.snippet-form input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.snippet-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.snippet-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.snippet-item.active {
+  border-color: var(--accent);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 4px 0 10px;
+}
+
+.status-log {
+  font-size: 12px;
+  color: var(--ok);
+  min-height: 18px;
+}

@@ -1,0 +1,63 @@
+# Solfecraft: Music Theory (`1.0.0` / `v32` RC)
+
+**Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
+**Compliance Baseline:** 5 December 2026  
+**Status:** Release Candidate (`v1.0.0-rc1-v32`) — `72 / 72` Offline Features Across 9 Studios & 6 Runtimes
+
+**Solfecraft: Music Theory** is a 100% offline, zero-PII, zero-tracking music theory studio, ear trainer, global musicology lab, family classroom companion, and RFC-6962 cryptographic snippet vault.
+
+---
+
+## Core Architecture & Privacy Guarantees
+
+- **100% Offline & Zero Telemetry:** Declares zero internet/network permissions on Android (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`), zero host permissions in Manifest V3 WebExtensions (`"permissions": ["storage"]`, `"incognito": "split"`), zero permissions in HarmonyOS NEXT, zero tracking in Apple `PrivacyInfo.xcprivacy`, and zero external network clients.
+- **Zero-PII Git vs. Store Dual-Target Packaging:** All Git-tracked source files, tests, and documentation remain 100% zero-PII under neutral contributor attribution (`Solfecraft Contributors <contributors@users.noreply.github.com>`). Local-only git-ignored configuration (`keystore.properties` / `MTM_APPLICATION_ID` for Android, `platforms/webextension-mv3/store-attribution.local.json` for Chrome Web Store `.zip` builds) injects store-specific metadata strictly at release-packaging time without ever touching tracked files.
+- **6-Runtime Deterministic Parity:** Cryptographic RFC-6962 Merkle roots (`MTM_SNIPPET_VAULT_V1`, `MTM_LESSON_V1`, `MTM_STEM_V1`, `PrintSVG-A4`) and all 9 feature-phase parity vectors execute identically across:
+  1. **Android (`app/`)** — Kotlin 2.2 / Jetpack Compose / Material 3 / 48 kHz FastMixer (16 KB ELF page-size safe)
+  2. **Offline PWA (`platforms/pwa-universal-snippet-vault/`)** — Service Worker (`mtm-universal-vault-v12`) + Web Audio + Web Crypto
+  3. **Cross-Browser MV3 WebExtensions (`platforms/webextension-mv3/`)** — Chrome, Edge, Brave, Arc, Firefox (121+), and macOS Safari Desktop
+  4. **Apple Swift 6 Core (`platforms/apple-swift-shell/`)** — macOS / iOS / iPadOS / visionOS SPM package with `PrivacyInfo.xcprivacy`
+  5. **Desktop POSIX JVM (`platforms/desktop-posix-jvm/`)** — Portable Java 17+ CLI/JAR (Windows, macOS, Linux/SteamOS, FreeBSD, OpenBSD)
+  6. **HarmonyOS NEXT (`platforms/harmonyos-next/`)** — ArkTS zero-permission bridge modules
+
+---
+
+## Feature Summary (72 / 72 Across 9 Phases)
+
+1. **Phase 1 — Global Pedagogy & Accessibility:** Sensory Calm mode, CVD dual-coded pitch shapes, Dyslexia Pastel & E-Ink themes, phonetic Talking Scores, German/Nordic/Japanese *Iroha* & UK/US dialects, Riemannian *Funktionstheorie*, neuro-symbolic Explain-Why diagnostics, SM-2 spaced repetition, and cadence-primed functional drone ear training.
+2. **Phase 2 — Songwriting & Multi-Instrument Lab:** Nashville Number System, vocal transposer, 36-tuning fretboard with left-handed mirror, reverse chord grip identifier, functional fakebook templates, 4-track SMF-0 MIDI step sequencer, Takadimi/Kodály rhythm solfège with ghost metronome, and pivot-chord modulation.
+3. **Phase 3 — Exam Boards, Braille & Classroom Tools:** ABRSM Grades 1–8, RCM, Trinity, AMEB terminology bridges, AP May 2027 Bluebook pacing simulator, SATB 4-part counterpoint checker, anonymous `ANON_CODE` classroom CSV grader, RNIB Modified Stave Notation (`1.5x`), and bidirectional MusicXML 4.0 <-> BANA 2015 Music Braille (`.brf`) with 6-key Perkins input.
+4. **Phase 4 — Global Non-Western Musicology & RTL/LTR Isolation:** Jianpu & Indonesian Angka numbered notation, Hindustani 10-*Thaat* Riyaz lab, Smart Tanpura & *Tala* cycles, Carnatic 72-*Melakarta*, Turkish 53-EDO *Makam*, Persian *Dastgah* (`.scl` export), Japanese Indigenous scales, and strict RTL-chrome / LTR-music isolation.
+5. **Phase 5 — Hardware, Foldables & USB-MIDI 2.0:** Bluetooth latency calibration, silent tactile polyrhythm haptics, hinge-aware foldable Tabletop/Book layouts, stylus beat pad, wake-safe timer, hands-free commuter ear training, home-screen micro-drill widget, and USB-MIDI 2.0 `UMP64` diagnostics.
+6. **Phase 6 — Zero-Mic SAF Audio DSP & Custom Packs:** `48 kHz` FastMixer low-latency audio path, RAM-only SAF `.wav` time-stretcher (`50%–125%`) & pitch-shifter, YIN pitch analyzer, *Riyaz* contour grader, 3-bar transcription workbook, multi-system microtonal tuner (`12-TET`, `5-Limit JI`, `24-EDO`, `53-EDO`), onset noise guard, and Merkle-verified `MTM_LESSON_V1` custom curriculum packs.
+7. **Phase 7 — Creator Cue-Sheet, Musicology & XR Studio:** YouTube `00:00` chapter & `-14.0 LUFS` cue-sheets, Merkle-sealed `MTM_STEM_V1` backing stems, Blogger/AdSense semantic lesson HTML with single APA 7 `Note.`, zero-PII `MTM_STUDY_BRIEF_V1` Markdown briefs, Javanese/Balinese *Gamelan* (*Pélog*/*Sléndro*) with ICIP notes, `1024`-pt Radix-2 FFT formant lab, historical temperaments & baroque continuo, and Android XR / `AC9AMU8E01` rubrics.
+8. **Phase 8 — Family-Safe Captions, Safe-Ear, Curwen, JSON-LD, Socratic, Orff, Songbook & TV Quiz:** YouTube Kids W3C WebVTT captions, WHO `75 dBA` safe-listening guard with `-6 dBFS` cap & neutral math parent gate, young beginner Curwen hand-signs & pitch-tube colors (`AC9AMU2`), family-safe `JSON-LD` auditor, deterministic `MTM_SOCRATIC_V1` hallucination guard, Orff/recorder/1-finger ukulele ensemble, pre-1931 public-domain songbook with child/*Cambiata* range transposition, and `10-ft` Google TV D-Pad cooperative quiz.
+9. **Phase 9 — Vertical Shorts Safe-Zone, Zero-CLS, Calendar `.ics`, ABC Citation, Switch Scan, Band Swap, Dalcroze & A4 Flashcards:** YouTube Shorts `1080x1920` (`864x1040` safe box, `<=180s`, `YouthOK`), Blogger/AdSense `0.000` CLS & `24px` TFAT guard, RFC 5545 zero-attendee-PII practice `.ics` routines (`20m` play / `5m` rest), grounded `MTM_ABC_V1` 4-bar score citations, WCAG 2.2 AA `2-Key` `1200ms`/`250ms`-debounce switch-access step scanner, school concert band part-swapper (Concert `Bb` -> Clarinet `C` / Alto `G` / Horn `F`), wheelchair/seated-safe Dalcroze rhythm cues with `15m` stretch reminders, and ink-saving A4 (`595x842` pt) 8-card RFC-6962 sealed SVG flashcards.
+
+---
+
+## Verification & Build Commands
+
+```bash
+# Android unit tests + Lint + Release AAB/APK
+./gradlew testDebugUnitTest lintDebug
+./gradlew bundleRelease assembleRelease
+
+# Cross-platform companions & 6-runtime parity gate
+node --test platforms/pwa-universal-snippet-vault/tests/pwa_vault.test.mjs
+node platforms/webextension-mv3/scripts/build_and_audit.mjs
+node --test platforms/webextension-mv3/tests/webext.test.mjs
+swift test --package-path platforms/apple-swift-shell
+python3 platforms/desktop-posix-jvm/scripts/build_portable_jar.py
+python3 platforms/verify_all_platforms.py
+python3 platforms/generate_sbom.py
+```
+
+---
+
+## Governance & Legal
+
+- **License:** MIT License ([LICENSE](./LICENSE)) — source code only; see [TRADEMARK_NOTICE.md](./TRADEMARK_NOTICE.md) for reserved brand/icon rights.
+- **Privacy Policy:** [PRIVACY.md](./PRIVACY.md)
+- **Security & Vulnerability Disclosure:** [SECURITY.md](./SECURITY.md)
+- **Third-Party Notices & SBOM:** [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) & [sbom.cdx.json](./sbom.cdx.json)

@@ -1,0 +1,1005 @@
+#!/usr/bin/env python3
+"""Cross-platform 6-runtime parity, JSON interop, manifest, PNG chunk, and zero-PII audit runner."""
+
+import getpass
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLATFORMS = os.path.join(ROOT, "platforms")
+
+EXPECTED_ROOT = "186440d4af16b315b20656ef899cd44eb0ed2bf1031df8884c8fae2eb027c7ff"
+EXPECTED_PHASE1_PARITY = "H|B|D-Dur|ハ|嬰ヘ|crotchet|C-sharp half-diminished seventh|Đ7|1,6,15|5,9"
+EXPECTED_PHASE2_PARITY = "Em|G/B|-9|36|7|F/A|Am7-D7-Gmaj7|MThd|Ta-ka-di-mi|Ti-ri-ti-ri|8/16|vi->ii"
+EXPECTED_PHASE3_PARITY = "Distinction|M3|d4|dièse|AP5-85|P5+P8|ANON_CODE|2bps-4sys|.nopq|72,74,76,77|C-qtr|72->71,65->64"
+EXPECTED_PHASE4_PARITY = "1 2 3 4 5 1'|beams-above|S r G m P d N|10|Sa-Ma(4:3)|16m-Sam1|72M-M15-0,1,4,5,7,8,11|53EDO-17k-385c|7D-Shur-150c-SCL|InSen-0,1,5,7,10-ハ|ar:RTL/Music:LTR|١٢٣"
+EXPECTED_PHASE5_PARITY = "BT-145ms-EchoMute|3x2-0,2,3,4-HapticSilent|Tabletop-408/24/408dp|Stylus-B2.0-S+4-HubD|Wake45m-1200b|Commuter-4s-minor sixth|Widget-Due3-vii°7->I|UMP64-40903C00C0000000-N60"
+EXPECTED_PHASE6_PARITY = "YIN-440Hz-M69-Tenor|Riyaz-98pct-2c-Meend2|WAV-75pct-64000s--2st|Trans-3bars-ii7-V7-Imaj7|FastMix-48kHz-192f-4.0ms-16KBSafe|Tuner-53EDO-17k--2c|Onset-3hits-GuardTouchMidi|MTM_LESSON_V1-2d-535b8a4bc7a8"
+EXPECTED_PHASE7_PARITY = "YT-4ch-00:00--14.2LUFS-PeakSafe|MTM_STEM_V1-4b-af2d1948e58f|BlogHTML-2ideas-APA7Note1-Ref0|MTM_STUDY_BRIEF_V1-2t-Redacted1|Pelog7-120,270,540,670,790c-ICIP|FFT1024-F0:220Hz-H5:1100Hz-Ah|WerckIII-A415-696c-FB65:52,55,59,60|XR-960dp-56t-AC9AMU8E01-ANON_CODE"
+EXPECTED_PHASE8_PARITY = "VTT-3cues-42ch-KidsSafe-WCAGAA|SafeEar-75dB-GainCap-6dB-ParentGateOK|KidsCurwen-DoMiSol-Pent5-AC9AMU2-ZeroAds|SchemaLD-FamilyTrue-AdSenseSafe-0Clickbait|MTM_SOCRATIC_V1-3hints-GroundTruthOK|OrffPentC-DropFB-RecBAGC-Uke1Finger|PDSong-Twinkle1761-ChildD4B4-SafeKeyD|TV10ft-DPad4-CoopQuiz-KoalaPlatypus-0PII"
+EXPECTED_PHASE9_PARITY = "YTShorts-1080x1920-Safe864x1040-180s-YouthOK|CLSGuard-0.000-Buf24px-TFATSafe-APA7Note1|ICS-RFC5545-20mPlay5mRest-0AttendeePII|MTM_ABC_V1-4bars-K:C-AnchorOK-0PII|SwitchScan-2Key-1200ms-Debounce250ms-WCAG22|BandSwap-ConcertBb-ClarC-AltoG-HornF|Dalcroze-SeatedSafe-4cues-Stretch15m-Inclusive|PrintSVG-A4-8cards-InkSave-RFC6962OK"
+
+
+def assert_true(cond: bool, msg: str) -> None:
+    if not cond:
+        raise AssertionError(msg)
+
+
+def verify_six_runtime_roots() -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_ets = os.path.join(PLATFORMS, "harmonyos-next/UniversalSnippetVaultBridge.ets")
+
+    pwa_root = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computeVaultMerkleRootHex, defaultStarterSnippets } from './src/vault_codec.mjs'; const r = await computeVaultMerkleRootHex(defaultStarterSnippets()); console.log(r.rootHashHex);",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_root == EXPECTED_ROOT, f"PWA root mismatch: {pwa_root}")
+
+    ext_root = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computeVaultMerkleRoot, starterSnippets } from './src/theory_core.mjs'; console.log(await computeVaultMerkleRoot(starterSnippets()));",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_root == EXPECTED_ROOT, f"WebExtension root mismatch: {ext_root}")
+
+    jvm_out = subprocess.check_output(
+        ["/opt/homebrew/opt/openjdk@21/bin/java", "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli"],
+        text=True,
+    )
+    m = re.search(r"JVM_STARTER_VAULT_MERKLE_ROOT=([0-9a-f]{64})", jvm_out)
+    assert_true(m is not None and m.group(1) == EXPECTED_ROOT, f"JVM root mismatch: {jvm_out}")
+
+    tmp_mts = "/tmp/mtm_harmony_audit.mts"
+    shutil.copyfile(harmony_ets, tmp_mts)
+    harmony_root = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ UniversalSnippetVaultBridge }} from '{tmp_mts}'; console.log(UniversalSnippetVaultBridge.computeMerkleRootHex(UniversalSnippetVaultBridge.starterSnippets()));",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_root == EXPECTED_ROOT, f"HarmonyOS NEXT root mismatch: {harmony_root}")
+
+    xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.platform.CrossPlatformContractsTest.xml",
+    )
+    assert_true(os.path.isfile(xml_path), f"Missing Kotlin XML report: {xml_path}")
+    txt = open(xml_path, "r", encoding="utf-8").read()
+    km = re.search(r"KOTLIN_STARTER_VAULT_MERKLE_ROOT=([0-9a-f]{64})", txt)
+    assert_true(km is not None and km.group(1) == EXPECTED_ROOT, "Kotlin root hash missing or mismatched in XML")
+
+    swift_txt = open(os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/UniversalSnippetVault.swift"), encoding="utf-8").read()
+    assert_true('formatVersion = "MTM_SNIPPET_VAULT_V1"' in swift_txt, "Swift formatVersion mismatch")
+
+
+def verify_cross_runtime_json_interop() -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+
+    pwa_json = subprocess.check_output(
+        ["node", "--input-type=module", "-e", "import { encodeVault, defaultStarterSnippets } from './src/vault_codec.mjs'; process.stdout.write(await encodeVault(defaultStarterSnippets()));"],
+        cwd=pwa_dir,
+        text=True,
+    )
+    ext_json = subprocess.check_output(
+        ["node", "--input-type=module", "-e", "import { encodePortableVault, starterSnippets } from './src/theory_core.mjs'; process.stdout.write(await encodePortableVault(starterSnippets()));"],
+        cwd=ext_dir,
+        text=True,
+    )
+    java_json = subprocess.check_output(
+        ["/opt/homebrew/opt/openjdk@21/bin/java", "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli", "--export"],
+        text=True,
+    )
+
+    files = {
+        "pwa": "/tmp/mtm_interop_pwa.json",
+        "webext": "/tmp/mtm_interop_webext.json",
+        "java": "/tmp/mtm_interop_java.json",
+    }
+    open(files["pwa"], "w", encoding="utf-8").write(pwa_json)
+    open(files["webext"], "w", encoding="utf-8").write(ext_json)
+    open(files["java"], "w", encoding="utf-8").write(java_json)
+
+    # Verify Java accepts both PWA and WebExtension exports
+    for label in ("pwa", "webext", "java"):
+        out = subprocess.check_output(
+            ["/opt/homebrew/opt/openjdk@21/bin/java", "-cp", os.path.join(java_dir, "out"), "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli", "--verify", files[label]],
+            text=True,
+        )
+        assert_true(f"VERIFIED_OK root={EXPECTED_ROOT}" in out, f"Java failed verifying {label}: {out}")
+
+    # Verify PWA accepts WebExt & Java JSONs
+    subprocess.check_call(
+        [
+            "node", "--input-type=module", "-e",
+            f"import fs from 'node:fs'; import {{ decodeAndVerifyVault }} from './src/vault_codec.mjs'; for (const p of ['{files['webext']}', '{files['java']}']) {{ const r = await decodeAndVerifyVault(fs.readFileSync(p, 'utf8')); if (r.merkleRootHex !== '{EXPECTED_ROOT}' || r.snippets.length !== 3) throw new Error('PWA interop fail ' + p); }}",
+        ],
+        cwd=pwa_dir,
+    )
+
+    # Verify WebExtension accepts PWA & Java JSONs
+    subprocess.check_call(
+        [
+            "node", "--input-type=module", "-e",
+            f"import fs from 'node:fs'; import {{ decodeAndVerifyPortableVault }} from './src/theory_core.mjs'; for (const p of ['{files['pwa']}', '{files['java']}']) {{ const r = await decodeAndVerifyPortableVault(fs.readFileSync(p, 'utf8')); if (r.merkleRootHex !== '{EXPECTED_ROOT}' || r.snippets.length !== 3) throw new Error('WebExt interop fail ' + p); }}",
+        ],
+        cwd=ext_dir,
+    )
+
+
+def verify_png_clean(path: str) -> tuple[int, int, int]:
+    data = open(path, "rb").read()
+    assert_true(data[:8] == b"\x89PNG\r\n\x1a\n", f"Bad PNG signature: {path}")
+    off = 8
+    chunks = []
+    width = height = color_type = -1
+    while off + 12 <= len(data):
+        length = struct.unpack(">I", data[off:off + 4])[0]
+        ctype = data[off + 4:off + 8].decode("ascii", errors="strict")
+        chunks.append(ctype)
+        if ctype == "IHDR":
+            width, height, bit_depth, color_type = struct.unpack(">IIBB", data[off + 8:off + 18])
+            assert_true(bit_depth == 8, f"Expected 8-bit PNG in {path}, got {bit_depth}")
+        off += 12 + length
+    assert_true(chunks[0] == "IHDR" and chunks[-1] == "IEND", f"Invalid PNG frame: {path}")
+    assert_true(all(c in ("IHDR", "IDAT", "IEND") for c in chunks), f"Unexpected metadata chunks {chunks} in {path}")
+    return width, height, color_type
+
+
+def verify_store_submission_kit() -> None:
+    gradle_txt = open(os.path.join(ROOT, "app/build.gradle.kts"), encoding="utf-8").read()
+    assert_true('versionName = "1.0.0"' in gradle_txt, "Android versionName must be 1.0.0")
+    assert_true("compileSdk = 36" in gradle_txt and "targetSdk = 36" in gradle_txt, "Android SDK targets must be 36")
+
+    play_dir = os.path.join(ROOT, "store-assets/google-play")
+    cws_dir = os.path.join(PLATFORMS, "webextension-mv3/store-assets")
+    expected_assets = [
+        (play_dir, "icon-512x512.png", 512, 512, 6, False),
+        (play_dir, "feature-graphic-1024x500.png", 1024, 500, 2, False),
+        (play_dir, "phone-1-midnight-fastmixer-onset-1080x1920.png", 1080, 1920, 2, True),
+        (play_dir, "phone-2-sheet-pitch-curriculum-1080x1920.png", 1080, 1920, 2, True),
+        (play_dir, "phone-3-dyslexia-riyaz-transcription-1080x1920.png", 1080, 1920, 2, True),
+        (play_dir, "phone-4-eink-wav-microtonal-tuner-1080x1920.png", 1080, 1920, 2, True),
+        (play_dir, "tablet7-1-harmony-and-tools-1200x1920.png", 1200, 1920, 2, True),
+        (play_dir, "tablet7-2-pedagogy-and-rhythm-1200x1920.png", 1200, 1920, 2, True),
+        (play_dir, "tablet10-1-foldable-tabletop-studio-1920x1200.png", 1920, 1200, 2, True),
+        (play_dir, "tablet10-2-global-musicology-and-vault-1920x1200.png", 1920, 1200, 2, True),
+        (cws_dir, "cws-screenshot-1-popup-and-vault-1280x800.png", 1280, 800, 2, True),
+        (cws_dir, "cws-screenshot-2-six-phase-parity-1280x800.png", 1280, 800, 2, True),
+        (cws_dir, "cws-small-promo-tile-440x280.png", 440, 280, 2, False),
+        (cws_dir, "cws-marquee-promo-tile-1400x560.png", 1400, 560, 2, False),
+    ]
+    for folder, fname, exp_w, exp_h, exp_ct, check_ratio in expected_assets:
+        p = os.path.join(folder, fname)
+        assert_true(os.path.isfile(p), f"Missing store asset: {p}")
+        sz = os.path.getsize(p)
+        assert_true(0 < sz < 1_048_576, f"Store asset {fname} exceeds 1 MiB cap: {sz}")
+        w, h, ct = verify_png_clean(p)
+        assert_true((w, h, ct) == (exp_w, exp_h, exp_ct), f"Asset spec mismatch for {fname}: got {(w, h, ct)} expected {(exp_w, exp_h, exp_ct)}")
+        if check_ratio:
+            ratio = max(w, h) / min(w, h)
+            assert_true(ratio <= 2.0, f"Screenshot aspect ratio > 2:1 for {fname}: {ratio:.2f}")
+
+    listing_md = open(os.path.join(play_dir, "GOOGLE_PLAY_LISTING_COPY.md"), encoding="utf-8").read()
+    blocks = re.findall(r"```text\n(.*?)\n```", listing_md, re.DOTALL)
+    assert_true(len(blocks) >= 3, "Missing title/short/full text blocks in GOOGLE_PLAY_LISTING_COPY.md")
+    title_s, short_s, full_s = blocks[0].strip(), blocks[1].strip(), blocks[2].strip()
+    assert_true(len(title_s) <= 30, f"Play title exceeds 30 chars: {len(title_s)}")
+    assert_true(len(short_s) <= 80, f"Play short description exceeds 80 chars: {len(short_s)}")
+    assert_true(len(full_s) <= 4000, f"Play full description exceeds 4000 chars: {len(full_s)}")
+    assert_true(os.path.isfile(os.path.join(ROOT, "docs/PRIVACY_POLICY_ZERO_PII.md")), "Missing PRIVACY_POLICY_ZERO_PII.md")
+    assert_true(os.path.isfile(os.path.join(ROOT, "docs/STORE_COMPLIANCE_AND_DATA_SAFETY_V28.md")), "Missing STORE_COMPLIANCE_AND_DATA_SAFETY_V28.md")
+
+
+def verify_manifests_and_assets() -> None:
+    cws_manifest = json.load(open(os.path.join(PLATFORMS, "webextension-mv3/manifest.json"), encoding="utf-8"))
+    assert_true(cws_manifest["manifest_version"] == 3, "Chrome MV3 version check failed")
+    assert_true("author" not in cws_manifest, "Deprecated author key present in Chrome manifest.json")
+    assert_true(len(cws_manifest["description"]) <= 132, "Chrome description > 132 chars")
+    assert_true(cws_manifest.get("permissions") == ["storage"], "Unexpected Chrome permissions")
+    assert_true(cws_manifest.get("incognito") == "split", "Missing incognito split mode")
+
+    ff_manifest = json.load(open(os.path.join(PLATFORMS, "webextension-mv3/manifest.firefox.json"), encoding="utf-8"))
+    assert_true("gecko" in ff_manifest.get("browser_specific_settings", {}), "Firefox gecko settings missing")
+
+    pwa_manifest = json.load(open(os.path.join(PLATFORMS, "pwa-universal-snippet-vault/manifest.webmanifest"), encoding="utf-8"))
+    assert_true(pwa_manifest.get("display") == "standalone", "PWA display mode must be standalone")
+    pwa_srcs = [i.get("src") for i in pwa_manifest.get("icons", [])]
+    assert_true("./icons/icon-192.png" in pwa_srcs and "./icons/icon-512.png" in pwa_srcs, "PWA PNG icons missing in manifest")
+
+    for p in (
+        os.path.join(PLATFORMS, "webextension-mv3/icons/icon16.png"),
+        os.path.join(PLATFORMS, "webextension-mv3/icons/icon48.png"),
+        os.path.join(PLATFORMS, "webextension-mv3/icons/icon128.png"),
+        os.path.join(PLATFORMS, "pwa-universal-snippet-vault/icons/icon-192.png"),
+        os.path.join(PLATFORMS, "pwa-universal-snippet-vault/icons/icon-512.png"),
+    ):
+        verify_png_clean(p)
+
+    flatpak = json.load(open(os.path.join(PLATFORMS, "desktop-posix-jvm/packaging/au.curatedtech.MusicTheoryMaster.flatpak.json"), encoding="utf-8"))
+    finish_args = flatpak.get("finish-args", [])
+    assert_true("--share=network" not in finish_args, "Flatpak must not request network access")
+    assert_true("--device=all" not in finish_args, "Flatpak must not request overly broad --device=all")
+    assert_true(isinstance(flatpak.get("modules"), list) and len(flatpak["modules"]) > 0, "Flatpak modules missing")
+
+    harmony_dir = os.path.join(PLATFORMS, "harmonyos-next")
+    harmony_mod = json.load(open(os.path.join(harmony_dir, "module.json5"), encoding="utf-8"))
+    assert_true(harmony_mod["module"].get("requestPermissions") == [], "HarmonyOS NEXT module must have zero permissions")
+    assert_true(os.path.isfile(os.path.join(harmony_dir, "ets/entryability/EntryAbility.ets")), "Missing EntryAbility.ets")
+    assert_true(os.path.isfile(os.path.join(harmony_dir, "ets/pages/Index.ets")), "Missing Index.ets")
+    assert_true(os.path.isfile(os.path.join(harmony_dir, "resources/base/profile/main_pages.json")), "Missing main_pages.json")
+    verify_store_submission_kit()
+
+
+def _load_sensitive_developer_tokens() -> set[str]:
+    dyn_tokens: set[str] = set()
+    cur_user = os.environ.get("USER") or getpass.getuser()
+    if cur_user and len(cur_user) >= 3:
+        dyn_tokens.add(cur_user.lower())
+    local_attr_path = os.path.join(PLATFORMS, "webextension-mv3/store-attribution.local.json")
+    if os.path.isfile(local_attr_path):
+        try:
+            attr = json.load(open(local_attr_path, "r", encoding="utf-8"))
+            dev_name = str(attr.get("developerName", "")).strip()
+            dev_email = str(attr.get("developerEmail", "")).strip()
+            for word in dev_name.split():
+                if len(word) >= 4:
+                    dyn_tokens.add(word.lower())
+            if "@" in dev_email:
+                local_part = dev_email.split("@", 1)[0].strip()
+                if len(local_part) >= 4:
+                    dyn_tokens.add(local_part.lower())
+                dyn_tokens.add(dev_email.lower())
+        except Exception:
+            pass
+    return dyn_tokens
+
+
+def verify_security_and_zero_pii() -> None:
+    scan_roots = [
+        os.path.join(ROOT, "app/src/main"),
+        os.path.join(ROOT, "docs"),
+        os.path.join(ROOT, "platforms"),
+        os.path.join(ROOT, "store-assets"),
+    ]
+    banned_icon_re = re.compile(r"Icons\.Filled\.(VolumeUp|FactCheck|Send|List|ArrowBack|ArrowForward)\b")
+    net_re = re.compile(r"(HttpURLConnection|OkHttp|Retrofit|WebView|java\.net\.URL)")
+    local_user_re = re.compile(r"/Users" + r"/(?!sample/|tester/|dev/|admin/)[A-Za-z0-9._-]+", re.IGNORECASE)
+    devconsole_url_re = re.compile(r"webstore/" + r"devconsole", re.IGNORECASE)
+
+    dyn_tokens = _load_sensitive_developer_tokens()
+    pii_re = (
+        re.compile("|".join(re.escape(t) for t in sorted(dyn_tokens)), re.IGNORECASE)
+        if dyn_tokens
+        else None
+    )
+
+    for base in scan_roots:
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = [d for d in dirnames if d not in (".build", "dist", "out", ".git")]
+            for fname in filenames:
+                if " (1)" in fname or " (2)" in fname:
+                    raise AssertionError(f"Google Drive conflict file detected: {os.path.join(dirpath, fname)}")
+                if fname == "store-attribution.local.json":
+                    continue
+                fpath = os.path.join(dirpath, fname)
+                if fname.endswith((".png", ".jar", ".class", ".zip", ".webp", ".ttf", ".otf")):
+                    continue
+                txt = open(fpath, "r", encoding="utf-8", errors="ignore").read()
+                if local_user_re.search(txt):
+                    raise AssertionError(f"Local OS username/path leaked in {fpath}")
+                if devconsole_url_re.search(txt):
+                    raise AssertionError(f"Private Dev Console URL leaked in {fpath}")
+                if pii_re is not None and pii_re.search(txt):
+                    raise AssertionError(f"Developer PII leaked inside Git-tracked source tree in {fpath}")
+                if fpath.startswith(os.path.join(ROOT, "app/src/main")):
+                    if banned_icon_re.search(txt):
+                        raise AssertionError(f"Deprecated Material icon in {fpath}")
+                    if net_re.search(txt):
+                        raise AssertionError(f"Disallowed network client in {fpath}")
+
+
+def verify_phase1_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p1_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase1PedagogyBridge.ets")
+
+    pwa_p1 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase1ParityVector } from './src/phase1_pedagogy.mjs'; console.log(computePhase1ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p1 == EXPECTED_PHASE1_PARITY, f"PWA Phase 1 parity mismatch: {pwa_p1}")
+
+    ext_p1 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase1ParityVector } from './src/theory_core.mjs'; console.log(computePhase1ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p1 == EXPECTED_PHASE1_PARITY, f"WebExtension Phase 1 parity mismatch: {ext_p1}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase1-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE1_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE1_PARITY, f"JVM Phase 1 parity mismatch: {jvm_out}")
+
+    tmp_p1_mts = "/tmp/mtm_p1_harmony_audit.mts"
+    shutil.copyfile(harmony_p1_ets, tmp_p1_mts)
+    harmony_p1 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase1PedagogyBridge }} from '{tmp_p1_mts}'; console.log(Phase1PedagogyBridge.computePhase1ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p1 == EXPECTED_PHASE1_PARITY, f"HarmonyOS Phase 1 parity mismatch: {harmony_p1}")
+
+    swift_p1_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase1PedagogyCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase1ParityVector()" in swift_p1_txt and "Đ7" in swift_p1_txt, "Swift Phase 1 contract missing")
+
+    p1_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase1PedagogyEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p1_xml_path):
+        assert_true(os.path.isfile(p1_xml_path), f"Missing Kotlin Phase 1 XML report: {p1_xml_path}")
+        p1_xml_txt = open(p1_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE1_PARITY=([^<\n]+)", p1_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE1_PARITY, f"Kotlin Phase 1 parity mismatch in XML: {p1_xml_path}")
+
+
+def verify_phase2_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p2_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase2SongwritingBridge.ets")
+
+    pwa_p2 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase2ParityVector } from './src/phase2_songwriting.mjs'; console.log(computePhase2ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p2 == EXPECTED_PHASE2_PARITY, f"PWA Phase 2 parity mismatch: {pwa_p2}")
+
+    ext_p2 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase2ParityVector } from './src/theory_core.mjs'; console.log(computePhase2ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p2 == EXPECTED_PHASE2_PARITY, f"WebExtension Phase 2 parity mismatch: {ext_p2}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase2-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE2_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE2_PARITY, f"JVM Phase 2 parity mismatch: {jvm_out}")
+
+    tmp_p2_mts = "/tmp/mtm_p2_harmony_audit.mts"
+    shutil.copyfile(harmony_p2_ets, tmp_p2_mts)
+    harmony_p2 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase2SongwritingBridge }} from '{tmp_p2_mts}'; console.log(Phase2SongwritingBridge.computePhase2ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p2 == EXPECTED_PHASE2_PARITY, f"HarmonyOS Phase 2 parity mismatch: {harmony_p2}")
+
+    swift_p2_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase2SongwritingCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase2ParityVector()" in swift_p2_txt and "builtInTuningCount = 36" in swift_p2_txt, "Swift Phase 2 contract missing")
+
+    p2_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase2SongwritingEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p2_xml_path):
+        assert_true(os.path.isfile(p2_xml_path), f"Missing Kotlin Phase 2 XML report: {p2_xml_path}")
+        p2_xml_txt = open(p2_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE2_PARITY=([^<\n]+)", p2_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE2_PARITY, f"Kotlin Phase 2 parity mismatch in XML: {p2_xml_path}")
+
+
+def verify_phase3_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p3_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase3ExamsBrailleBridge.ets")
+
+    pwa_p3 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase3ParityVector } from './src/phase3_exams_braille.mjs'; console.log(computePhase3ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p3 == EXPECTED_PHASE3_PARITY, f"PWA Phase 3 parity mismatch: {pwa_p3}")
+
+    ext_p3 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase3ParityVector } from './src/theory_core.mjs'; console.log(computePhase3ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p3 == EXPECTED_PHASE3_PARITY, f"WebExtension Phase 3 parity mismatch: {ext_p3}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase3-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE3_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE3_PARITY, f"JVM Phase 3 parity mismatch: {jvm_out}")
+
+    tmp_p3_mts = "/tmp/mtm_p3_harmony_audit.mts"
+    shutil.copyfile(harmony_p3_ets, tmp_p3_mts)
+    harmony_p3 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase3ExamsBrailleBridge }} from '{tmp_p3_mts}'; console.log(Phase3ExamsBrailleBridge.computePhase3ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p3 == EXPECTED_PHASE3_PARITY, f"HarmonyOS Phase 3 parity mismatch: {harmony_p3}")
+
+    swift_p3_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase3ExamsBrailleCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase3ParityVector()" in swift_p3_txt and "decodePerkinsCellLabel" in swift_p3_txt, "Swift Phase 3 contract missing")
+
+    p3_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase3ExamBrailleEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p3_xml_path):
+        assert_true(os.path.isfile(p3_xml_path), f"Missing Kotlin Phase 3 XML report: {p3_xml_path}")
+        p3_xml_txt = open(p3_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE3_PARITY=([^<\n]+)", p3_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE3_PARITY, f"Kotlin Phase 3 parity mismatch in XML: {p3_xml_path}")
+
+
+def verify_phase4_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p4_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase4GlobalMusicologyBridge.ets")
+
+    pwa_p4 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase4ParityVector } from './src/phase4_global_musicology.mjs'; console.log(computePhase4ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p4 == EXPECTED_PHASE4_PARITY, f"PWA Phase 4 parity mismatch: {pwa_p4}")
+
+    ext_p4 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase4ParityVector } from './src/theory_core.mjs'; console.log(computePhase4ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p4 == EXPECTED_PHASE4_PARITY, f"WebExtension Phase 4 parity mismatch: {ext_p4}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase4-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE4_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE4_PARITY, f"JVM Phase 4 parity mismatch: {jvm_out}")
+
+    tmp_p4_mts = "/tmp/mtm_p4_harmony_audit.mts"
+    shutil.copyfile(harmony_p4_ets, tmp_p4_mts)
+    harmony_p4 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase4GlobalMusicologyBridge }} from '{tmp_p4_mts}'; console.log(Phase4GlobalMusicologyBridge.computePhase4ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p4 == EXPECTED_PHASE4_PARITY, f"HarmonyOS Phase 4 parity mismatch: {harmony_p4}")
+
+    swift_p4_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase4GlobalMusicologyCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase4ParityVector()" in swift_p4_txt and "melakartaSummary" in swift_p4_txt, "Swift Phase 4 contract missing")
+
+    p4_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase4GlobalMusicologyEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p4_xml_path):
+        assert_true(os.path.isfile(p4_xml_path), f"Missing Kotlin Phase 4 XML report: {p4_xml_path}")
+        p4_xml_txt = open(p4_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE4_PARITY=([^<\n]+)", p4_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE4_PARITY, f"Kotlin Phase 4 parity mismatch in XML: {p4_xml_path}")
+
+
+def verify_phase5_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p5_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase5HardwareMidi2Bridge.ets")
+
+    pwa_p5 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase5ParityVector } from './src/phase5_hardware_midi2.mjs'; console.log(computePhase5ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p5 == EXPECTED_PHASE5_PARITY, f"PWA Phase 5 parity mismatch: {pwa_p5}")
+
+    ext_p5 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase5ParityVector } from './src/theory_core.mjs'; console.log(computePhase5ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p5 == EXPECTED_PHASE5_PARITY, f"WebExtension Phase 5 parity mismatch: {ext_p5}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase5-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE5_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE5_PARITY, f"JVM Phase 5 parity mismatch: {jvm_out}")
+
+    tmp_p5_mts = "/tmp/mtm_p5_harmony_audit.mts"
+    shutil.copyfile(harmony_p5_ets, tmp_p5_mts)
+    harmony_p5 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase5HardwareMidi2Bridge }} from '{tmp_p5_mts}'; console.log(Phase5HardwareMidi2Bridge.computePhase5ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p5 == EXPECTED_PHASE5_PARITY, f"HarmonyOS Phase 5 parity mismatch: {harmony_p5}")
+
+    swift_p5_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase5HardwareMidi2Core.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase5ParityVector()" in swift_p5_txt and "encodeMidi2NoteOnUmpToken" in swift_p5_txt, "Swift Phase 5 contract missing")
+
+    p5_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase5HardwareHapticsMidiEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p5_xml_path):
+        assert_true(os.path.isfile(p5_xml_path), f"Missing Kotlin Phase 5 XML report: {p5_xml_path}")
+        p5_xml_txt = open(p5_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE5_PARITY=([^<\n]+)", p5_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE5_PARITY, f"Kotlin Phase 5 parity mismatch in XML: {p5_xml_path}")
+
+
+def verify_phase6_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p6_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase6AudioDspCurriculumBridge.ets")
+
+    pwa_p6 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase6ParityVector } from './src/phase6_dsp_curriculum.mjs'; console.log(await computePhase6ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p6 == EXPECTED_PHASE6_PARITY, f"PWA Phase 6 parity mismatch: {pwa_p6}")
+
+    ext_p6 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase6ParityVector } from './src/theory_core.mjs'; console.log(await computePhase6ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p6 == EXPECTED_PHASE6_PARITY, f"WebExtension Phase 6 parity mismatch: {ext_p6}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase6-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE6_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE6_PARITY, f"JVM Phase 6 parity mismatch: {jvm_out}")
+
+    tmp_p6_mts = "/tmp/mtm_p6_harmony_audit.mts"
+    shutil.copyfile(harmony_p6_ets, tmp_p6_mts)
+    harmony_p6 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase6AudioDspCurriculumBridge }} from '{tmp_p6_mts}'; console.log(await Phase6AudioDspCurriculumBridge.computePhase6ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p6 == EXPECTED_PHASE6_PARITY, f"HarmonyOS Phase 6 parity mismatch: {harmony_p6}")
+
+    swift_p6_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase6AudioDspCurriculumCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase6ParityVector()" in swift_p6_txt and "sealLessonPackToken" in swift_p6_txt, "Swift Phase 6 contract missing")
+
+    p6_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase6AudioDspCurriculumEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p6_xml_path):
+        assert_true(os.path.isfile(p6_xml_path), f"Missing Kotlin Phase 6 XML report: {p6_xml_path}")
+        p6_xml_txt = open(p6_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE6_PARITY=([^<\n]+)", p6_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE6_PARITY, f"Kotlin Phase 6 parity mismatch in XML: {p6_xml_path}")
+
+
+def verify_phase7_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p7_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase7CreatorMusicologyXrBridge.ets")
+
+    pwa_p7 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase7ParityVector } from './src/phase7_creator_xr.mjs'; console.log(await computePhase7ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p7 == EXPECTED_PHASE7_PARITY, f"PWA Phase 7 parity mismatch: {pwa_p7}")
+
+    ext_p7 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase7ParityVector } from './src/theory_core.mjs'; console.log(await computePhase7ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p7 == EXPECTED_PHASE7_PARITY, f"WebExtension Phase 7 parity mismatch: {ext_p7}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase7-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE7_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE7_PARITY, f"JVM Phase 7 parity mismatch: {jvm_out}")
+
+    tmp_p7_mts = "/tmp/mtm_p7_harmony_audit.mts"
+    shutil.copyfile(harmony_p7_ets, tmp_p7_mts)
+    harmony_p7 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase7CreatorMusicologyXrBridge }} from '{tmp_p7_mts}'; console.log(await Phase7CreatorMusicologyXrBridge.computePhase7ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p7 == EXPECTED_PHASE7_PARITY, f"HarmonyOS Phase 7 parity mismatch: {harmony_p7}")
+
+    swift_p7_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase7CreatorMusicologyXrCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase7ParityVector()" in swift_p7_txt and "sealStarterStemToken" in swift_p7_txt, "Swift Phase 7 contract missing")
+
+    p7_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase7CreatorMusicologyXrEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p7_xml_path):
+        assert_true(os.path.isfile(p7_xml_path), f"Missing Kotlin Phase 7 XML report: {p7_xml_path}")
+        p7_xml_txt = open(p7_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE7_PARITY=([^<\n]+)", p7_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE7_PARITY, f"Kotlin Phase 7 parity mismatch in XML: {p7_xml_path}")
+
+
+def verify_phase8_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p8_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase8FamilySafeBridge.ets")
+
+    pwa_p8 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase8ParityVector } from './src/phase8_family_safe.mjs'; console.log(computePhase8ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p8 == EXPECTED_PHASE8_PARITY, f"PWA Phase 8 parity mismatch: {pwa_p8}")
+
+    ext_p8 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase8ParityVector } from './src/theory_core.mjs'; console.log(computePhase8ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p8 == EXPECTED_PHASE8_PARITY, f"WebExtension Phase 8 parity mismatch: {ext_p8}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase8-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE8_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE8_PARITY, f"JVM Phase 8 parity mismatch: {jvm_out}")
+
+    tmp_p8_mts = "/tmp/mtm_p8_harmony_audit.mts"
+    shutil.copyfile(harmony_p8_ets, tmp_p8_mts)
+    harmony_p8 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase8FamilySafeBridge }} from '{tmp_p8_mts}'; console.log(Phase8FamilySafeBridge.computePhase8ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p8 == EXPECTED_PHASE8_PARITY, f"HarmonyOS Phase 8 parity mismatch: {harmony_p8}")
+
+    swift_p8_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase8FamilySafeCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase8ParityVector()" in swift_p8_txt and "safeListeningToken" in swift_p8_txt, "Swift Phase 8 contract missing")
+
+    p8_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase8FamilySafeEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p8_xml_path):
+        assert_true(os.path.isfile(p8_xml_path), f"Missing Kotlin Phase 8 XML report: {p8_xml_path}")
+        p8_xml_txt = open(p8_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE8_PARITY=([^<\n]+)", p8_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE8_PARITY, f"Kotlin Phase 8 parity mismatch in XML: {p8_xml_path}")
+
+
+def verify_phase9_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p9_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase9LifecycleFamilyBridge.ets")
+
+    pwa_p9 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase9ParityVector } from './src/phase9_lifecycle_family.mjs'; console.log(await computePhase9ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p9 == EXPECTED_PHASE9_PARITY, f"PWA Phase 9 parity mismatch: {pwa_p9}")
+
+    ext_p9 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase9ParityVector } from './src/theory_core.mjs'; console.log(await computePhase9ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p9 == EXPECTED_PHASE9_PARITY, f"WebExtension Phase 9 parity mismatch: {ext_p9}")
+
+    jvm_out = subprocess.check_output(
+        [
+            "/opt/homebrew/opt/openjdk@21/bin/java",
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase9-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE9_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE9_PARITY, f"JVM Phase 9 parity mismatch: {jvm_out}")
+
+    tmp_p9_mts = "/tmp/mtm_p9_harmony_audit.mts"
+    shutil.copyfile(harmony_p9_ets, tmp_p9_mts)
+    harmony_p9 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase9LifecycleFamilyBridge }} from '{tmp_p9_mts}'; console.log(Phase9LifecycleFamilyBridge.computePhase9ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p9 == EXPECTED_PHASE9_PARITY, f"HarmonyOS Phase 9 parity mismatch: {harmony_p9}")
+
+    swift_p9_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase9LifecycleFamilyCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase9ParityVector()" in swift_p9_txt and "bandSwapToken" in swift_p9_txt, "Swift Phase 9 contract missing")
+    assert_true(
+        os.path.isfile(os.path.join(PLATFORMS, "apple-swift-shell/PrivacyInfo.xcprivacy")),
+        "Missing Apple PrivacyInfo.xcprivacy manifest",
+    )
+
+    p9_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase9FamilyLifecycleEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p9_xml_path):
+        assert_true(os.path.isfile(p9_xml_path), f"Missing Kotlin Phase 9 XML report: {p9_xml_path}")
+        p9_xml_txt = open(p9_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE9_PARITY=([^<\n]+)", p9_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE9_PARITY, f"Kotlin Phase 9 parity mismatch in XML: {p9_xml_path}")
+
+
+def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) -> None:
+    gitignore_txt = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
+    for pat in ("keystore.properties", "*.jks", "*.keystore", "*.p12"):
+        assert_true(pat in gitignore_txt, f".gitignore missing secret protection pattern: {pat}")
+
+    gradle_txt = open(os.path.join(ROOT, "app/build.gradle.kts"), encoding="utf-8").read()
+    for needle in ("MTM_UPLOAD_STORE_FILE", "keystore.properties", "enableV2Signing = true", "enableV3Signing = true"):
+        assert_true(needle in gradle_txt, f"app/build.gradle.kts missing opt-in release signing clause: {needle}")
+
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in (".git", ".gradle", "build", "app/build")]
+        if os.path.relpath(dirpath, ROOT).startswith("app/build"):
+            continue
+        for fname in filenames:
+            low = fname.lower()
+            if low == "keystore.properties" or low.endswith((".jks", ".keystore", ".p12", ".pfx")):
+                raise AssertionError(f"Signing secret/keystore detected inside workspace: {os.path.join(dirpath, fname)}")
+
+    jar_path = os.path.join(PLATFORMS, "desktop-posix-jvm/dist/mtm-universal-vault-cli-1.0.0.jar")
+    assert_true(os.path.isfile(jar_path), f"Missing portable Desktop JAR: {jar_path}")
+    jar_out = subprocess.check_output(
+        ["/opt/homebrew/opt/openjdk@21/bin/java", "-jar", jar_path, "--phase9-check"],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE9_PARITY=(.+)", jar_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE9_PARITY, f"Portable JAR Phase 9 parity mismatch: {jar_out}")
+
+    pwa_zip = os.path.join(PLATFORMS, "pwa-universal-snippet-vault/dist/mtm-offline-pwa-1.0.0.zip")
+    assert_true(os.path.isfile(pwa_zip), f"Missing portable Offline PWA ZIP: {pwa_zip}")
+    local_user_b = re.compile(rb"/Users" + rb"/(?!sample/|tester/|dev/|admin/)[A-Za-z0-9._-]+", re.I)
+    devconsole_b = re.compile(rb"webstore/" + rb"devconsole", re.I)
+    with zipfile.ZipFile(pwa_zip, "r") as zf:
+        infos = zf.infolist()
+        assert_true(len(infos) >= 21, f"Expected >= 21 entries in Offline PWA ZIP, got {len(infos)}")
+        for info in infos:
+            raw = zf.read(info.filename)
+            if not info.filename.endswith(".png"):
+                assert_true(not local_user_b.search(raw) and not devconsole_b.search(raw), f"Disallowed PII/path in PWA ZIP entry: {info.filename}")
+
+    mapping_path = os.path.join(ROOT, "app/build/outputs/mapping/release/mapping.txt")
+    if require_mapping or os.path.isfile(mapping_path):
+        assert_true(os.path.isfile(mapping_path), f"Missing R8 mapping.txt: {mapping_path}")
+        dyn_bytes = [
+            re.compile(re.escape(tok.encode("utf-8")), re.I)
+            for tok in sorted(_load_sensitive_developer_tokens())
+        ]
+        checks = [local_user_b, devconsole_b, *dyn_bytes]
+        tail = b""
+        with open(mapping_path, "rb") as mf:
+            while True:
+                chunk = mf.read(4 * 1024 * 1024)
+                if not chunk:
+                    break
+                buf = tail + chunk
+                for pat in checks:
+                    if pat.search(buf):
+                        raise AssertionError(f"PII/local-path leak matched inside R8 mapping.txt: {pat.pattern!r}")
+                tail = buf[-256:]
+
+
+def main() -> int:
+    pre_gradle = "--pre-gradle" in sys.argv[1:]
+    verify_six_runtime_roots()
+    verify_phase1_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase2_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase3_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase4_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase5_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase6_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase7_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase8_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase9_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_cross_runtime_json_interop()
+    verify_manifests_and_assets()
+    verify_security_and_zero_pii()
+    verify_signing_hygiene_and_portable_bundles(require_mapping=not pre_gradle)
+    print(
+        f"ALL_CROSS_PLATFORM_AUDITS_PASSED root={EXPECTED_ROOT} "
+        f"phase1={EXPECTED_PHASE1_PARITY} phase2={EXPECTED_PHASE2_PARITY} "
+        f"phase3={EXPECTED_PHASE3_PARITY} phase4={EXPECTED_PHASE4_PARITY} "
+        f"phase5={EXPECTED_PHASE5_PARITY} phase6={EXPECTED_PHASE6_PARITY} "
+        f"phase7={EXPECTED_PHASE7_PARITY} phase8={EXPECTED_PHASE8_PARITY} "
+        f"phase9={EXPECTED_PHASE9_PARITY}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
