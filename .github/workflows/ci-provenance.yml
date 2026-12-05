@@ -45,8 +45,12 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses & install API 36 platform
+        shell: bash
+        run: |
+          SDK_MGR="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK_MGR" --licenses >/dev/null || true
+          "$SDK_MGR" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Audit Git history, secrets, local paths, PNG purity & file sizes
         shell: bash
