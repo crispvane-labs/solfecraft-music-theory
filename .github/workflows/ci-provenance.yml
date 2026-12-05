@@ -39,7 +39,7 @@ jobs:
           node-version: "22"
 
       - name: Set up Temurin JDK 21 & Gradle cache
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -142,7 +142,8 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest lintDebug bundleRelease assembleRelease --no-daemon
+          ./gradlew testDebugUnitTest lintDebug --no-daemon --max-workers=2
+          ./gradlew bundleRelease assembleRelease --no-daemon --max-workers=2
           python3 platforms/verify_all_platforms.py
 
       - name: Audit 16 KB ELF64 alignment on Release AAB and APK
