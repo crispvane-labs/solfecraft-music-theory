@@ -122,6 +122,16 @@ import {
   evaluateSwitchAccessScan,
   verifyGroundedAbcCitation,
 } from './src/phase9_lifecycle_family.mjs';
+import {
+  auditGoogleAdsBloggerSvg,
+  buildFreeTierGeminiRubricPacket,
+  buildHealthyWindStringPlan,
+  buildPrintableCircleOfFifthsWheel,
+  evaluateClassroomSabineRoom,
+  evaluateGuidonianDuet,
+  evaluateWcagDragFreeBuilder,
+  evaluateYouTubeStudioDubDuck,
+} from './src/phase10_studio_pedagogy.mjs';
 
 const STORAGE_KEY = 'mtm_universal_snippet_vault_v1';
 const THEME_STORAGE_KEY = 'mtm_pwa_theme_v1';
@@ -783,6 +793,41 @@ async function init() {
     downloadBlob(p9RoutineIcs.icsContent, 'solfecraft-practice-routine.ics', 'text/calendar');
   });
   updatePhase9Ui();
+
+  const p10DuckSel = document.getElementById('p10DuckSelect');
+  const p10RoomSel = document.getElementById('p10RoomSelect');
+  const p10ExportWheelBtn = document.getElementById('p10ExportWheelBtn');
+  const p10Rubric = await buildFreeTierGeminiRubricPacket();
+  const p10Wheel = await buildPrintableCircleOfFifthsWheel();
+
+  function updatePhase10Ui() {
+    const duck = evaluateYouTubeStudioDubDuck(Number(p10DuckSel?.value ?? -12));
+    const adsSvg = auditGoogleAdsBloggerSvg();
+    const e1 = document.getElementById('p10DubAdsRubricBox');
+    if (e1) {
+      e1.textContent = `Dubbing: ${duck.parityToken} • Ads SVG: ${adsSvg.parityToken} • Rubric: ${p10Rubric.parityToken}`;
+    }
+    const wcag = evaluateWcagDragFreeBuilder();
+    const guido = evaluateGuidonianDuet();
+    const sabins = (p10RoomSel?.value || 'treated') === 'untreated' ? 5.2 : 12.075;
+    const room = evaluateClassroomSabineRoom(4.0, 3.0, 3.0, sabins, 70);
+    const e2 = document.getElementById('p10WcagGuidoSabineBox');
+    if (e2) {
+      e2.textContent = `WCAG 2.5.7: ${wcag.parityToken} • Guidonian: ${guido.parityToken} • Room: ${room.parityToken}`;
+    }
+    const wind = buildHealthyWindStringPlan();
+    const e3 = document.getElementById('p10WindCraftBox');
+    if (e3) {
+      e3.textContent = `Wind/String: ${wind.parityToken} • Craft Wheel: ${p10Wheel.parityToken}`;
+    }
+  }
+
+  p10DuckSel?.addEventListener('change', updatePhase10Ui);
+  p10RoomSel?.addEventListener('change', updatePhase10Ui);
+  p10ExportWheelBtn?.addEventListener('click', () => {
+    downloadBlob(p10Wheel.svgContent, 'solfecraft-circle-wheel-a4.svg', 'image/svg+xml');
+  });
+  updatePhase10Ui();
 }
 
 init();

@@ -2744,6 +2744,14 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6k. Phase 10 WCAG 2.2 SC 2.5.7 Drag-Free Stave Builder & Wind/String Rest-Ratio Pacer
+        WcagDragFreeSingleTapBuilderCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+        HealthyWindStringPacerCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

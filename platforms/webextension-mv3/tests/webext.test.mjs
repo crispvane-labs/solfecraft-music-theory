@@ -20,11 +20,13 @@ import {
   computePhase7ParityVector,
   computePhase8ParityVector,
   computePhase9ParityVector,
+  computePhase10ParityVector,
   computeVaultMerkleRoot,
   decodeAndVerifyPortableVault,
   encodePortableVault,
   EXPECTED_PHASE8_PARITY,
   EXPECTED_PHASE9_PARITY,
+  EXPECTED_PHASE10_PARITY,
   formatIntervals,
   formatMidi,
   SENSORY_CALM_GAIN,
@@ -135,6 +137,10 @@ test('MV3 WebExtension computes identical starter Merkle root and enforces PII/v
   const p9 = await computePhase9ParityVector();
   console.log(`WEBEXT_PHASE9_PARITY=${p9}`);
   assert.equal(p9, EXPECTED_PHASE9_PARITY);
+
+  const p10 = await computePhase10ParityVector();
+  console.log(`WEBEXT_PHASE10_PARITY=${p10}`);
+  assert.equal(p10, EXPECTED_PHASE10_PARITY);
 });
 
 test('Generated ZIP archives, clean PNG icons, and compliant manifests exist', () => {

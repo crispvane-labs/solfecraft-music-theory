@@ -138,7 +138,7 @@ jobs:
           python3 platforms/generate_sbom.py
           git diff --exit-code sbom.cdx.json
 
-      - name: Run Android 161 unit suites, Lint, Release AAB/APK & 6-runtime parity
+      - name: Run Android 162 unit suites, Lint, Release AAB/APK & 6-runtime parity
         shell: bash
         run: |
           chmod +x gradlew

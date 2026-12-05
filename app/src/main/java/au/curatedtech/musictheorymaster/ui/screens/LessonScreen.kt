@@ -3253,6 +3253,14 @@ private fun RhythmSightReadingSection(
     DalcrozeMovementPostureCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    Spacer(modifier = Modifier.height(10.dp))
+    YouTubeStudioDubDuckCard(
+        onPlayEarSequence = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    ClassroomSabineReverbPlannerCard(
+        onPlayEarSequence = onPlayEarSequence,
+    )
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

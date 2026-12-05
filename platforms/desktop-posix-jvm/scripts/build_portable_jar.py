@@ -71,7 +71,7 @@ def main() -> int:
 
     jar_bytes = open(JAR_PATH, "rb").read()
     sha256 = hashlib.sha256(jar_bytes).hexdigest()
-    out = subprocess.check_output([java, "-jar", JAR_PATH, "--phase9-check"], text=True).strip()
+    out = subprocess.check_output([java, "-jar", JAR_PATH, "--phase10-check"], text=True).strip()
     print(f"PORTABLE_JAR path={JAR_PATH} entries={len(entries)} bytes={len(jar_bytes)} sha256={sha256}")
     print(out)
     return 0

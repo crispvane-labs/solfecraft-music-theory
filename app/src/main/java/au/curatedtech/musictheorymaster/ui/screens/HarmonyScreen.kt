@@ -939,6 +939,14 @@ fun HarmonyScreen(
         SchoolBandTransposerCard(
             onPlayCadence = onPlayCadence,
         )
+
+        // Phase 10: Google Ads & Blogger SVG Guard & Guidonian Hexachord Duet Lab
+        GoogleAdsDestinationBloggerSvgCard(
+            onPlayCadence = onPlayCadence,
+        )
+        GuidonianHexachordModalCard(
+            onPlayCadence = onPlayCadence,
+        )
     }
 }
 

@@ -3529,6 +3529,74 @@ class MusicTheoryMasterUiTest {
         saveRootScreenshot("qa-v32-p9-tools-switchscan-flashcards.png")
     }
 
+    @Test
+    fun v33Phase10RhythmDubDuckAndSabineRenderCleanly() {
+        composeRule.setContent {
+            MusicTheoryMasterTheme(themeMode = AppThemeMode.MidnightDark) {
+                LessonScreen(lessonMode = LessonTabMode.RhythmDrill)
+            }
+        }
+        composeRule.onNodeWithText("Verify -12 dB Dub Ducking").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("YouTube Studio Dubbing & Thumbnail Guard").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("YTStudio-DubDuck-12dB-SNR14dB-Thumb1280x720-SynthNone").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithText("Check 36m3 Room Clarity").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Practice Room Sabine RT60 Planner").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("SabineRT60-36m3-0.48s-ClearSpeech-SafeVol70dB").performScrollTo().assertIsDisplayed()
+        saveRootScreenshot("qa-v33-p10-rhythm-dubduck-sabine.png")
+    }
+
+    @Test
+    fun v33Phase10PathGeminiRubricAndCraftWheelRenderCleanly() {
+        composeRule.setContent {
+            MusicTheoryMasterTheme(themeMode = AppThemeMode.SheetMusicLight) {
+                PathScreen()
+            }
+        }
+        composeRule.onNodeWithText("Seal 4-Item Free Rubric").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Zero-PII Gemini & NotebookLM Rubric").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("MTM_GEMINI_RUBRIC_V1-FreeOnly-4q-PII0-ADMTransparent").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithText("Seal 12-Key Craft Wheel").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Circle-of-Fifths Cutout Wheel").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("CraftWheelSVG-A4-12Keys-Window7-InkSave-RFC6962OK").performScrollTo().assertIsDisplayed()
+        saveRootScreenshot("qa-v33-p10-path-rubric-craftwheel.png")
+    }
+
+    @Test
+    fun v33Phase10HarmonyAdsSvgAndGuidonianRenderCleanly() {
+        composeRule.setContent {
+            MusicTheoryMasterTheme(themeMode = AppThemeMode.DyslexiaPastel) {
+                HarmonyScreen()
+            }
+        }
+        composeRule.onNodeWithText("Audit Ads & 600x160 SVG").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Google Ads & Blogger SVG Stave Guard").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("AdsDestOK-BlogSVG-600x160-ClampSans-APA7Note1-Ref0").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithText("Audition 4-Bar Dorian Duet").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Guidonian Hexachord & Duet Lab").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("GuidoHex3-GammaUt-Duet4bars-ContraryOK-0Par58").performScrollTo().assertIsDisplayed()
+        saveRootScreenshot("qa-v33-p10-harmony-adssvg-guidonian.png")
+    }
+
+    @Test
+    fun v33Phase10ToolsDragFreeAndWindStringRenderCleanly() {
+        composeRule.setContent {
+            MusicTheoryMasterTheme(themeMode = AppThemeMode.EInkPaper) {
+                ToolsScreen(selectedThemeMode = AppThemeMode.EInkPaper)
+            }
+        }
+        composeRule.onNodeWithText("Play 4-Slot Tap Phrase").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Drag-Free Single-Tap Stave Builder").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("WCAG257-NoDrag1Tap-48dpGap8dp-4slots-Undo8").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithText("Play 4-Bar Breath & Bow Cue").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Wind & String Rest-Ratio Pacer").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("WindStringSafe-Ratio1to1-Cap10m-BowWB_LH_UH-NonMed").performScrollTo().assertIsDisplayed()
+        saveRootScreenshot("qa-v33-p10-tools-dragfree-windstring.png")
+    }
+
     private fun saveRootScreenshot(filename: String) {
         composeRule.waitForIdle()
         val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()

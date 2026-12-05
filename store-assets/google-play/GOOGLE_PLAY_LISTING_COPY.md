@@ -1,4 +1,4 @@
-# Solfecraft: Music Theory (`1.0.0` / `v32`) — Google Play Store Listing Copy
+# Solfecraft: Music Theory (`1.0.0` / `v33`) — Google Play Store Listing Copy
 
 **Compliance Baseline Date:** 5 December 2026  
 **Default Zero-PII Package ID:** `org.solfecraft.musictheory` *(optional local-only `keystore.properties` / `MTM_APPLICATION_ID` override supported)*  
@@ -19,7 +19,7 @@ Solfecraft: Music Theory
 Offline music theory, ear training, global musicology, Braille & 48 kHz DSP.
 ```
 
-## 3. Full Description (`3,735 / 4,000` characters)
+## 3. Full Description (`3,958 / 4,000` characters)
 
 ```text
 Solfecraft: Music Theory is a 100% offline, zero-tracking music theory studio, ear trainer, global musicology lab, family classroom companion, and cryptographic snippet vault built for musicians, students, families, composers, and educators.
@@ -29,7 +29,7 @@ ZERO TRACKING, ZERO ADS, ZERO ACCOUNTS
 • Requests only optional Android notification permission for local practice reminders (zero microphone, Bluetooth, storage, or foreground-service permissions).
 • Built-in local privacy guardrails sanitize user-initiated classroom, calendar, flashcard, and snippet exports.
 
-ALL 9 COMPLETE STUDIOS INCLUDED (72 FEATURES)
+ALL 10 COMPLETE STUDIOS INCLUDED (80 FEATURES)
 • Accessibility & Pedagogy: Sensory Calm low-glare mode, CVD dual-coded pitch shapes, Dyslexia Pastel and E-Ink themes, Talking Scores, German/Nordic/Iroha & UK/US dialects, Riemannian Funktionstheorie, Explain-Why diagnostics, SM-2 spaced repetition, and functional drone ear training.
 • Songwriting & Multi-Instrument Lab: Nashville Number System, vocal transposer, 36-tuning fretboard with left-handed mirror, reverse grip identifier, fakebook templates, 4-track SMF-0 MIDI sequencer, Takadimi/Kodaly rhythm solfege with ghost metronome, and pivot-chord modulation.
 • Exam Boards, Braille & Classroom: ABRSM Grades 1-8, RCM, Trinity, and AMEB bridges, AP May 2027 pacing simulator, SATB counterpoint checker, anonymous classroom CSV grader, RNIB Modified Stave Notation (1.5x), and bidirectional MusicXML 4.0 to BANA 2015 Music Braille (.brf) with 6-key Perkins input.
@@ -38,6 +38,7 @@ ALL 9 COMPLETE STUDIOS INCLUDED (72 FEATURES)
 • Zero-Mic SAF Audio DSP & Custom Packs: 48 kHz FastMixer low-latency audio path (16 KB ELF compliant), RAM-only SAF .wav time-stretcher (50%-125%) & pitch-shifter, YIN pitch analyzer, Riyaz contour grader, 3-bar transcription workbook, microtonal tuner (12-TET, 5-Limit Just, 24-EDO, 53-EDO), onset guard, and Merkle-verified MTM_LESSON_V1 custom packs.
 • Creator, Musicology & XR Studio: YouTube chapter/loudness cue-sheets, Merkle-sealed backing stems, APA 7 lesson HTML, zero-PII study briefs, Javanese/Balinese Gamelan (Pelog/Slendro) with ICIP notes, 1024-pt FFT spectrum lab, historical temperaments & continuo, and Android XR / AC9AMU8E01 classroom rubrics.
 • Family-Safe & Inclusive Learning Studio: W3C WebVTT captions, WHO 75 dBA safe-listening guard with parent gate, Curwen hand-signs & pitch-tube colors, JSON-LD audit, offline Socratic tutor guard, Orff/recorder/ukulele ensemble, pre-1931 public-domain songbook, Google TV 10-ft D-Pad family quiz, 9:16 vertical safe-zone stave, zero-CLS layout guard, RFC-5545 practice .ics routines, grounded ABC citations, WCAG 2.2 switch-access scanner, concert-band transposer, seated Dalcroze rhythm cues, and ink-saving A4 SVG printable flashcards.
+• Studio Pedagogy & Acoustics: YouTube dubbing/thumbnail guard, Blogger/Ads SVG check, free-tier Gemini rubric, WCAG 2.5.7 drag-free tap stave, Guidonian duet, Sabine RT60 room planner, wind/string rest pacer, and A4 cutout chord wheel.
 
 NON-AFFILIATION & CONSUMER NOTICE
 Independent educational software; not affiliated with or endorsed by Alphabet Inc., Google LLC, Apple Inc., ABRSM, RCM, Trinity College London, AMEB, College Board, or RNIB. Nothing in this listing excludes non-excludable statutory consumer guarantees under applicable law (including the Australian Consumer Law).
@@ -52,7 +53,7 @@ Independent educational software; not affiliated with or endorsed by Alphabet In
 - **Free / Paid:** Free (zero in-app purchases, zero advertisements)
 - **Contains Ads:** No
 - **App Access:** All functionality is available without special access, login, or credentials.
-- **Data Safety:** Collects **No** user data, shares **No** user data, zero network SDKs (see `docs/STORE_COMPLIANCE_AND_DATA_SAFETY_V32.md` and `PRIVACY.md`).
+- **Data Safety:** Collects **No** user data, shares **No** user data, zero network SDKs (see `docs/STORE_COMPLIANCE_AND_DATA_SAFETY_V33.md` and `PRIVACY.md`).
 - **Store Graphics Ready in This Folder (`store-assets/google-play/`):**
   - App Icon (`512x512`, 32-bit RGBA PNG): `icon-512x512.png`
   - Feature Graphic (`1024x500`, 24-bit RGB PNG): `feature-graphic-1024x500.png`

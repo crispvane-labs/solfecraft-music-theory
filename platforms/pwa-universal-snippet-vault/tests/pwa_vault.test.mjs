@@ -47,6 +47,12 @@ import {
   EXPECTED_PHASE9_PARITY,
   verifyGroundedAbcCitation,
 } from '../src/phase9_lifecycle_family.mjs';
+import {
+  buildFreeTierGeminiRubricPacket,
+  computePhase10ParityVector,
+  evaluateClassroomSabineRoom,
+  EXPECTED_PHASE10_PARITY,
+} from '../src/phase10_studio_pedagogy.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -244,4 +250,15 @@ test('Phase 9 Shorts 9:16, Zero-CLS, Calendar .ics, ABC Anchor, Switch Scan, Ban
   const badCite = verifyGroundedAbcCitation(2, 'G', 'D', 'Email teacher@example.com');
   assert.equal(badCite.anchorMatched, false);
   assert.equal(badCite.redactedPiiCount, 1);
+});
+
+test('Phase 10 Dubbing, Ads SVG, Free Gemini Rubric, Drag-Free Tap, Guidonian Duet, Sabine RT60, Wind/String & A4 Wheel pass in PWA', async () => {
+  const parity10 = await computePhase10ParityVector();
+  console.log(`PWA_PHASE10_PARITY=${parity10}`);
+  assert.equal(parity10, EXPECTED_PHASE10_PARITY);
+  const rubricLeak = await buildFreeTierGeminiRubricPacket('Contact student@example.com', true);
+  assert.equal(rubricLeak.redactedPiiCount, 1);
+  assert.equal(rubricLeak.parityToken.includes('-PaidBlocked-'), true);
+  const untreated = evaluateClassroomSabineRoom(4.0, 3.0, 3.0, 5.2, 70);
+  assert.equal(untreated.clarityTag, 'EchoRisk');
 });

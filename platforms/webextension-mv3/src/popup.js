@@ -11,6 +11,7 @@ import {
   computeModulationPivotCode,
   computePhase3ParityVector,
   computePhase9FlashcardRootHex,
+  computePhase10CraftWheelRootHex,
   computeVaultMerkleRoot,
   encodeMidi2NoteOnUmpToken,
   encodePortableVault,
@@ -19,6 +20,8 @@ import {
   evaluatePhase8SafeEarToken,
   evaluatePhase9BandSwapToken,
   evaluatePhase9SwitchScanToken,
+  evaluatePhase10DubDuckToken,
+  evaluatePhase10SabineToken,
   formatIntervals,
   formatKeyInDialect,
   formatMidi,
@@ -156,6 +159,11 @@ async function init() {
   if (p9) {
     const fcRoot = await computePhase9FlashcardRootHex();
     p9.textContent = `YTShorts-1080x1920-Safe864x1040-180s-YouthOK • ${evaluatePhase9SwitchScanToken()} • ${evaluatePhase9BandSwapToken()} • PrintSVG-A4-8cards-InkSave-${fcRoot.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  }
+  const p10 = document.getElementById('phase10Strip');
+  if (p10) {
+    const wheelRoot = await computePhase10CraftWheelRootHex();
+    p10.textContent = `${evaluatePhase10DubDuckToken()} • ${evaluatePhase10SabineToken()} • CraftWheelSVG-A4-12Keys-Window7-InkSave-${wheelRoot.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
   }
   if (api?.storage?.local) {
     try {

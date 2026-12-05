@@ -31,6 +31,18 @@ body.pastel button[aria-pressed="true"] {
   border-color: #234b7a;
 }
 
+body.pastel .pill {
+  color: #1d5e52;
+}
+
+body.pastel footer {
+  color: #333d47;
+}
+
+body.pastel footer a {
+  color: #234b7a;
+}
+
 button[aria-pressed="true"] {
   background: #4cd7f6;
   color: #003640;
@@ -105,4 +117,17 @@ footer {
 footer a {
   color: #d0bcff;
   text-decoration: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid #4cd7f6;
+  outline-offset: 2px;
+}
+
+body.pastel button:focus-visible,
+body.pastel select:focus-visible,
+body.pastel a:focus-visible {
+  outline-color: #234b7a;
 }

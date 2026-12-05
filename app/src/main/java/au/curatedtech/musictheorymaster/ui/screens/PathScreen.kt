@@ -1344,6 +1344,14 @@ fun PathScreen(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
 
+        // 5m. Phase 10 Free-Tier Gemini Rubric Packet & Printable A4 Circle-of-Fifths Craft Wheel
+        FreeTierGeminiRubricPacketCard(
+            onPlayAudioSequence = onPlaySmartMixAudio,
+        )
+        PrintableCircleOfFifthsCraftCard(
+            onPlayAudioSequence = onPlaySmartMixAudio,
+        )
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(
