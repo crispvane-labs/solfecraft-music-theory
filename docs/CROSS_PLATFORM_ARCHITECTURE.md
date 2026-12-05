@@ -1,15 +1,15 @@
-# Music Theory Master — Cross-Platform Architectural Plan
+# Solfecraft: Music Theory — Cross-Platform Architectural Plan
 
-**Compliance & Baseline Verification Date:** 4 December 2026  
-**Baseline Release Anchor:** Music Theory Master (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`, 100% offline, zero network SDKs, zero Google Play Services / GMS dependencies, single optional `POST_NOTIFICATIONS` permission).
+**Compliance & Baseline Verification Date:** 5 December 2026  
+**Baseline Release Anchor:** Solfecraft: Music Theory (`1.0.0` / `v34`, `80 / 80` features, `org.solfecraft.musictheory`, `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`, 100% offline, zero network SDKs, zero Google Play Services / GMS dependencies, single optional `POST_NOTIFICATIONS` permission).
 
 ---
 
-## 1. Date-Stamped Compliance, Policy & Store Size Baselines (4 December 2026)
+## 1. Date-Stamped Compliance, Policy & Store Size Baselines (5 December 2026)
 
-| Distribution Ecosystem | Verified Limits & Technical Mandates | Enforcement in Music Theory Master |
+| Distribution Ecosystem | Verified Limits & Technical Mandates | Enforcement in Solfecraft: Music Theory |
 | :--- | :--- | :--- |
-| **Google Play Store (Android / Tablet / Fold / ChromeOS / Android XR)** | Base AAB compressed download cap **500 MB** (mobile-data prompt **> 200 MB**); **API 36 (Android 16)** target for new/updated apps; **16 KB ELF page size** alignment if native `.so` libs are bundled | Base `app-release.aab` stays ultra-lean (`< 12 MiB`), `targetSdk = 36`, zero native `.so` blobs in core release, zero GMS billing/analytics SDKs |
+| **Google Play Store (Android / Tablet / Fold / ChromeOS / Android XR)** | Base AAB compressed download cap **200 MB** (up to **4 GB** via Play Asset Delivery); **API 36 (Android 16)** mandatory; **16 KB ELF page size** alignment; personal-account 12+ tester / 14-day Closed Testing gate | Base `app-release.aab` stays ultra-lean (`< 12 MiB`), `targetSdk = 36`, zero native `.so` blobs in core release, zero GMS billing/analytics SDKs, offline in-app Privacy Policy dialog |
 | **Chrome Web Store & Browser Stores (MV3)** | Max **2 GB** `.zip` package upload; comment-free `manifest.json`; `description <= 132` chars; PNG icons (`16`, `48`, `128`); Manifest V3 Service Worker; **zero remotely hosted code / zero `eval`**; minimal permissions | Minimal `"storage"` permission only, zero host permissions, `"incognito": "split"`, strict MV3 CSP, PNG icon generator strips all `tEXt`/EXIF chunks |
 | **Apple Ecosystem (macOS, iOS, iPadOS, visionOS)** | macOS 14+, iOS 17+, visionOS 1+ Swift 6 / CryptoKit / CoreAudio / CoreMIDI; macOS universal ARM64 + x64 binaries; Safari Web Extension wrapper via Xcode `safari-web-extension-converter` | Portable Swift Package (`MusicTheoryMasterCore`) sharing bit-identical RFC-6962 `MTM_MERKLE_V1` + `MTM_SNIPPET_VAULT_V1` models and adaptive spatial/window layout descriptors |
 | **Windows, Linux, SteamOS, FreeBSD & OpenBSD** | Windows x64 & Windows on ARM64 (WASAPI Shared/Exclusive, Windows MIDI Services); Linux x64 & Linux ARM64 / SteamOS (PipeWire/JACK, Flatpak XDG Portals, Wayland HiDPI, controller focus nav); FreeBSD (OSS) & OpenBSD (`sndio` + `pledge`/`unveil`) | Pure-Java 17 portable CLI/runtime engine (`desktop-posix-jvm`), Flatpak XDG Portal manifest, `.desktop` handheld entry, OS/Arch/Audio backend resolver, zero third-party native dependencies |
@@ -51,7 +51,7 @@ An automated audit of the existing Android production source tree confirms clear
 | 13 | **iOS** | ARM64 Phone | SwiftUI compact portrait shell + PWA Universal Snippet Vault | CoreAudio + CoreMIDI | iOS IPA / offline Home-Screen PWA | Remove PWA/IPA without local data lock-in |
 | 14 | **Apple visionOS (Apple Vision Pro)** | Spatial glass window / volumetric ornament ready | Swift `MusicTheoryMasterCore` `#if os(visionOS)` spatial metrics + SwiftUI window | Spatial CoreAudio | Xcode visionOS target via `Package.swift` | Standard windowed 2D layout fallback |
 | 15 | **Windows (x64 & Windows on ARM64)** | x86_64 & ARM64 PCs | Desktop JVM UI/CLI (`desktop-posix-jvm`) + Edge/Chrome MV3 Ext + PWA | WASAPI Shared/Exclusive + Windows MIDI Services + WebAudio | Portable `.jar`/jpackage + Edge Add-on `.zip` + PWA | Delete portable folder; zero registry bloat |
-| 16 | **Linux (x64 & Linux ARM64)** | x86_64 & AArch64 desktops / ARM SBCs | Flatpak XDG Portals + Desktop JVM CLI + Firefox/Chromium MV3 Ext + PWA | PipeWire / WirePlumber / JACK / ALSA | Flatpak (`au.curatedtech.MusicTheoryMaster.flatpak.json`) + `.jar` | `flatpak uninstall` cleanly removes sandbox |
+| 16 | **Linux (x64 & Linux ARM64)** | x86_64 & AArch64 desktops / ARM SBCs | Flatpak XDG Portals + Desktop JVM CLI + Firefox/Chromium MV3 Ext + PWA | PipeWire / WirePlumber / JACK / ALSA | Flatpak (`org.solfecraft.MusicTheory.flatpak.json`) + `.jar` | `flatpak uninstall` cleanly removes sandbox |
 | 17 | **SteamOS / Linux Gaming Handhelds (Steam Deck, Bazzite)** | APU x86_64 Gaming Mode & Desktop Mode | Large D-pad/gamepad-friendly focus cards, `Escape`/`Alt` nav, high-contrast PWA & Flatpak | PipeWire audio routed in Gaming & Desktop modes | Flatpak + `steamos-handheld.desktop` | Remove Flatpak / `.desktop` entry |
 | 18 | **FreeBSD & OpenBSD Desktops** | x86_64 & ARM64 UNIX workstations | Portable Java 17 JVM CLI/UI (`desktop-posix-jvm`) + offline Chromium/Firefox PWA | FreeBSD OSS (`/dev/dsp`) & OpenBSD `sndio` + `pledge`/`unveil` | Source/JAR + BSD audio backend selector | Remove extracted portable JAR directory |
 | 19 | **Cross-Browser WebExtensions & Universal PWA** | Chrome, Edge, Brave, Arc, Firefox, Safari + Any Modern Browser | Zero-dep WebExtension MV3 (`webextension-mv3/`) + Offline PWA (`pwa-universal-snippet-vault/`) | Web Audio API polyphonic synth + optional Web MIDI API | Signed Store `.zip` / Safari converter / static PWA cache | Remove extension or unregister Service Worker |

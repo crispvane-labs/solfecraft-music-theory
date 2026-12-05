@@ -1,8 +1,8 @@
 # Third-Party Open-Source Software Notices
 
-**Solfecraft: Music Theory (`1.0.0` / `v32`)**  
+**Solfecraft: Music Theory (`1.0.0` / `v34`)**  
 **Baseline Date:** 5 December 2026  
-**SBOM Reference:** [sbom.cdx.json](./sbom.cdx.json)
+**SBOM & Lockfile References:** [sbom.cdx.json](./sbom.cdx.json) • [app/gradle.lockfile](./app/gradle.lockfile)
 
 All third-party libraries used by Solfecraft are bundled strictly at build time with zero third-party telemetry, analytics, or advertising SDKs.
 

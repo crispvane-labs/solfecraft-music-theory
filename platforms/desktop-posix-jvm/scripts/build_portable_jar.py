@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic, Java 17+ portable zero-PII JAR for Music Theory Master Desktop CLI."""
+"""Build a deterministic, Java 17+ portable zero-PII JAR for Solfecraft: Music Theory Desktop CLI."""
 
 import hashlib
 import os

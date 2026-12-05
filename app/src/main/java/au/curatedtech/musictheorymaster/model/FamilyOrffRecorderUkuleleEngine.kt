@@ -69,7 +69,7 @@ object FamilyOrffRecorderUkuleleEngine {
     fun buildEnsemble(key: OrffPentatonicKey = OrffPentatonicKey.C_PENT): FamilyEnsembleSheet {
         val token = "OrffPent${key.code}-Drop${key.droppedBars}-RecBAGC-Uke1Finger"
         val sheet = buildString {
-            appendLine("Music Theory Master — Family Classroom Ensemble (${key.label})")
+            appendLine("Solfecraft: Music Theory — Family Classroom Ensemble (${key.label})")
             appendLine("1. Orff Xylophone Bar Removal: Lift ${key.droppedBars} bars to guarantee consonant pentatonic play.")
             appendLine("2. Open-Fifth Bordun MIDI: ${key.bordunMidi.joinToString(", ")}")
             appendLine("3. Soprano Recorder Starter Fingerings: ${RECORDER_BAGC_FINGERINGS.joinToString(" | ")}")

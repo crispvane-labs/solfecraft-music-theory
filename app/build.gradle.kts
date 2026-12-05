@@ -19,6 +19,10 @@ android {
     }
     val customAppId = (keystoreProps.getProperty("applicationId")
         ?: System.getenv("MTM_APPLICATION_ID"))?.trim().orEmpty()
+    val storePrivacyPolicyUrl = (keystoreProps.getProperty("privacyPolicyUrl")
+        ?: System.getenv("MTM_PRIVACY_POLICY_URL"))?.trim().orEmpty()
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
 
     defaultConfig {
         applicationId = customAppId.ifEmpty { "org.solfecraft.musictheory" }
@@ -27,6 +31,7 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
+        buildConfigField("String", "STORE_PRIVACY_POLICY_URL", "\"$storePrivacyPolicyUrl\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -80,7 +85,12 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
+}
+
+dependencyLocking {
+    lockAllConfigurations()
 }
 
 kotlin {

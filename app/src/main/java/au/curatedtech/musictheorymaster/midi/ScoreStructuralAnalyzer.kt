@@ -278,7 +278,7 @@ object ScoreStructuralAnalyzer {
     }
 
     fun formatPlaintextReport(report: ScoreAnalysisReport): String = buildString {
-        appendLine("Music Theory Master — Offline Score Structural Report")
+        appendLine("Solfecraft: Music Theory — Offline Score Structural Report")
         appendLine("Title: ${report.title} (${report.formatLabel}, ${report.bpm} BPM)")
         val best = report.topKeys.firstOrNull()
         if (best != null) {

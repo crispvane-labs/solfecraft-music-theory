@@ -210,7 +210,7 @@ object ScoreMotifScanner {
     }
 
     fun exportSummaryText(report: ScoreMotifReport): String = buildString {
-        appendLine("Music Theory Master — Offline Score Motif & Parsons Report")
+        appendLine("Solfecraft: Music Theory — Offline Score Motif & Parsons Report")
         appendLine("Title: ${report.sourceTitle} (${report.formatLabel})")
         appendLine("Notes Scanned: ${report.noteCount}")
         appendLine("Parsons Code: ${report.parsonsCode}")

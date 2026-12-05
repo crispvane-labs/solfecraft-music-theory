@@ -67,7 +67,7 @@ object MusicXmlWriter {
             .replace(Regex("\\s+"), " ")
             .trim()
             .take(maxChars)
-            .ifEmpty { "Music Theory Master Score" }
+            .ifEmpty { "Solfecraft: Music Theory Score" }
 
         return buildString(cleaned.length + 12) {
             for (ch in cleaned) {
@@ -196,7 +196,7 @@ object MusicXmlWriter {
         append("<score-partwise version=\"4.0\">\n")
         append("  <work><work-title>").append(escapedTitle).append("</work-title></work>\n")
         append("  <identification>\n")
-        append("    <encoding><software>Music Theory Master Offline</software></encoding>\n")
+        append("    <encoding><software>Solfecraft: Music Theory Offline</software></encoding>\n")
         append("  </identification>\n")
         append("  <part-list>\n")
         append("    <score-part id=\"P1\"><part-name>").append(escapeXml(partName)).append("</part-name></score-part>\n")

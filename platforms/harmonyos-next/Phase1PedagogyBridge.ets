@@ -1,4 +1,4 @@
-// Music Theory Master — HarmonyOS NEXT ArkTS Phase 1 Pedagogy Bridge
+// Solfecraft: Music Theory — HarmonyOS NEXT ArkTS Phase 1 Pedagogy Bridge
 // Implements Sensory Calm, CVD Shapes, Talking Scores, Global Dialects, Explain-Why, SM-2, Drone Ear & Funktionstheorie
 
 export class Phase1PedagogyBridge {

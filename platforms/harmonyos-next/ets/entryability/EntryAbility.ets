@@ -1,4 +1,4 @@
-// Music Theory Master — HarmonyOS NEXT UIAbility Entry Shell
+// Solfecraft: Music Theory — HarmonyOS NEXT UIAbility Entry Shell
 // Minimal Stage ability declaration paired with UniversalSnippetVaultBridge.ets
 
 export default class EntryAbility {

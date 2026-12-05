@@ -225,6 +225,11 @@ def verify_store_submission_kit() -> None:
     assert_true(len(full_s) <= 4000, f"Play full description exceeds 4000 chars: {len(full_s)}")
     assert_true(os.path.isfile(os.path.join(ROOT, "docs/PRIVACY_POLICY_ZERO_PII.md")), "Missing PRIVACY_POLICY_ZERO_PII.md")
     assert_true(os.path.isfile(os.path.join(ROOT, "docs/STORE_COMPLIANCE_AND_DATA_SAFETY_V28.md")), "Missing STORE_COMPLIANCE_AND_DATA_SAFETY_V28.md")
+    assert_true(os.path.isfile(os.path.join(ROOT, "docs/MASTER_PLAN_WORKFLOW_2026.md")), "Missing MASTER_PLAN_WORKFLOW_2026.md")
+    assert_true(os.path.isfile(os.path.join(ROOT, "docs/STORE_READINESS_KIT_STEP9.md")), "Missing STORE_READINESS_KIT_STEP9.md")
+    assert_true(os.path.isfile(os.path.join(ROOT, "docs/ROADMAP_STATUS_V34.md")), "Missing ROADMAP_STATUS_V34.md")
+    assert_true(os.path.isfile(os.path.join(ROOT, "docs/STORE_COMPLIANCE_AND_DATA_SAFETY_V34.md")), "Missing STORE_COMPLIANCE_AND_DATA_SAFETY_V34.md")
+    assert_true(os.path.isfile(os.path.join(ROOT, "app/gradle.lockfile")), "Missing pinned app/gradle.lockfile")
 
 
 def verify_manifests_and_assets() -> None:
@@ -252,7 +257,8 @@ def verify_manifests_and_assets() -> None:
     ):
         verify_png_clean(p)
 
-    flatpak = json.load(open(os.path.join(PLATFORMS, "desktop-posix-jvm/packaging/au.curatedtech.MusicTheoryMaster.flatpak.json"), encoding="utf-8"))
+    flatpak = json.load(open(os.path.join(PLATFORMS, "desktop-posix-jvm/packaging/org.solfecraft.MusicTheory.flatpak.json"), encoding="utf-8"))
+    assert_true(flatpak.get("app-id") == "org.solfecraft.MusicTheory", "Flatpak app-id must use neutral org.solfecraft.MusicTheory")
     finish_args = flatpak.get("finish-args", [])
     assert_true("--share=network" not in finish_args, "Flatpak must not request network access")
     assert_true("--device=all" not in finish_args, "Flatpak must not request overly broad --device=all")

@@ -477,7 +477,7 @@ object ScoreRhythmSyncopationAuditor {
         val climaxBar = bars.maxByOrNull { it.onsetCount * 10 + it.syncopationScore } ?: bars.first()
 
         val reportText = buildString {
-            appendLine("Music Theory Master — Offline Score Rhythm & Syncopation Report")
+            appendLine("Solfecraft: Music Theory — Offline Score Rhythm & Syncopation Report")
             appendLine("Title: $sourceTitle")
             appendLine("Format: $formatLabel | Bars: $barCount | Total Onsets: $totalOnsets")
             appendLine("Syncopation Index: $overallSync | Profile: $badge | Climax Bar: #${climaxBar.barNumber1Based}")

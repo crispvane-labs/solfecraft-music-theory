@@ -1,4 +1,4 @@
-// Music Theory Master — HarmonyOS NEXT ArkTS Vault & Audio Contract
+// Solfecraft: Music Theory — HarmonyOS NEXT ArkTS Vault & Audio Contract
 // Wire-compatible with MTM_SNIPPET_VAULT_V1 & RFC-6962 MTM_MERKLE_V1 (OHOS CryptoFramework SHA256 + OHAudio)
 
 export interface TheorySnippetDto {

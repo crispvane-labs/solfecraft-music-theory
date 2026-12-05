@@ -81,7 +81,7 @@ export function turkish53EdoCode(komas = 17) {
 export function exportPersianScalaScl(dastgahId = 'shur') {
   const spec = SEVEN_DASTGAHS.find((d) => d.id === dastgahId) || SEVEN_DASTGAHS[0];
   const steps = spec.cents.slice(1).map((c) => ` ${c.toFixed(4)}`).join('\n');
-  return `! mtm_${spec.id}.scl\n!\nMusic Theory Master — Dastgah ${spec.name}\n ${spec.cents.length - 1}\n!\n${steps}\n`;
+  return `! mtm_${spec.id}.scl\n!\nSolfecraft: Music Theory — Dastgah ${spec.name}\n ${spec.cents.length - 1}\n!\n${steps}\n`;
 }
 
 export function persianDastgahSummary(dastgahId = 'shur') {

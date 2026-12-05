@@ -161,7 +161,7 @@ object PdfWorksheetWriter {
 
             fun drawFooter(canvas: android.graphics.Canvas, pageLabel: String) {
                 canvas.drawText(
-                    "$pageLabel • Generated 100% offline by Music Theory Master",
+                    "$pageLabel • Generated 100% offline by Solfecraft: Music Theory",
                     48f,
                     PAGE_HEIGHT - 28f,
                     bodyPaint,

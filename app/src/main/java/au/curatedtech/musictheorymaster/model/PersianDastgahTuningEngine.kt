@@ -91,7 +91,7 @@ object PersianDastgahTuningEngine {
         val sb = StringBuilder()
         sb.append("! mtm_${spec.id}.scl\n")
         sb.append("!\n")
-        sb.append("Music Theory Master — Dastgah ${spec.name}\n")
+        sb.append("Solfecraft: Music Theory — Dastgah ${spec.name}\n")
         val steps = spec.stepCents.drop(1)
         sb.append(" ${steps.size}\n")
         sb.append("!\n")

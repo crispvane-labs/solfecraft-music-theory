@@ -4,6 +4,9 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -607,7 +610,10 @@ class MusicTheoryMasterUiTest {
         composeRule.onNodeWithText("Practice Drone & Concert Pitch").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Strict SHA-256 Check").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("About, Privacy & Licenses").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("View Privacy Policy (curatedtech.au)").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("View Offline Privacy Policy").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("View Offline Privacy Policy").performClick()
+        composeRule.onNode(hasText("Zero-PII Offline Privacy Policy") and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        composeRule.onNode(hasText("Close") and hasAnyAncestor(isDialog())).performClick()
         composeRule.onNodeWithText(
             "Typography Licenses (SIL OFL 1.1): Inter, JetBrains Mono, and Plus Jakarta Sans.",
         ).performScrollTo().assertIsDisplayed()

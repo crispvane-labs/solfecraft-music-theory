@@ -1,4 +1,4 @@
-# Music Theory Master — R8 Minification & Integrity Keep Rules
+# Solfecraft: Music Theory — R8 Minification & Integrity Keep Rules
 -keep class au.curatedtech.musictheorymaster.notifications.DailyPracticeReminderWorker {
     public <init>(android.content.Context, androidx.work.WorkerParameters);
 }

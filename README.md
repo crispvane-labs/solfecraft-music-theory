@@ -1,8 +1,9 @@
-# Solfecraft: Music Theory (`1.0.0` / `v33` RC)
+# Solfecraft: Music Theory (`1.0.0` / `v34` RC)
 
 **Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
 **Compliance Baseline:** 5 December 2026  
-**Status:** Release Candidate (`v1.0.0-rc4-v33`) — `80 / 80` Offline Features Across 10 Studios & 6 Runtimes
+**Status:** Release Candidate (`v1.0.0-rc5-v34`) — `80 / 80` Offline Features Across 10 Studios & 6 Runtimes  
+**Master Workflow Plan & Store Kit:** [docs/MASTER_PLAN_WORKFLOW_2026.md](./docs/MASTER_PLAN_WORKFLOW_2026.md) • [docs/STORE_READINESS_KIT_STEP9.md](./docs/STORE_READINESS_KIT_STEP9.md)
 
 **Solfecraft: Music Theory** is a 100% offline, zero-PII, zero-tracking music theory studio, ear trainer, global musicology lab, family classroom companion, and RFC-6962 cryptographic snippet vault.
 
@@ -61,4 +62,4 @@ python3 platforms/generate_sbom.py
 - **License:** MIT License ([LICENSE](./LICENSE)) — source code only; see [TRADEMARK_NOTICE.md](./TRADEMARK_NOTICE.md) for reserved brand/icon rights.
 - **Privacy Policy:** [PRIVACY.md](./PRIVACY.md)
 - **Security & Vulnerability Disclosure:** [SECURITY.md](./SECURITY.md)
-- **Third-Party Notices & SBOM:** [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) & [sbom.cdx.json](./sbom.cdx.json)
+- **Third-Party Notices, Lockfile & SBOM:** [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md), [app/gradle.lockfile](./app/gradle.lockfile) & [sbom.cdx.json](./sbom.cdx.json)

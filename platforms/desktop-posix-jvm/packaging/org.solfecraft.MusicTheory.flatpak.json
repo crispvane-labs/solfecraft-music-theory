@@ -1,0 +1,33 @@
+{
+  "app-id": "org.solfecraft.MusicTheory",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "24.08",
+  "sdk": "org.freedesktop.Sdk",
+  "command": "solfecraft-music-theory",
+  "finish-args": [
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--socket=pulseaudio",
+    "--filesystem=xdg-run/pipewire-0:ro",
+    "--device=dri"
+  ],
+  "modules": [
+    {
+      "name": "solfecraft-music-theory",
+      "buildsystem": "simple",
+      "build-commands": [
+        "mkdir -p /app/share/solfecraft-music-theory /app/share/applications",
+        "cp -r out/* /app/share/solfecraft-music-theory/",
+        "install -Dm644 packaging/steamos-handheld.desktop /app/share/applications/org.solfecraft.MusicTheory.desktop",
+        "printf '#!/bin/sh\\nexec java -cp /app/share/solfecraft-music-theory au.curatedtech.musictheorymaster.desktop.UniversalVaultCli \"$@\"\\n' > /app/bin/solfecraft-music-theory",
+        "chmod +x /app/bin/solfecraft-music-theory"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": ".."
+        }
+      ]
+    }
+  ]
+}

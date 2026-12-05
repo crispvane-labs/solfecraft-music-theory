@@ -626,7 +626,7 @@ object ScoreTexturePolyphonyAuditor {
         val keyAuditionChords = keyBar.auditionChords.ifEmpty { listOf(listOf(60, 64, 67)) }
 
         val txt = buildString {
-            appendLine("=== Music Theory Master — Offline Score Texture & LIL Spacing Report ===")
+            appendLine("=== Solfecraft: Music Theory — Offline Score Texture & LIL Spacing Report ===")
             appendLine("Source: $sourceTitle ($formatLabel)")
             appendLine("Bars Audited: $barCount | Overall Texture: $textureBadge")
             appendLine("Peak Polyphony: $maxPoly voices | Mean Polyphony: ${String.format(java.util.Locale.US, "%.2f", meanPoly)}")

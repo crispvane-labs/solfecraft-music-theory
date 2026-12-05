@@ -174,7 +174,7 @@ object BackupRecoveryVaultEngine {
                     canonicalPhrase = "",
                     wordCount = tokens.size,
                     phraseFingerprintHex = "",
-                    errorReason = "Word #${i + 1} ('${tokens[i].take(16)}') is not in the Music Theory Master lexicon.",
+                    errorReason = "Word #${i + 1} ('${tokens[i].take(16)}') is not in the Solfecraft: Music Theory lexicon.",
                 )
             }
             indices[i] = idx

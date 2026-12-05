@@ -9,7 +9,7 @@
 
 - **Zero Network Attack Surface:** Zero internet permissions on Android/HarmonyOS, zero `host_permissions` and zero remotely hosted executable code (`eval()`, `new Function()`, remote `<script src>`) in the Offline PWA and MV3 WebExtensions.
 - **Strict Input & Cryptographic Verification:** All portable JSON vaults (`MTM_SNIPPET_VAULT_V1`), lesson packs (`MTM_LESSON_V1`), stems (`MTM_STEM_V1`), MusicXML 4.0 exports (XXE/DOCTYPE blocked), SAF `.wav` buffers, and A4 flashcard sheets enforce bounded sizes, ReDoS-safe regexes, zero-PII gates, and RFC-6962 SHA-256 Merkle root integrity checks.
-- **Supply Chain & Build Hardening:** Release Android builds enable R8 code and resource shrinking (`isMinifyEnabled = true`, `isShrinkResources = true`), 16 KB ELF64 page-size compliance, PNG metadata chunk stripping (`IHDR`/`IDAT`/`IEND` only), pinned Gradle dependency versions (`gradle/libs.versions.toml`), and a deterministic CycloneDX 1.5 SBOM (`sbom.cdx.json`).
+- **Supply Chain & Build Hardening:** Release Android builds enable R8 code and resource shrinking (`isMinifyEnabled = true`, `isShrinkResources = true`), 16 KB ELF64 page-size compliance, PNG metadata chunk stripping (`IHDR`/`IDAT`/`IEND` only), pinned Gradle dependency versions (`gradle/libs.versions.toml` + `app/gradle.lockfile`), and a deterministic CycloneDX 1.5 SBOM (`sbom.cdx.json`).
 - **Dual-Target Secret Isolation:** Upload keystores (`keystore.properties`, `*.jks`, `*.p12`), `.env` files, and local store attribution (`store-attribution.local.json`) are strictly blocked by `.gitignore` and local pre-commit hooks.
 
 ---
@@ -30,5 +30,5 @@ We maintain coordinated vulnerability handling aligned with **EU Cyber Resilienc
 
 | Version | Supported | Notes |
 | --- | --- | --- |
-| `1.0.x` (`v32` RC+) | Yes | Current active baseline across all 6 runtimes |
+| `1.0.x` (`v34` RC+) | Yes | Current active baseline across all 6 runtimes |
 | `< 1.0.0` | No | Pre-release development milestones |

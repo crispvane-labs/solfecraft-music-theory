@@ -1,4 +1,4 @@
-// Music Theory Master — HarmonyOS NEXT Main Page Contract
+// Solfecraft: Music Theory — HarmonyOS NEXT Main Page Contract
 import { UniversalSnippetVaultBridge } from '../../UniversalSnippetVaultBridge';
 
 export function loadStarterVaultSummary(): string {

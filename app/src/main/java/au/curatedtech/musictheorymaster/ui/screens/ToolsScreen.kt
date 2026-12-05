@@ -2,7 +2,6 @@ package au.curatedtech.musictheorymaster.ui.screens
 
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -87,6 +86,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import au.curatedtech.musictheorymaster.BuildConfig
 import au.curatedtech.musictheorymaster.audio.AudioFeedbackPreferences
 import au.curatedtech.musictheorymaster.audio.MetronomeBeatAccent
 import au.curatedtech.musictheorymaster.audio.MetronomeTimeSignature
@@ -245,6 +245,7 @@ fun ToolsScreen(
     var backupError by remember { mutableStateOf(false) }
     var strictChecksumRequired by remember { mutableStateOf(true) }
     var showResetConfirmDialog by remember { mutableStateOf(false) }
+    var showPrivacyPolicyDialog by remember { mutableStateOf(false) }
     var encDialogMode by remember { mutableStateOf<String?>(null) }
     var encPassphrase by remember { mutableStateOf("") }
     var encConfirmPassphrase by remember { mutableStateOf("") }
@@ -3039,7 +3040,7 @@ fun ToolsScreen(
                         val summary = ProgressReportExporter.exportMarkdownSummary(progress, LocalDate.now().toString())
                         val shareIntent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, "Music Theory Master Progress Report")
+                            putExtra(Intent.EXTRA_SUBJECT, "Solfecraft: Music Theory Progress Report")
                             putExtra(Intent.EXTRA_TEXT, summary)
                         }
                         val launched = runCatching {
@@ -3290,7 +3291,7 @@ fun ToolsScreen(
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Music Theory Master runs 100% locally on your device. No analytics, tracking SDKs, accounts, microphone, Bluetooth, or network permissions are used.",
+                text = "Solfecraft: Music Theory runs 100% locally on your device. No analytics, tracking SDKs, accounts, microphone, Bluetooth, external links, or network permissions are used.",
                 style = MaterialTheme.typography.bodySmall,
                 color = CadenceOnSurfaceVariant,
             )
@@ -3298,21 +3299,13 @@ fun ToolsScreen(
             OutlinedButton(
                 onClick = {
                     haptics.keyTap()
-                    val opened = runCatching {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.curatedtech.au/"))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        context.startActivity(intent)
-                    }.isSuccess
-                    if (!opened) {
-                        backupError = false
-                        backupStatus = "Privacy Policy hosted at https://www.curatedtech.au/"
-                    }
+                    showPrivacyPolicyDialog = true
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
             ) {
                 Text(
-                    text = "View Privacy Policy (curatedtech.au)",
+                    text = "View Offline Privacy Policy",
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = CadenceSecondary,
                 )
@@ -3322,6 +3315,46 @@ fun ToolsScreen(
                 text = "Typography Licenses (SIL OFL 1.1): Inter, JetBrains Mono, and Plus Jakarta Sans.",
                 style = MaterialTheme.typography.labelSmall,
                 color = CadenceOutline,
+            )
+        }
+
+        if (showPrivacyPolicyDialog) {
+            AlertDialog(
+                onDismissRequest = { showPrivacyPolicyDialog = false },
+                containerColor = CadenceCardSurface,
+                titleContentColor = CadenceOnSurface,
+                textContentColor = CadenceOnSurfaceVariant,
+                title = {
+                    Text(
+                        text = "Zero-PII Offline Privacy Policy",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    )
+                },
+                text = {
+                    val storeUrl = BuildConfig.STORE_PRIVACY_POLICY_URL
+                    val policyBody = buildString {
+                        appendLine("Solfecraft: Music Theory (Baseline: 5 Dec 2026) operates 100% offline on your device.")
+                        appendLine()
+                        appendLine("• Zero Data Collected or Shared: No accounts, telemetry, advertising SDKs, internet, microphone, Bluetooth, or camera permissions.")
+                        appendLine("• AU Privacy Act (APP 1.7–1.9 ADM) & EU AI Act Art. 50: Zero personal data is used in automated decisions; all music engines run deterministically on-device.")
+                        appendLine("• Families & Child Safety (COPPA / Play Families): Zero behavioral ads, zero IAP, zero ungated external links, and WHO 75 dBA safe-listening caps.")
+                        appendLine("• Local Control & Statutory Rights: Clear local storage or uninstall to erase all on-device progress immediately. Nothing limits non-excludable guarantees under the Australian Consumer Law.")
+                        if (storeUrl.isNotBlank()) {
+                            appendLine()
+                            append("Official Store Policy Reference: ")
+                            append(storeUrl)
+                        }
+                    }
+                    Text(
+                        text = policyBody,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { showPrivacyPolicyDialog = false }) {
+                        Text("Close", color = CadenceSecondary, fontWeight = FontWeight.Bold)
+                    }
+                },
             )
         }
 

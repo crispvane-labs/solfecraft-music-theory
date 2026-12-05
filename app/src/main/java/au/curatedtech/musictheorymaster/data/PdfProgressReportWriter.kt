@@ -276,7 +276,7 @@ object PdfProgressReportWriter {
                 footerPaint,
             )
             canvas.drawText(
-                "Generated on-device by Music Theory Master (No cloud transmission or tracking).",
+                "Generated on-device by Solfecraft: Music Theory (No cloud transmission or tracking).",
                 52f,
                 PAGE_HEIGHT - 48f,
                 footerPaint,

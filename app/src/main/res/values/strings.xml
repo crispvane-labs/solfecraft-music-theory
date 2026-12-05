@@ -3,4 +3,9 @@
     <string name="app_name">Solfecraft: Music Theory</string>
     <string name="widget_streak_name">Streak &amp; Micro-Drill</string>
     <string name="widget_streak_description">Offline streak tracker, daily XP progress, and quick-launch buttons for Speed Reader and Rhythm Lab.</string>
+    <string name="widget_streak_default">14d Streak</string>
+    <string name="widget_xp_default">45/60 XP today</string>
+    <string name="widget_review_ready">Daily practice ready</string>
+    <string name="widget_btn_speed_drill">Speed Drill</string>
+    <string name="widget_btn_rhythm_lab">Rhythm Lab</string>
 </resources>

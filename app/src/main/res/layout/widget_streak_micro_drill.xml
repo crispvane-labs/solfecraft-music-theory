@@ -18,7 +18,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="14d Streak"
+            android:text="@string/widget_streak_default"
             android:textColor="#FBBF24"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -27,7 +27,7 @@
             android:id="@+id/widget_xp_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="45/60 XP today"
+            android:text="@string/widget_xp_default"
             android:textColor="#38BDF8"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -40,7 +40,7 @@
         android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Daily practice ready"
+        android:text="@string/widget_review_ready"
         android:textColor="#CBD5E1"
         android:textSize="12sp" />
 
@@ -59,7 +59,7 @@
             android:background="@drawable/widget_pill_bg"
             android:gravity="center"
             android:paddingVertical="8dp"
-            android:text="Speed Drill"
+            android:text="@string/widget_btn_speed_drill"
             android:textColor="#F8FAFC"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -72,7 +72,7 @@
             android:background="@drawable/widget_pill_bg"
             android:gravity="center"
             android:paddingVertical="8dp"
-            android:text="Rhythm Lab"
+            android:text="@string/widget_btn_rhythm_lab"
             android:textColor="#F8FAFC"
             android:textSize="12sp"
             android:textStyle="bold" />

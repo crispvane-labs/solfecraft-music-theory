@@ -206,7 +206,7 @@ object ProgressReportExporter {
         val dueSpots = progress.dueWeakSpots.take(5)
 
         return buildString {
-            appendLine("# Music Theory Master — Progress Report")
+            appendLine("# Solfecraft: Music Theory — Progress Report")
             appendLine()
             appendLine("- **Learner:** $learnerName")
             appendLine("- **Generated:** $safeDate")

@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Music Theory Master
+Name=Solfecraft: Music Theory
 Comment=Offline music theory trainer and Universal Snippet Vault
-Exec=music-theory-master
+Exec=solfecraft-music-theory
 Terminal=false
 Categories=Education;Audio;Music;
 Keywords=music;theory;piano;midi;chord;steamdeck;

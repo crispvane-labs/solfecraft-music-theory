@@ -279,7 +279,7 @@ object ScoreVoiceLeadingAuditor {
     }
 
     fun formatPlaintextAudit(report: ScoreVoiceLeadingReport): String = buildString {
-        appendLine("Music Theory Master — Offline Voice-Leading Audit")
+        appendLine("Solfecraft: Music Theory — Offline Voice-Leading Audit")
         appendLine("Score: ${report.title} (${report.formatLabel}, ${report.barCount} bars, Key: ${report.detectedKeyLabel})")
         appendLine("Score: ${report.cleanScorePercent}% Clean · Total Motion: ${report.totalTaxicabSemitones} st (avg ${formatAvgMotion(report.avgMotionPerTransition)} st/transition)")
         if (report.issues.isEmpty()) {

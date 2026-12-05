@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,7 +54,7 @@ fun SchoolBandTransposerCard(
 ) {
     val haptics = rememberCadenceHaptics()
     val concertChoices = remember { listOf(10 to "Concert Bb", 3 to "Concert Eb", 5 to "Concert F", 0 to "Concert C") }
-    var selectedPc by remember { mutableStateOf(10) }
+    var selectedPc by remember { mutableIntStateOf(10) }
     val sheet = remember(selectedPc) { SchoolBandTransposerEngine.buildEnsembleSheet(concertPitchClass = selectedPc) }
     var statusText by remember {
         mutableStateOf("Youth concert band part transposer • Bb Clarinet / Eb Alto Sax / F Horn range-checked")

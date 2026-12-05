@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,7 +54,7 @@ fun SwitchAccessStepScanCard(
 ) {
     val haptics = rememberCadenceHaptics()
     var scanState by remember { mutableStateOf(SwitchAccessStepScanEngine.createState()) }
-    var virtualClockMs by remember { mutableStateOf(0L) }
+    var virtualClockMs by remember { mutableLongStateOf(0L) }
     var statusText by remember {
         mutableStateOf("WCAG 2.2 AA 2-Switch step scanner • 1200ms step cadence • 250ms tremor debounce • >=48dp targets")
     }

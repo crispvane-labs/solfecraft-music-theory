@@ -2,7 +2,7 @@
   "module": {
     "name": "entry",
     "type": "entry",
-    "description": "Music Theory Master offline HarmonyOS NEXT Stage shell",
+    "description": "Solfecraft: Music Theory offline HarmonyOS NEXT Stage shell",
     "mainElement": "EntryAbility",
     "deviceTypes": [
       "default",
