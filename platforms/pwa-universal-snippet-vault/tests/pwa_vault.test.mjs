@@ -101,6 +101,12 @@ import {
   EXPECTED_PHASE18_PARITY,
   verifyJargonExplainerPacket,
 } from '../src/phase18_global_studio.mjs';
+import {
+  computePhase19ParityVector,
+  evaluateSemitoneRatioToken,
+  EXPECTED_PHASE19_PARITY,
+  verifyEncouragementPacket,
+} from '../src/phase19_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -391,4 +397,14 @@ test('Phase 18 DotRhythm, TitleLang, SuspLab, BlogHead, JargonGloss, DynArt, Err
   assert.equal(jargonLeak.redactedPiiCount, 1);
   assert.equal(jargonLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateCentDeviationToken(440), 'CentMath-P5_3to2-701p96c-Plus1p96c-NoMic');
+});
+
+test('Phase 19 Tuplet, ThumbGuard, PedalLab, BlogLink, Encourage, TempoDeck, HelpGuard & TetRatio pass in PWA', async () => {
+  const parity19 = await computePhase19ParityVector();
+  console.log(`PWA_PHASE19_PARITY=${parity19}`);
+  assert.equal(parity19, EXPECTED_PHASE19_PARITY);
+  const encLeak = verifyEncouragementPacket('Contact parent@example.com for feedback.', true);
+  assert.equal(encLeak.redactedPiiCount, 1);
+  assert.equal(encLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateSemitoneRatioToken(440), 'TetRatio-2pow1_12-1p0595-A440_As466-NoMic');
 });

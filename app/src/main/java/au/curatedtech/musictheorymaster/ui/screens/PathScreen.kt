@@ -1388,6 +1388,10 @@ fun PathScreen(
         FreeTierJargonExplainerCard()
         PrintableDynamicArticulationCard()
 
+        // 5v. Phase 19 Growth-Mindset Verifier & Printable A4 Tempo-Marking Cards
+        FreeTierEncouragementVerifierCard()
+        PrintableTempoReferenceDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

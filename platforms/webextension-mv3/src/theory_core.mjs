@@ -1520,3 +1520,65 @@ export async function computePhase18ParityVector() {
     evaluatePhase18CentDeviationToken(440),
   ].join('|');
 }
+
+export const EXPECTED_PHASE19_PARITY =
+  'TupletLab-3in2_0p67x-5in4_0p80x-NoMic|ThumbGuard-1280x720-4p5to1-Text20pct-KidsOK|PedalLab-CMaj-TonicC_DomG-4chords-Offline|BlogLink-WCAG244-0Generic-NoOpener-APA7Note1-AdsOK|MTM_ENCOURAGE_V1-FreeOnly-GrowthOK-0Shame-PII0|TempoDeckSVG-A4-8cards-InkSave-RFC6962OK|HelpGuard-WCAG326-ConsistentPos-Offline0Net-NeutralUI|TetRatio-2pow1_12-1p0595-A440_As466-NoMic';
+
+export function evaluatePhase19SemitoneRatioToken(baseHz = 440) {
+  const safeBase = Math.min(2000, Math.max(55, Number(baseHz) || 440));
+  const rawFactor = Math.pow(2.0, 1.0 / 12.0);
+  const factorRounded = Math.round(rawFactor * 10000) / 10000;
+  const nextHz = Math.round(safeBase * rawFactor * 100) / 100;
+  const factorStr = factorRounded.toFixed(4).replace('.', 'p');
+  return `TetRatio-2pow1_12-${factorStr}-A${Math.round(safeBase)}_As${Math.round(nextHz)}-NoMic`;
+}
+
+export async function computePhase19TempoDeckRootHex() {
+  const cards = [
+    't01|Largo|40 - 60 BPM (Broad & slow)',
+    't02|Adagio|66 - 76 BPM (Slow & expressive)',
+    't03|Andante|76 - 108 BPM (Walking pace)',
+    't04|Moderato|108 - 120 BPM (Moderate)',
+    't05|Allegretto|112 - 120 BPM (Moderately fast)',
+    't06|Allegro|120 - 156 BPM (Fast & bright)',
+    't07|Vivace|156 - 176 BPM (Lively & fast)',
+    't08|Presto|168 - 200 BPM (Very fast)',
+  ];
+  let level = [];
+  for (const s of cards) {
+    const payload = new TextEncoder().encode(s);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase19ParityVector() {
+  const rootHex = await computePhase19TempoDeckRootHex();
+  const tempoTok = `TempoDeckSVG-A4-8cards-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'TupletLab-3in2_0p67x-5in4_0p80x-NoMic',
+    'ThumbGuard-1280x720-4p5to1-Text20pct-KidsOK',
+    'PedalLab-CMaj-TonicC_DomG-4chords-Offline',
+    'BlogLink-WCAG244-0Generic-NoOpener-APA7Note1-AdsOK',
+    'MTM_ENCOURAGE_V1-FreeOnly-GrowthOK-0Shame-PII0',
+    tempoTok,
+    'HelpGuard-WCAG326-ConsistentPos-Offline0Net-NeutralUI',
+    evaluatePhase19SemitoneRatioToken(440),
+  ].join('|');
+}

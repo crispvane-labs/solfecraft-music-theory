@@ -997,6 +997,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogHeadingHierarchyVerifierCard()
+
+        // Phase 19: Pedal-Point Bass Lab & Blog Link-Purpose Verifier
+        PedalPointBassLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogLinkPurposeVerifierCard()
     }
 }
 

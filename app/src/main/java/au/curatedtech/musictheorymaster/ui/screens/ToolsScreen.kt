@@ -2803,6 +2803,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6t. Phase 19 Consistent-Help Guard & Acoustic 12-TET Semitone-Ratio Math Lab
+        ConsistentHelpGuardCard()
+        AcousticSemitoneRatioMathCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
