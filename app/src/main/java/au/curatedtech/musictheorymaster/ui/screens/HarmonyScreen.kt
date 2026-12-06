@@ -973,6 +973,12 @@ fun HarmonyScreen(
             onPlayChord = onPlayCadence,
         )
         BlogImageAltApa7VerifierCard()
+
+        // Phase 15: Secondary-Dominant Builder & Blog Breadcrumb/Canonical Verifier
+        SecondaryDominantBuilderCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogBreadcrumbCanonicalVerifierCard()
     }
 }
 

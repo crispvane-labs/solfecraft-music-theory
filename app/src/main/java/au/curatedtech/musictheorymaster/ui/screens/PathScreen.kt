@@ -1372,6 +1372,10 @@ fun PathScreen(
         FreeTierMasteryVerifierCard()
         PrintableLedgerLineStripsCard()
 
+        // 5r. Phase 15 Gentle-Goal Verifier & Printable A4 Rhythm Ostinato Cards
+        FreeTierGentleGoalVerifierCard()
+        PrintableOstinatoCardsCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

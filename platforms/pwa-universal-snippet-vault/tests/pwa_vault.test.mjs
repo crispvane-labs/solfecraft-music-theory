@@ -77,6 +77,12 @@ import {
   EXPECTED_PHASE14_PARITY,
   verifyMasteryProgressionPacket,
 } from '../src/phase14_global_studio.mjs';
+import {
+  computePhase15ParityVector,
+  evaluateDecibelDistanceToken,
+  EXPECTED_PHASE15_PARITY,
+  verifyGentleGoalPacket,
+} from '../src/phase15_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -325,4 +331,14 @@ test('Phase 14 Metric Mod, Loudness Guard, Modal Swap, Blog Alt, Mastery, Ledger
   assert.equal(masteryLeak.redactedPiiCount, 1);
   assert.equal(masteryLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluatePipeLengthToken(440, 'A'), 'PipeMath-A440Hz-Open390mm-Stop195mm-NoMic');
+});
+
+test('Phase 15 Compound Meter, End Screen, SecDom, Breadcrumb, Gentle Goal, Ostinato, Tap Cancel & Decibel Lab pass in PWA', async () => {
+  const parity15 = await computePhase15ParityVector();
+  console.log(`PWA_PHASE15_PARITY=${parity15}`);
+  assert.equal(parity15, EXPECTED_PHASE15_PARITY);
+  const goalLeak = verifyGentleGoalPacket('Notify parent@example.com', true);
+  assert.equal(goalLeak.redactedPiiCount, 1);
+  assert.equal(goalLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateDecibelDistanceToken(80, 75), 'DecibelMath-1m80dB-2m74dB-4m68dB-Safe75dB-NoMic');
 });

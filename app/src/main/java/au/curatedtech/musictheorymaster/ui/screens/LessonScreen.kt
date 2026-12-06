@@ -3287,6 +3287,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     LoudnessTruePeakGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    CompoundMeterGroupingCard(
+        onPlayMeter = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    EndScreenSafeZoneGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

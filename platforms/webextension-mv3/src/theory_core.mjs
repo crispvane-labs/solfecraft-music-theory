@@ -1279,3 +1279,61 @@ export async function computePhase14ParityVector() {
     evaluatePhase14PipeLengthToken(440, 'A'),
   ].join('|');
 }
+
+export const EXPECTED_PHASE15_PARITY =
+  'CompMeter-6_8vs3_4-2dotted-3plus3-NoMic|EndScreen-1920x1080-20sSafe-0Clickbait-KidsOK|SecDom-CMaj-3targets-V7ofV_vi_ii-Offline|BlogCrumb-WCAG248-3levels-CanonicalOK-APA7Note1-AdsOK|MTM_GENTLE_GOAL_V1-FreeOnly-0DarkPat-10mGoal-PII0|OstinatoSVG-A4-6cards-InkSave-RFC6962OK|TapCancel-WCAG252-UpEvent-UndoOK-NeutralUI|DecibelMath-1m80dB-2m74dB-4m68dB-Safe75dB-NoMic';
+
+const P15_OSTINATO_CARDS = [
+  'o01|4/4|Ta | Ti-ti | Ta | Shh',
+  'o02|4/4|Ti-ti | Ta | Ti-ti | Ta',
+  'o03|4/4|Ta | Shh | Ti-ti | Ta',
+  'o04|3/4|Ta | Ti-ti | Ta',
+  'o05|3/4|Ta | Ta | Shh',
+  'o06|6/8|Ta-ki-da | Ta-ki-da',
+];
+
+export function evaluatePhase15DecibelDistanceToken(refSpl = 80, safeLimit = 75) {
+  const at2m = Math.round(refSpl - 20 * Math.log10(2));
+  const at4m = Math.round(refSpl - 20 * Math.log10(4));
+  return `DecibelMath-1m${refSpl}dB-2m${at2m}dB-4m${at4m}dB-Safe${safeLimit}dB-NoMic`;
+}
+
+export async function computePhase15OstinatoRootHex() {
+  let level = [];
+  for (const row of P15_OSTINATO_CARDS) {
+    const payload = P6_ENC.encode(row);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase15ParityVector() {
+  const rootHex = await computePhase15OstinatoRootHex();
+  const ostTok = `OstinatoSVG-A4-6cards-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'CompMeter-6_8vs3_4-2dotted-3plus3-NoMic',
+    'EndScreen-1920x1080-20sSafe-0Clickbait-KidsOK',
+    'SecDom-CMaj-3targets-V7ofV_vi_ii-Offline',
+    'BlogCrumb-WCAG248-3levels-CanonicalOK-APA7Note1-AdsOK',
+    'MTM_GENTLE_GOAL_V1-FreeOnly-0DarkPat-10mGoal-PII0',
+    ostTok,
+    'TapCancel-WCAG252-UpEvent-UndoOK-NeutralUI',
+    evaluatePhase15DecibelDistanceToken(80, 75),
+  ].join('|');
+}

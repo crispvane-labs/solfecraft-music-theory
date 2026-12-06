@@ -2779,6 +2779,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6p. Phase 15 Pointer-Cancellation Undo Guard & Acoustic Decibel Distance Lab
+        PointerCancellationUndoGuardCard()
+        AcousticDecibelDistanceCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
