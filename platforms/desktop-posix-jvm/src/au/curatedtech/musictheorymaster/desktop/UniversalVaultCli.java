@@ -487,6 +487,10 @@ public final class UniversalVaultCli {
             System.out.println("JVM_PHASE11_PARITY=" + Phase11GlobalStudioEngine.computePhase11ParityVector());
             return;
         }
+        if (args.length > 0 && "--phase12-check".equals(args[0])) {
+            System.out.println("JVM_PHASE12_PARITY=" + Phase12GlobalStudioEngine.computePhase12ParityVector());
+            return;
+        }
         if (args.length > 0 && "--export".equals(args[0])) {
             System.out.print(encodeVaultJson(starterSnippets()));
             return;

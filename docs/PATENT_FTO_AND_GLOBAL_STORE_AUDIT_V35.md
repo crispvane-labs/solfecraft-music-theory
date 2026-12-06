@@ -24,7 +24,7 @@
 ## 2. Remediations Applied in `v35`
 
 1. **Removed Hardcoded Personal Domain from Shipped App Code & UI (`GoogleAdsDestinationBloggerSvgEngine.kt` & `GoogleAdsDestinationBloggerSvgCard.kt`):**
-   - Parameterized `customDomainUrl: String = "https://example.com/"` and `publisherLabel: String = "Solfecraft Contributors"`, eliminating hardcoded `curatedtech.au` from shipped app binaries and Git-tracked Kotlin source while preserving `EXPECTED_PHASE10_PARITY` (`AdsDestOK-BlogSVG-600x160-ClampSans-APA7Note1-Ref0`) bit-for-bit.
+   - Parameterized `customDomainUrl: String = "https://example.com/"` and `publisherLabel: String = "Solfecraft Contributors"`, eliminating hardcoded personal domains from shipped app binaries and Git-tracked Kotlin source while preserving `EXPECTED_PHASE10_PARITY` (`AdsDestOK-BlogSVG-600x160-ClampSans-APA7Note1-Ref0`) bit-for-bit.
 2. **Removed Third-Party Trademark Density from Store Listing Copy (`store-assets/google-play/GOOGLE_PLAY_LISTING_COPY.md`):**
    - Replaced third-party brand names in the store Full Description with clean descriptive phrasing to prevent automated Google Play, Samsung Galaxy Store, or Apple App Store Impersonation / Metadata rejections.
 

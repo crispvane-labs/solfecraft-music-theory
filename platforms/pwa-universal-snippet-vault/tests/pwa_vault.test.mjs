@@ -59,6 +59,12 @@ import {
   evaluateFreeTierPracticePlanPacket,
   EXPECTED_PHASE11_PARITY,
 } from '../src/phase11_global_studio.mjs';
+import {
+  computePhase12ParityVector,
+  evaluateHarmonicSeriesToken,
+  EXPECTED_PHASE12_PARITY,
+  verifyFreeTierQuizPacket,
+} from '../src/phase12_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -277,4 +283,14 @@ test('Phase 11 Lyric IPA, 2Hz Beat Cue, Orch Check, A11y Blog, Free Plan, Rhythm
   assert.equal(planLeak.redactedPiiCount, 1);
   assert.equal(planLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateAcousticBeatForkToken(440, 5, 4, true).includes('M3ET-'), true);
+});
+
+test('Phase 12 Chorale Breath, AD Script, Hand-Span, Blog FAQ, Free Quiz, Dominoes, Calm Display & Harmonics pass in PWA', async () => {
+  const parity12 = await computePhase12ParityVector();
+  console.log(`PWA_PHASE12_PARITY=${parity12}`);
+  assert.equal(parity12, EXPECTED_PHASE12_PARITY);
+  const quizLeak = verifyFreeTierQuizPacket('Email student@example.com', true);
+  assert.equal(quizLeak.redactedPiiCount, 1);
+  assert.equal(quizLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateHarmonicSeriesToken('A2', 110, 8, 75), 'HarmSeries-A2_110Hz-H1to8-H7m31c-Safe75dB-NoMic');
 });

@@ -955,6 +955,12 @@ fun HarmonyScreen(
         CourseBlogAccessibilityAuditCard(
             onPlayCadence = onPlayCadence,
         )
+
+        // Phase 12: Keyboard Hand-Span Voicing Checker & Course Blog FAQ/Link Linter
+        HandSpanVoicingErgonomicsCard(
+            onPlayVoicing = onPlayCadence,
+        )
+        BlogFaqLinkLinterCard()
     }
 }
 

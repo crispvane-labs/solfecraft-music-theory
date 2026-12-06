@@ -13,7 +13,7 @@
    - Added `docs/MASTER_PLAN_WORKFLOW_2026.md` mapping Phases 1–5 (Steps 1–13) of the Best-Practice End-to-End Workflow Plan (Baseline: `5 December 2026`).
    - Added `docs/STORE_READINESS_KIT_STEP9.md` covering Google Play Data Safety, EU DSA, 2026 Age Ratings / OS Age-Signal APIs, Closed Testing (`16–20` testers x `14` days), Reviewer Notes, Apple `PrivacyInfo.xcprivacy`, CWS Limited Use, and off-repo signing / `bundletool` checks.
 2. **Families Policy & Zero-PII Privacy UI Hardening (`ToolsScreen.kt`):**
-   - Replaced the legacy ungated external `Intent.ACTION_VIEW` link (`https://www.curatedtech.au/`) with an in-app **Zero-PII Offline Privacy Policy** `AlertDialog` (`View Offline Privacy Policy`), eliminating ungated external link risk under Google Play Families Policy and removing personal-domain coupling from Git-tracked app UI.
+   - Replaced the legacy ungated external `Intent.ACTION_VIEW` link with an in-app **Zero-PII Offline Privacy Policy** `AlertDialog` (`View Offline Privacy Policy`), eliminating ungated external link risk under Google Play Families Policy and removing personal-domain coupling from Git-tracked app UI.
    - Added opt-in dual-target `BuildConfig.STORE_PRIVACY_POLICY_URL` (via git-ignored `keystore.properties` or `MTM_PRIVACY_POLICY_URL`, default empty) displayed read-only inside the dialog if configured for private store builds.
    - Updated `MusicTheoryMasterUiTest.kt` to tap `"View Offline Privacy Policy"`, verify `"Zero-PII Offline Privacy Policy"`, and dismiss cleanly.
 3. **Complete Legacy Brand & Neutral Flatpak Alignment (24 Files):**

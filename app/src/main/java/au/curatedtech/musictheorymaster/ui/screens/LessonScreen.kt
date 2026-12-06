@@ -3269,6 +3269,12 @@ private fun RhythmSightReadingSection(
     FlashSafeBeatCueCaptionCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    Spacer(modifier = Modifier.height(10.dp))
+    ChoralePhraseBreathingCard(
+        onPlayPhrase = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    AudioDescriptionScriptCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

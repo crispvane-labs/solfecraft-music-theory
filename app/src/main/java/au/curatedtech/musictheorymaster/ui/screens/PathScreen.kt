@@ -1360,6 +1360,10 @@ fun PathScreen(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
 
+        // 5o. Phase 12 Free-Tier Quiz Distractor Verifier & Printable A4 Theory Dominoes
+        FreeTierQuizDistractorVerifierCard()
+        PrintableDominoesCutoutCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

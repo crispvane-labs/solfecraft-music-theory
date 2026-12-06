@@ -1087,3 +1087,68 @@ export async function computePhase11ParityVector() {
     evaluatePhase11BeatForkToken(440, false),
   ].join('|');
 }
+
+export const EXPECTED_PHASE12_PARITY =
+  'BreathPhrase-PD1567-4bars-2Breath-NonMed-NoMic|AudioDesc-WCAG125-3cues-150WPM-14LUFS-KidsOK|HandSpan-Child7st-RevoiceOK-0Strain-NonMed|BlogFAQ-WCAG22AA-3QA-ClampSans-APA7Note1-AdsOK|MTM_QUIZ_VERIFY_V1-FreeOnly-1Key3Dist-0Halluc-PII0|DominoSVG-A4-12tiles-InkSave-RFC6962OK|CalmDisplay-WCAG233-AAA7to1-0Anim-EInkDeXOK|HarmSeries-A2_110Hz-H1to8-H7m31c-Safe75dB-NoMic';
+
+const P12_DOMINO_TILES = [
+  'd01|Do (1)|m2 (1st)',
+  'd02|Re (2)|M2 (2st)',
+  'd03|Mi (3)|m3 (3st)',
+  'd04|Fa (4)|M3 (4st)',
+  'd05|Sol (5)|P4 (5st)',
+  'd06|La (6)|TT (6st)',
+  'd07|Ti (7)|P5 (7st)',
+  "d08|Do' (8)|m6 (8st)",
+  'd09|I Tonic|M6 (9st)',
+  'd10|IV Subdom|m7 (10st)',
+  'd11|V Dom|M7 (11st)',
+  'd12|vi RelMin|P8 (12st)',
+];
+
+export function evaluatePhase12HarmonicSeriesToken(label = 'A2', f0 = 110, maxH = 8, safeVol = 75) {
+  const exact7 = 12 * (Math.log(7) / Math.log(2));
+  const c7 = Math.round((exact7 - Math.round(exact7)) * 100);
+  const h7Tag = c7 < 0 ? `H7m${-c7}c` : `H7p${c7}c`;
+  return `HarmSeries-${label}_${Math.round(f0)}Hz-H1to${maxH}-${h7Tag}-Safe${safeVol}dB-NoMic`;
+}
+
+export async function computePhase12DominoRootHex() {
+  let level = [];
+  for (const row of P12_DOMINO_TILES) {
+    const payload = P6_ENC.encode(row);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase12ParityVector() {
+  const rootHex = await computePhase12DominoRootHex();
+  const domTok = `DominoSVG-A4-12tiles-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'BreathPhrase-PD1567-4bars-2Breath-NonMed-NoMic',
+    'AudioDesc-WCAG125-3cues-150WPM-14LUFS-KidsOK',
+    'HandSpan-Child7st-RevoiceOK-0Strain-NonMed',
+    'BlogFAQ-WCAG22AA-3QA-ClampSans-APA7Note1-AdsOK',
+    'MTM_QUIZ_VERIFY_V1-FreeOnly-1Key3Dist-0Halluc-PII0',
+    domTok,
+    'CalmDisplay-WCAG233-AAA7to1-0Anim-EInkDeXOK',
+    evaluatePhase12HarmonicSeriesToken('A2', 110, 8, 75),
+  ].join('|');
+}

@@ -2761,6 +2761,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6m. Phase 12 Reduced-Motion/E-Ink Display Guard & Overtone Series Explorer
+        ReducedMotionEinkDisplayCard()
+        HarmonicSeriesOvertoneCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
