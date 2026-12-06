@@ -17,10 +17,10 @@ data class GoogleAdsBloggerSvgReport(
 )
 
 /**
- * Feature 74: Blogger.com, AdSense & Google Ads Destination Policy + Inline SVG Stave Builder.
- * Emits responsive clamp() system sans-serif HTML for https://www.curatedtech.au/ with zero scripts,
+ * Feature 74: Blog, Ad-Safe & Destination Policy + Inline SVG Stave Builder.
+ * Emits responsive clamp() system sans-serif HTML for custom HTTPS domains with zero scripts,
  * Idea N: headers, #94a3b8 2px dividers, inline 600x160 vector stave, single APA 7 Note. figcaption
- * (zero duplicate Reference: lines), >=24px TFAT buffer, and Google Ads misrepresentation audit.
+ * (zero duplicate Reference: lines), >=24px TFAT buffer, and destination misrepresentation audit.
  */
 object GoogleAdsDestinationBloggerSvgEngine {
     const val SVG_WIDTH = 600
@@ -40,9 +40,14 @@ object GoogleAdsDestinationBloggerSvgEngine {
     fun buildCompliantPostSnippet(
         idea1Body: String = "Practice identifying the C major tonic triad (C4, E4, and G4) slowly by ear before arpeggiating up and down.",
         idea2Body: String = "Compare the root position spacing on the treble stave against first inversion to hear how bass motion changes colour.",
+        customDomainUrl: String = "https://example.com/",
+        publisherLabel: String = "Solfecraft Contributors",
     ): String {
         val safe1 = sanitizeBody(idea1Body)
         val safe2 = sanitizeBody(idea2Body)
+        val safeDomain = customDomainUrl.trim().takeIf { it.startsWith("https://") && !it.lowercase(Locale.US).contains(".blogspot.") }
+            ?: "https://example.com/"
+        val safePublisher = sanitizeBody(publisherLabel).ifEmpty { "Solfecraft Contributors" }
         return buildString {
             appendLine("""<article style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; padding: 24px 0;">""")
             appendLine("""  <h2 style="font-size: clamp(19px, 1.05rem + 0.45vw, 22px); line-height: 1.38; font-weight: 700; color: #0f172a;">Idea 1:</h2>""")
@@ -62,7 +67,7 @@ object GoogleAdsDestinationBloggerSvgEngine {
             appendLine("""      <text x="300" y="146" text-anchor="middle" font-size="14" fill="#0f172a">E4</text>""")
             appendLine("""      <text x="405" y="146" text-anchor="middle" font-size="14" fill="#0f172a">G4</text>""")
             appendLine("""    </svg>""")
-            appendLine("""    <figcaption style="font-size: clamp(13.5px, 0.8rem + 0.15vw, 15px); line-height: 1.5; color: #334155; margin-top: 8px;"><em>Note.</em> From <em>C Major Tonic Triad Stave</em> [Diagram], by Solfecraft Contributors, 2026, Curated Tech (https://www.curatedtech.au/). CC BY 4.0.</figcaption>""")
+            appendLine("""    <figcaption style="font-size: clamp(13.5px, 0.8rem + 0.15vw, 15px); line-height: 1.5; color: #334155; margin-top: 8px;"><em>Note.</em> From <em>C Major Tonic Triad Stave</em> [Diagram], by $safePublisher, 2026 ($safeDomain). CC BY 4.0.</figcaption>""")
             appendLine("""  </figure>""")
             appendLine("""  <div role="separator" style="width: 100%; height: 2px; background-color: #94a3b8; margin: 28px 0;"></div>""")
             appendLine("""  <h2 style="font-size: clamp(19px, 1.05rem + 0.45vw, 22px); line-height: 1.38; font-weight: 700; color: #0f172a;">Idea 2:</h2>""")
@@ -88,7 +93,7 @@ object GoogleAdsDestinationBloggerSvgEngine {
             issues += "Blocked Google Ads destination redirect, pop-under, or sticky overlay."
         }
         if (lower.contains(".blogspot.")) {
-            issues += "Use custom domain https://www.curatedtech.au/ instead of retired Blogspot subdomain."
+            issues += "Use a verified HTTPS custom domain instead of a retired Blogspot subdomain."
         }
         val matchedClaims = PROHIBITED_ADS_CLAIMS.filter { lower.contains(it) }
         if (matchedClaims.isNotEmpty()) {

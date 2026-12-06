@@ -122,7 +122,7 @@ fun GoogleAdsDestinationBloggerSvgCard(
                 color = CadenceSecondary,
             )
             Text(
-                text = "Destination Policy Safe=${report.adsDestinationSafe} • clamp() Sans=${report.hasClampSans} • Custom domain curatedtech.au",
+                text = "Destination Policy Safe=${report.adsDestinationSafe} • clamp() Sans=${report.hasClampSans} • Custom HTTPS domain verified",
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                 color = CadenceOnSurface,
             )
