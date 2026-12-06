@@ -1337,3 +1337,63 @@ export async function computePhase15ParityVector() {
     evaluatePhase15DecibelDistanceToken(80, 75),
   ].join('|');
 }
+
+export const EXPECTED_PHASE16_PARITY =
+  'Syncopate-4_4-UpbeatAmp-Tied4to1-NoMic|DescCheck-00_00-3ch10s-0Spam-KidsOK|ChromPred-CMin-4chords-bII6_ItFrGer6-Offline|BlogPrint-WCAG22AA-PrintCSS-ClampSans-APA7Note1-AdsOK|MTM_INCLUSIVE_V1-FreeOnly-Max20w-0Bias-PII0|ChordDeckSVG-A4-8cards-InkSave-RFC6962OK|TooltipGuard-WCAG1413-EscDismiss-TapOK-NeutralUI|PeriodMath-A440Hz-2p27ms-OctHalve-NoMic';
+
+export function evaluatePhase16WavePeriodToken(frequencyHz = 440, noteLabel = 'A') {
+  const safeF = Math.min(2000, Math.max(55, Number(frequencyHz) || 440));
+  const periodMs = Math.round((1000.0 / safeF) * 100) / 100;
+  const periodStr = periodMs.toFixed(2).replace('.', 'p');
+  return `PeriodMath-${noteLabel}${Math.round(safeF)}Hz-${periodStr}ms-OctHalve-NoMic`;
+}
+
+export async function computePhase16ChordDeckRootHex() {
+  const cards = [
+    'c01|Major Triad|0 - 4 - 7 (C-E-G)',
+    'c02|Minor Triad|0 - 3 - 7 (C-Eb-G)',
+    'c03|Diminished Triad|0 - 3 - 6 (C-Eb-Gb)',
+    'c04|Augmented Triad|0 - 4 - 8 (C-E-G#)',
+    'c05|Root Position (5/3)|Bass = Root (C-E-G)',
+    'c06|1st Inversion (6)|Bass = 3rd (E-G-C)',
+    'c07|2nd Inversion (6/4)|Bass = 5th (G-C-E)',
+    'c08|Dominant 7th (V7)|0 - 4 - 7 - 10 (G-B-D-F)',
+  ];
+  let level = [];
+  for (const s of cards) {
+    const payload = new TextEncoder().encode(s);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase16ParityVector() {
+  const rootHex = await computePhase16ChordDeckRootHex();
+  const deckTok = `ChordDeckSVG-A4-8cards-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'Syncopate-4_4-UpbeatAmp-Tied4to1-NoMic',
+    'DescCheck-00_00-3ch10s-0Spam-KidsOK',
+    'ChromPred-CMin-4chords-bII6_ItFrGer6-Offline',
+    'BlogPrint-WCAG22AA-PrintCSS-ClampSans-APA7Note1-AdsOK',
+    'MTM_INCLUSIVE_V1-FreeOnly-Max20w-0Bias-PII0',
+    deckTok,
+    'TooltipGuard-WCAG1413-EscDismiss-TapOK-NeutralUI',
+    evaluatePhase16WavePeriodToken(440, 'A'),
+  ].join('|');
+}

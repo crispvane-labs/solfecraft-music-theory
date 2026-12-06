@@ -979,6 +979,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogBreadcrumbCanonicalVerifierCard()
+
+        // Phase 16: Chromatic Predominant Lab & Blog Print Stylesheet Verifier
+        ChromaticPredominantLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogPrintStylesheetVerifierCard()
     }
 }
 

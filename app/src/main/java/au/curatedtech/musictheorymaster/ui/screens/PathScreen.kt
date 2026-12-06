@@ -1376,6 +1376,10 @@ fun PathScreen(
         FreeTierGentleGoalVerifierCard()
         PrintableOstinatoCardsCard()
 
+        // 5s. Phase 16 Inclusive-Vocab Verifier & Printable A4 Chord-Inversion Deck
+        FreeTierInclusiveVocabCard()
+        PrintableChordInversionDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

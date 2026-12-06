@@ -2785,6 +2785,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6q. Phase 16 Hover-Free Tooltip Guard & Acoustic Wave-Period Math Lab
+        HoverFreeTooltipGuardCard()
+        AcousticWavePeriodMathCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

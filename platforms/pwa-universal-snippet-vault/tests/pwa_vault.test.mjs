@@ -83,6 +83,12 @@ import {
   EXPECTED_PHASE15_PARITY,
   verifyGentleGoalPacket,
 } from '../src/phase15_global_studio.mjs';
+import {
+  computePhase16ParityVector,
+  evaluateWavePeriodToken,
+  EXPECTED_PHASE16_PARITY,
+  verifyInclusiveVocabPacket,
+} from '../src/phase16_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -341,4 +347,14 @@ test('Phase 15 Compound Meter, End Screen, SecDom, Breadcrumb, Gentle Goal, Osti
   assert.equal(goalLeak.redactedPiiCount, 1);
   assert.equal(goalLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateDecibelDistanceToken(80, 75), 'DecibelMath-1m80dB-2m74dB-4m68dB-Safe75dB-NoMic');
+});
+
+test('Phase 16 Syncopation, DescCheck, ChromPred, BlogPrint, InclusiveVocab, ChordDeck, TooltipGuard & WavePeriod pass in PWA', async () => {
+  const parity16 = await computePhase16ParityVector();
+  console.log(`PWA_PHASE16_PARITY=${parity16}`);
+  assert.equal(parity16, EXPECTED_PHASE16_PARITY);
+  const vocabLeak = verifyInclusiveVocabPacket('Contact student@example.com for details.', true);
+  assert.equal(vocabLeak.redactedPiiCount, 1);
+  assert.equal(vocabLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateWavePeriodToken(440, 'A'), 'PeriodMath-A440Hz-2p27ms-OctHalve-NoMic');
 });

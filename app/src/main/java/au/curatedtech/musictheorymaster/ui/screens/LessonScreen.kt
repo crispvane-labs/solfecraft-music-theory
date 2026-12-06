@@ -3293,6 +3293,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     EndScreenSafeZoneGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    SyncopationSubdivisionCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    DescriptionChapterHygieneCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {
