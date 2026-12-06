@@ -53,6 +53,12 @@ import {
   evaluateClassroomSabineRoom,
   EXPECTED_PHASE10_PARITY,
 } from '../src/phase10_studio_pedagogy.mjs';
+import {
+  computePhase11ParityVector,
+  evaluateAcousticBeatForkToken,
+  evaluateFreeTierPracticePlanPacket,
+  EXPECTED_PHASE11_PARITY,
+} from '../src/phase11_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -261,4 +267,14 @@ test('Phase 10 Dubbing, Ads SVG, Free Gemini Rubric, Drag-Free Tap, Guidonian Du
   assert.equal(rubricLeak.parityToken.includes('-PaidBlocked-'), true);
   const untreated = evaluateClassroomSabineRoom(4.0, 3.0, 3.0, 5.2, 70);
   assert.equal(untreated.clarityTag, 'EchoRisk');
+});
+
+test('Phase 11 Lyric IPA, 2Hz Beat Cue, Orch Check, A11y Blog, Free Plan, Rhythm Pie, Focus Order & Beat Fork pass in PWA', async () => {
+  const parity11 = await computePhase11ParityVector();
+  console.log(`PWA_PHASE11_PARITY=${parity11}`);
+  assert.equal(parity11, EXPECTED_PHASE11_PARITY);
+  const planLeak = evaluateFreeTierPracticePlanPacket('Email coach@example.com', true);
+  assert.equal(planLeak.redactedPiiCount, 1);
+  assert.equal(planLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateAcousticBeatForkToken(440, 5, 4, true).includes('M3ET-'), true);
 });

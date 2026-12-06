@@ -1,9 +1,9 @@
-# Solfecraft: Music Theory (`1.0.0` / `v34` RC)
+# Solfecraft: Music Theory (`1.0.0` / `v36` RC)
 
 **Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
-**Compliance Baseline:** 5 December 2026  
-**Status:** Release Candidate (`v1.0.0-rc5-v34`) — `80 / 80` Offline Features Across 10 Studios & 6 Runtimes  
-**Master Workflow Plan & Store Kit:** [docs/MASTER_PLAN_WORKFLOW_2026.md](./docs/MASTER_PLAN_WORKFLOW_2026.md) • [docs/STORE_READINESS_KIT_STEP9.md](./docs/STORE_READINESS_KIT_STEP9.md)
+**Compliance Baseline:** 7 December 2026  
+**Status:** Release Candidate (`v1.0.0-rc7-v36`) — `88 / 88` Offline Features Across 11 Studios & 6 Runtimes  
+**Master Workflow Plan, Store Kit & FTO Audit:** [docs/MASTER_PLAN_WORKFLOW_2026.md](./docs/MASTER_PLAN_WORKFLOW_2026.md) • [docs/STORE_READINESS_KIT_STEP9.md](./docs/STORE_READINESS_KIT_STEP9.md) • [docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md](./docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md) • [docs/ROADMAP_STATUS_V36.md](./docs/ROADMAP_STATUS_V36.md)
 
 **Solfecraft: Music Theory** is a 100% offline, zero-PII, zero-tracking music theory studio, ear trainer, global musicology lab, family classroom companion, and RFC-6962 cryptographic snippet vault.
 
@@ -13,9 +13,9 @@
 
 - **100% Offline & Zero Telemetry:** Declares zero internet/network permissions on Android (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`), zero host permissions in Manifest V3 WebExtensions (`"permissions": ["storage"]`, `"incognito": "split"`), zero permissions in HarmonyOS NEXT, zero tracking in Apple `PrivacyInfo.xcprivacy`, and zero external network clients.
 - **Zero-PII Git vs. Store Dual-Target Packaging:** All Git-tracked source files, tests, and documentation remain 100% zero-PII under neutral contributor attribution (`Solfecraft Contributors <contributors@users.noreply.github.com>`). Local-only git-ignored configuration (`keystore.properties` / `MTM_APPLICATION_ID` for Android, `platforms/webextension-mv3/store-attribution.local.json` for Chrome Web Store `.zip` builds) injects store-specific metadata strictly at release-packaging time without ever touching tracked files.
-- **6-Runtime Deterministic Parity:** Cryptographic RFC-6962 Merkle roots (`MTM_SNIPPET_VAULT_V1`, `MTM_LESSON_V1`, `MTM_STEM_V1`, `PrintSVG-A4`, `MTM_GEMINI_RUBRIC_V1`, `CraftWheelSVG-A4`) and all 10 feature-phase parity vectors execute identically across:
+- **6-Runtime Deterministic Parity:** Cryptographic RFC-6962 Merkle roots (`MTM_SNIPPET_VAULT_V1`, `MTM_LESSON_V1`, `MTM_STEM_V1`, `PrintSVG-A4`, `MTM_GEMINI_RUBRIC_V1`, `CraftWheelSVG-A4`, `RhythmPieSVG-A4`) and all 11 feature-phase parity vectors execute identically across:
   1. **Android (`app/`)** — Kotlin 2.2 / Jetpack Compose / Material 3 / 48 kHz FastMixer (16 KB ELF page-size safe)
-  2. **Offline PWA (`platforms/pwa-universal-snippet-vault/`)** — Service Worker (`mtm-universal-vault-v13`) + Web Audio + Web Crypto
+  2. **Offline PWA (`platforms/pwa-universal-snippet-vault/`)** — Service Worker (`mtm-universal-vault-v14`) + Web Audio + Web Crypto
   3. **Cross-Browser MV3 WebExtensions (`platforms/webextension-mv3/`)** — Chrome, Edge, Brave, Arc, Firefox (121+), and macOS Safari Desktop
   4. **Apple Swift 6 Core (`platforms/apple-swift-shell/`)** — macOS / iOS / iPadOS / visionOS SPM package with `PrivacyInfo.xcprivacy`
   5. **Desktop POSIX JVM (`platforms/desktop-posix-jvm/`)** — Portable Java 17+ CLI/JAR (Windows, macOS, Linux/SteamOS, FreeBSD, OpenBSD)
@@ -23,7 +23,7 @@
 
 ---
 
-## Feature Summary (80 / 80 Across 10 Phases)
+## Feature Summary (88 / 88 Across 11 Phases)
 
 1. **Phase 1 — Global Pedagogy & Accessibility:** Sensory Calm mode, CVD dual-coded pitch shapes, Dyslexia Pastel & E-Ink themes, phonetic Talking Scores, German/Nordic/Japanese *Iroha* & UK/US dialects, Riemannian *Funktionstheorie*, neuro-symbolic Explain-Why diagnostics, SM-2 spaced repetition, and cadence-primed functional drone ear training.
 2. **Phase 2 — Songwriting & Multi-Instrument Lab:** Nashville Number System, vocal transposer, 36-tuning fretboard with left-handed mirror, reverse chord grip identifier, functional fakebook templates, 4-track SMF-0 MIDI step sequencer, Takadimi/Kodály rhythm solfège with ghost metronome, and pivot-chord modulation.
@@ -35,6 +35,7 @@
 8. **Phase 8 — Family-Safe Captions, Safe-Ear, Curwen, JSON-LD, Socratic, Orff, Songbook & TV Quiz:** YouTube Kids W3C WebVTT captions, WHO `75 dBA` safe-listening guard with `-6 dBFS` cap & neutral math parent gate, young beginner Curwen hand-signs & pitch-tube colors (`AC9AMU2`), family-safe `JSON-LD` auditor, deterministic `MTM_SOCRATIC_V1` hallucination guard, Orff/recorder/1-finger ukulele ensemble, pre-1931 public-domain songbook with child/*Cambiata* range transposition, and `10-ft` Google TV D-Pad cooperative quiz.
 9. **Phase 9 — Vertical Shorts Safe-Zone, Zero-CLS, Calendar `.ics`, ABC Citation, Switch Scan, Band Swap, Dalcroze & A4 Flashcards:** YouTube Shorts `1080x1920` (`864x1040` safe box, `<=180s`, `YouthOK`), Blogger/AdSense `0.000` CLS & `24px` TFAT guard, RFC 5545 zero-attendee-PII practice `.ics` routines (`20m` play / `5m` rest), grounded `MTM_ABC_V1` 4-bar score citations, WCAG 2.2 AA `2-Key` `1200ms`/`250ms`-debounce switch-access step scanner, school concert band part-swapper (Concert `Bb` -> Clarinet `C` / Alto `G` / Horn `F`), wheelchair/seated-safe Dalcroze rhythm cues with `15m` stretch reminders, and ink-saving A4 (`595x842` pt) 8-card RFC-6962 sealed SVG flashcards.
 10. **Phase 10 — Dubbing Ducking, Ads SVG Guard, Free-Tier Gemini Rubric, Drag-Free Tap, Guidonian Duet, Sabine `RT60`, Wind/String Pacer & A4 Chord Wheel:** YouTube Studio `-12 dB` dubbing bed (`+14 dB` SNR) & `1280x720` thumbnail/synthetic-content guard, Google Ads destination & Blogger `clamp()` inline `600x160` SVG stave guard with single APA 7 `Note.`, free-tier zero-PII `MTM_GEMINI_RUBRIC_V1` packet (AU APP 1.7–1.9 transparent ADM), WCAG 2.2 SC `2.5.7` drag-free single-tap stave builder (`>=48dp`/`>=8dp`, 8-step undo), Guidonian 3-hexachord & 4-bar family duet lab, practice-room Sabine `RT60` (`0.48s` `<=70 dBA`) clarity planner, young brass/wind/string `1:1` rest-ratio & bow-division pacer (non-medical), and printable A4 two-disc 12-key RFC-6962 sealed Circle-of-Fifths cutout decoder wheel.
+11. **Phase 11 — Lyric IPA Diction, 2 Hz Flash-Safe Beat Cues, Orchestration Range Checker, WCAG 2.2 AA Blog Auditor, Free-Tier Practice Plan Diff, Printable Rhythm Pie Dial, Keyboard Focus Order Tester & Acoustic Beat-Frequency Fork:** Pre-1931 public-domain IPA diction & solfège coach (`NoMic`), `<= 2 Hz` photosensitivity-safe YouTube Studio SRT/WebVTT beat-cue & `-14 LUFS` exporter (`KidsOK`), 4-part orchestration range, voice-crossing & low-interval-limit checker (`NonMed`), WCAG 2.2 AA `4.5:1` contrast, `24px` TFAT & single APA 7 `Note.` Blogger/AdSense lesson auditor, free-tier zero-PII `MTM_STUDY_PLAN_V1` 5-day practice plan diff & hallucination guard, printable A4 5-fraction & `3:2` polyrhythm RFC-6962 sealed SVG pie dial, WCAG 2.2 SC `2.4.11` 5-key hardware keyboard/DeX focus-order tester (`NeutralUI`), and pure-math `440 Hz` Just vs. Equal-Temperament acoustic beat-frequency tuning fork (`0.0 Hz` pure M3, `NoMic`).
 
 ---
 

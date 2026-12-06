@@ -3261,6 +3261,14 @@ private fun RhythmSightReadingSection(
     ClassroomSabineReverbPlannerCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    Spacer(modifier = Modifier.height(10.dp))
+    LyricIpaDictionCoachCard(
+        onPlayEarSequence = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    FlashSafeBeatCueCaptionCard(
+        onPlayEarSequence = onPlayEarSequence,
+    )
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

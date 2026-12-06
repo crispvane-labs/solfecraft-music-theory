@@ -1352,6 +1352,14 @@ fun PathScreen(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
 
+        // 5n. Phase 11 Zero-PII Practice-Plan Diff Verifier & Printable A4 Rhythm-Fraction Pie & Dial
+        FreeTierPracticePlanDiffCard(
+            onPlayAudioSequence = onPlaySmartMixAudio,
+        )
+        PrintableRhythmPieDialCard(
+            onPlayAudioSequence = onPlaySmartMixAudio,
+        )
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

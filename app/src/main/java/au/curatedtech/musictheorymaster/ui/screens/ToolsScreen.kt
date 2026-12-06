@@ -2753,6 +2753,14 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6l. Phase 11 Multi-Window Keyboard Focus Tester & Acoustic Beat-Frequency Tuning Fork
+        MultiWindowKeyboardFocusTesterCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+        AcousticBeatFrequencyForkCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

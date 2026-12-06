@@ -947,6 +947,14 @@ fun HarmonyScreen(
         GuidonianHexachordModalCard(
             onPlayCadence = onPlayCadence,
         )
+
+        // Phase 11: Orchestration Range-Collision Checker & Course/Blog Accessibility Auditor
+        OrchestrationRangeCollisionCard(
+            onPlayCadence = onPlayCadence,
+        )
+        CourseBlogAccessibilityAuditCard(
+            onPlayCadence = onPlayCadence,
+        )
     }
 }
 
