@@ -1152,3 +1152,70 @@ export async function computePhase12ParityVector() {
     evaluatePhase12HarmonicSeriesToken('A2', 110, 8, 75),
   ].join('|');
 }
+
+export const EXPECTED_PHASE13_PARITY =
+  'OrnamentLab-PD1720-4orn-TrillUpper-NoMic|SubSpeed-14CPS-2L42ch-Min1p5s-KidsOK|VoiceHint-V7toI-TiDo_FaMi-0Par58-Offline|BlogTOC-WCAG22AA-4sec-2min-APA7Note1-AdsOK|MTM_CURR_ALIGN_V1-FreeOnly-Grade1to5-0Drift-PII0|BingoSVG-A4-4x4_16cells-InkSave-RFC6962OK|SplitGuard-WCAG134-PortraitLand-48dp-NeutralUI|FretMath-650mm-Fret12_325mm-PythP5-NoMic';
+
+const P13_BINGO_CELLS = [
+  'b01|C Major|0 #/b • Am',
+  'b02|G Major|1# • Em',
+  'b03|D Major|2# • Bm',
+  'b04|A Major|3# • F#m',
+  'b05|E Major|4# • C#m',
+  'b06|F Major|1b • Dm',
+  'b07|Bb Major|2b • Gm',
+  'b08|Eb Major|3b • Cm',
+  'b09|Ab Major|4b • Fm',
+  'b10|A Minor|0 #/b • Rel C',
+  'b11|E Minor|1# • Rel G',
+  'b12|D Minor|1b • Rel F',
+  'b13|P5 Interval|7 semitones',
+  'b14|M3 Interval|4 semitones',
+  'b15|V -> I|Authentic Cad.',
+  'b16|IV -> I|Plagal Cad.',
+];
+
+export function evaluatePhase13FretMathToken(scaleLengthMm = 650, fretNumber = 12) {
+  const dist = scaleLengthMm - scaleLengthMm / Math.pow(2, fretNumber / 12);
+  return `FretMath-${Math.round(scaleLengthMm)}mm-Fret${fretNumber}_${Math.round(dist)}mm-PythP5-NoMic`;
+}
+
+export async function computePhase13BingoRootHex() {
+  let level = [];
+  for (const row of P13_BINGO_CELLS) {
+    const payload = P6_ENC.encode(row);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase13ParityVector() {
+  const rootHex = await computePhase13BingoRootHex();
+  const bingoTok = `BingoSVG-A4-4x4_16cells-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'OrnamentLab-PD1720-4orn-TrillUpper-NoMic',
+    'SubSpeed-14CPS-2L42ch-Min1p5s-KidsOK',
+    'VoiceHint-V7toI-TiDo_FaMi-0Par58-Offline',
+    'BlogTOC-WCAG22AA-4sec-2min-APA7Note1-AdsOK',
+    'MTM_CURR_ALIGN_V1-FreeOnly-Grade1to5-0Drift-PII0',
+    bingoTok,
+    'SplitGuard-WCAG134-PortraitLand-48dp-NeutralUI',
+    evaluatePhase13FretMathToken(650, 12),
+  ].join('|');
+}

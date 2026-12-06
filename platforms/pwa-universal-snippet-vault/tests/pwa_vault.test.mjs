@@ -65,6 +65,12 @@ import {
   EXPECTED_PHASE12_PARITY,
   verifyFreeTierQuizPacket,
 } from '../src/phase12_global_studio.mjs';
+import {
+  computePhase13ParityVector,
+  evaluateFretMathToken,
+  EXPECTED_PHASE13_PARITY,
+  verifyCurriculumAlignPacket,
+} from '../src/phase13_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -293,4 +299,14 @@ test('Phase 12 Chorale Breath, AD Script, Hand-Span, Blog FAQ, Free Quiz, Domino
   assert.equal(quizLeak.redactedPiiCount, 1);
   assert.equal(quizLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateHarmonicSeriesToken('A2', 110, 8, 75), 'HarmSeries-A2_110Hz-H1to8-H7m31c-Safe75dB-NoMic');
+});
+
+test('Phase 13 Ornaments, Sub Speed, Voice Hints, Blog TOC, Curriculum Align, Bingo, Split Guard & Fret Math pass in PWA', async () => {
+  const parity13 = await computePhase13ParityVector();
+  console.log(`PWA_PHASE13_PARITY=${parity13}`);
+  assert.equal(parity13, EXPECTED_PHASE13_PARITY);
+  const alignLeak = verifyCurriculumAlignPacket('Email teacher@example.com', true);
+  assert.equal(alignLeak.redactedPiiCount, 1);
+  assert.equal(alignLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateFretMathToken(650, 12), 'FretMath-650mm-Fret12_325mm-PythP5-NoMic');
 });

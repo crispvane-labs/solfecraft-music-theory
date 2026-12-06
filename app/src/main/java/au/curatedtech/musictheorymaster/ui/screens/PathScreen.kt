@@ -1364,6 +1364,10 @@ fun PathScreen(
         FreeTierQuizDistractorVerifierCard()
         PrintableDominoesCutoutCard()
 
+        // 5p. Phase 13 Free-Tier Curriculum-Alignment Verifier & Printable A4 Key-Signature Bingo
+        FreeTierCurriculumAlignCard()
+        PrintableKeySignatureBingoCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

@@ -961,6 +961,12 @@ fun HarmonyScreen(
             onPlayVoicing = onPlayCadence,
         )
         BlogFaqLinkLinterCard()
+
+        // Phase 13: Cadence Voice-Leading Hint Card & Course Blog TOC/Reading-Time Linter
+        VoiceLeadingResolutionHintCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogTocReadingTimeLinterCard()
     }
 }
 

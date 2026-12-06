@@ -3275,6 +3275,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     AudioDescriptionScriptCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    BaroqueOrnamentRealizerCard(
+        onPlayOrnament = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    SubtitleReadingSpeedGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

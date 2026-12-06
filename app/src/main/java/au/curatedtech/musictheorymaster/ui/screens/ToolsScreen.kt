@@ -2767,6 +2767,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6n. Phase 13 Split-Screen Touch-Target Guard & String-Length Fret-Ratio STEM Calculator
+        SplitOrientationTouchGuardCard()
+        AcousticStringFretMathCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
