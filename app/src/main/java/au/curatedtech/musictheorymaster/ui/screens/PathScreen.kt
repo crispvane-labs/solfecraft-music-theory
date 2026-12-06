@@ -1384,6 +1384,10 @@ fun PathScreen(
         FreeTierPracticeNoteSafeCard()
         PrintableSolfegeLadderCard()
 
+        // 5u. Phase 18 Jargon-Explainer Verifier & Printable A4 Dynamic/Articulation Cards
+        FreeTierJargonExplainerCard()
+        PrintableDynamicArticulationCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

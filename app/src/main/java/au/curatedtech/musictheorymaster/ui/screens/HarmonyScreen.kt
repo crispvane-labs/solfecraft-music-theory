@@ -991,6 +991,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogSemanticTableVerifierCard()
+
+        // Phase 18: Suspension & Resolution Lab & Blog Heading Hierarchy Verifier
+        SuspensionResolutionLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogHeadingHierarchyVerifierCard()
     }
 }
 

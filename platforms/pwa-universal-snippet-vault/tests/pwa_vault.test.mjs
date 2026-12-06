@@ -95,6 +95,12 @@ import {
   EXPECTED_PHASE17_PARITY,
   verifyPracticeNoteSafePacket,
 } from '../src/phase17_global_studio.mjs';
+import {
+  computePhase18ParityVector,
+  evaluateCentDeviationToken,
+  EXPECTED_PHASE18_PARITY,
+  verifyJargonExplainerPacket,
+} from '../src/phase18_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -375,4 +381,14 @@ test('Phase 17 Hemiola, CaptionSafe, CadenceLab, BlogTable, NoteSafe, SolfegeLad
   assert.equal(noteLeak.pathHits, 1);
   assert.equal(noteLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateWavelengthToken(440, 'A', 343), 'WaveLenMath-A440Hz-0p78m-343ms-NoMic');
+});
+
+test('Phase 18 DotRhythm, TitleLang, SuspLab, BlogHead, JargonGloss, DynArt, ErrPrev & CentMath pass in PWA', async () => {
+  const parity18 = await computePhase18ParityVector();
+  console.log(`PWA_PHASE18_PARITY=${parity18}`);
+  assert.equal(parity18, EXPECTED_PHASE18_PARITY);
+  const jargonLeak = verifyJargonExplainerPacket('Email teacher@example.com for a cadence (phrase ending).', true);
+  assert.equal(jargonLeak.redactedPiiCount, 1);
+  assert.equal(jargonLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateCentDeviationToken(440), 'CentMath-P5_3to2-701p96c-Plus1p96c-NoMic');
 });

@@ -2797,6 +2797,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6s. Phase 18 Error-Prevention Guard & Acoustic Cent-Deviation Math Lab
+        ErrorPreventionUndoGuardCard()
+        AcousticCentDeviationMathCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

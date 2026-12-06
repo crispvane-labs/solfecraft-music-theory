@@ -3305,6 +3305,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     CaptionContrastMarginCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    DottedRhythmSubdivisionCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    TitleLanguageHygieneCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

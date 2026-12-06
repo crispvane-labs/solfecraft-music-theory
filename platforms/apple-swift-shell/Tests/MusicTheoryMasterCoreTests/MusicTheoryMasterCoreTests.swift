@@ -128,5 +128,9 @@ final class MusicTheoryMasterCoreTests: XCTestCase {
         let p17 = Phase17GlobalStudioCore.computePhase17ParityVector()
         print("SWIFT_PHASE17_PARITY=\(p17)")
         XCTAssertEqual(p17, Phase17GlobalStudioCore.expectedPhase17Parity)
+
+        let p18 = Phase18GlobalStudioCore.computePhase18ParityVector()
+        print("SWIFT_PHASE18_PARITY=\(p18)")
+        XCTAssertEqual(p18, Phase18GlobalStudioCore.expectedPhase18Parity)
     }
 }

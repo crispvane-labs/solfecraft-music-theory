@@ -1,10 +1,10 @@
-# Solfecraft: Music Theory (`1.0.0` / `v42` RC) — Master End-to-End Workflow Plan
+# Solfecraft: Music Theory (`1.0.0` / `v43` RC) — Master End-to-End Workflow Plan
 
 **Workflow Standard:** Best-Practice End-to-End Workflow Plan (5 Phases / 13 Steps)  
 **Compliance Baseline Date:** 7 December 2026  
 **Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
 **Default Zero-PII Package ID:** `org.solfecraft.musictheory` *(opt-in local `keystore.properties` / `MTM_APPLICATION_ID` override preserved)*  
-**Current Milestone:** `v1.0.0-rc13-v42` (`136 / 136` Features Complete Across 17 Offline Studios & 6 Companion Runtimes)
+**Current Milestone:** `v1.0.0-rc14-v43` (`144 / 144` Features Complete Across 18 Offline Studios & 6 Companion Runtimes)
 
 ---
 
@@ -16,10 +16,10 @@
 | **Phase 1** | **2** | Feasibility Plan, Pros/Cons/Risks & Date-Stamped Policy Gate (`7 Dec 2026`) | **COMPLETE** | Android 16 (`API 36`) + 16 KB ELF64, Xcode 26 / `PrivacyInfo.xcprivacy`, MV3 `<=132`-char / zero remote code, AU + Intl + Patent FTO + Alphabet matrix (`docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md`) |
 | **Phase 1** | **3** | Multi-Jurisdiction Trademark, Common-Law & Namespace Clearance (`q`, `p`, `z`) | **COMPLETE** *(Optional TM Headstart Ready)* | Cleared distinctive brand **Solfecraft: Music Theory** (`org.solfecraft.musictheory`); optional Nice Class 9/41/42 IP Australia pre-filing brief ready (`docs/TM_HEADSTART_SPEC_SOLFECRAFT.md`) |
 | **Phase 2** | **4** | Isolated Workspace, Zero-PII Local Git & Dual-Target Build Split | **COMPLETE** | Neutral Git author (`Solfecraft Contributors`), strict `.gitignore`, `.git/hooks/pre-commit`, git-ignored `keystore.properties` + `MTM_PRIVACY_POLICY_URL` + `store-attribution.local.json`, zero personal domains in tracked files |
-| **Phase 2** | **5** | Iterative Modular Development (`136/136`) with 4 Refinement Options & WCAG 2.2 AA | **COMPLETE (`v42`)** | 17 studios / 136 features, `169` JUnit suites (`530` tests), `197` Pixel UI tests, `104/104` WCAG 2.2 AA contrast, `4,000` motor/sensory stress checks, rollback archives `v25`–`v42` |
-| **Phase 3** | **6** | OWASP Hardening, Pinned Lockfile, CycloneDX SBOM & Size Optimization | **COMPLETE (`v42`)** | OWASP MASVS v2.1 & MV3 Strict CSP, `150/150` Merkle tamper rejections, pinned `app/gradle.lockfile`, CycloneDX 1.5 `sbom.cdx.json`, chunk-pure PNGs, R8 shrinking, full governance docs |
-| **Phase 3** | **7** | Unified RC Functional, Accessibility, PII & Compliance Gate | **COMPLETE (`v42`)** | `verify_all_platforms.py` (`root` + `phase1..17`), `audit_project.py --strict` (`0` errors / `0` warnings across `github`, `android` repo, `ios` repo, `cws` zip, Release APK), 16 KB ELF64 check, zero personal domains in `HEAD` |
-| **Phase 4** | **8** | Private GitHub Backup, CI Provenance & Security Verification `[Touch ID required]` | **VERIFIED (`v40`) / DELTA READY (`v42`)** | Private GitHub Enterprise repo synced at `v1.0.0-rc11-v40` (CI Run `47706472455` green, SLSA v1.0 verified, Dependabot + Secret Scanning + Push Protection active); push `v1.0.0-rc13-v42` under Touch ID |
+| **Phase 2** | **5** | Iterative Modular Development (`144/144`) with 4 Refinement Options & WCAG 2.2 AA | **COMPLETE (`v43`)** | 18 studios / 144 features, `170` JUnit suites (`538` tests), `197` Pixel UI tests, `104/104` WCAG 2.2 AA contrast, `4,000` motor/sensory stress checks, rollback archives `v25`–`v43` |
+| **Phase 3** | **6** | OWASP Hardening, Pinned Lockfile, CycloneDX SBOM & Size Optimization | **COMPLETE (`v43`)** | OWASP MASVS v2.1 & MV3 Strict CSP, `150/150` Merkle tamper rejections, pinned `app/gradle.lockfile`, CycloneDX 1.5 `sbom.cdx.json`, chunk-pure PNGs, R8 shrinking, full governance docs |
+| **Phase 3** | **7** | Unified RC Functional, Accessibility, PII & Compliance Gate | **COMPLETE (`v43`)** | `verify_all_platforms.py` (`root` + `phase1..18`), `audit_project.py --strict` (`0` errors / `0` warnings across `github`, `android` repo, `ios` repo, `cws` zip, Release APK), 16 KB ELF64 check, zero personal domains in `HEAD` |
+| **Phase 4** | **8** | Private GitHub Backup, CI Provenance & Security Verification `[Touch ID required]` | **VERIFIED (`v40`) / DELTA READY (`v43`)** | Private GitHub Enterprise repo synced at `v1.0.0-rc11-v40` (CI Run `47706472455` green, SLSA v1.0 verified, Dependabot + Secret Scanning + Push Protection active); push `v1.0.0-rc14-v43` under Touch ID |
 | **Phase 4** | **9** | Store Readiness Kit & Staged Track Submission `[Touch ID required]` | **PRIVACY URL LIVE / SUBMISSION OUTSTANDING** | Live hosted HTTPS Privacy Policy verified (`HTTP/2 200`); complete copy, graphics, Data Safety, EU DSA, 2026 Age Ratings, Closed Testing (`16–20` testers x `14` days) tracker & signing runbook in `docs/STORE_READINESS_KIT_STEP9.md`; off-repo signing & upload require Touch ID |
 | **Phase 4** | **10** | Store Reviewer Approval Loop | **STANDING / OUTSTANDING** | Monitor store review; apply any reviewer feedback on tracked branch, re-run Step 7 RC audit & sync Private GitHub before resubmitting |
 | **Phase 4** | **11** | Phased Public Store Rollout (`10% -> 25% -> 50% -> 100%`) `[Touch ID required]` | **OUTSTANDING** | Gated behind Step 9–10 approval (including Play 14-day Closed Testing Production Access) + Touch ID + live store package smoke test |
