@@ -1003,6 +1003,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogLinkPurposeVerifierCard()
+
+        // Phase 20: Harmonic-Sequence Lab & Blog Blockquote Citation Verifier
+        HarmonicSequenceLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogBlockquoteCitationVerifierCard()
     }
 }
 

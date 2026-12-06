@@ -2809,6 +2809,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6u. Phase 20 Redundant-Entry Guard & Acoustic Frequency-to-MIDI Converter
+        RedundantEntrySessionGuardCard()
+        AcousticFrequencyToMidiCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

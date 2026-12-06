@@ -3317,6 +3317,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     ThumbnailContrastCoverageCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    AnacrusisPickupTrainerCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    PlaylistSequenceHygieneCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

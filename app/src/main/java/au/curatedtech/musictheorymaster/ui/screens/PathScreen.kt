@@ -1392,6 +1392,10 @@ fun PathScreen(
         FreeTierEncouragementVerifierCard()
         PrintableTempoReferenceDeckCard()
 
+        // 5w. Phase 20 Classroom-Handout Verifier & Printable A4 Clef Landmark Cards
+        FreeTierHandoutAttributionCard()
+        PrintableClefLandmarkDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

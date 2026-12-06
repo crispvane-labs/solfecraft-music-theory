@@ -107,6 +107,12 @@ import {
   EXPECTED_PHASE19_PARITY,
   verifyEncouragementPacket,
 } from '../src/phase19_global_studio.mjs';
+import {
+  computePhase20ParityVector,
+  evaluateFrequencyToMidiToken,
+  EXPECTED_PHASE20_PARITY,
+  verifyHandoutAttributionPacket,
+} from '../src/phase20_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -407,4 +413,14 @@ test('Phase 19 Tuplet, ThumbGuard, PedalLab, BlogLink, Encourage, TempoDeck, Hel
   assert.equal(encLeak.redactedPiiCount, 1);
   assert.equal(encLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateSemitoneRatioToken(440), 'TetRatio-2pow1_12-1p0595-A440_As466-NoMic');
+});
+
+test('Phase 20 Anacrusis, PlaylistGuard, SeqLab, BlogQuote, Handout, ClefDeck, NoReEntry & FreqMidi pass in PWA', async () => {
+  const parity20 = await computePhase20ParityVector();
+  console.log(`PWA_PHASE20_PARITY=${parity20}`);
+  assert.equal(parity20, EXPECTED_PHASE20_PARITY);
+  const handoutLeak = verifyHandoutAttributionPacket('Send handout to student@example.com', 1761, true);
+  assert.equal(handoutLeak.redactedPiiCount, 1);
+  assert.equal(handoutLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateFrequencyToMidiToken(440, 261.63), 'FreqMidi-A440Hz-M69-C261p63-M60-NoMic');
 });

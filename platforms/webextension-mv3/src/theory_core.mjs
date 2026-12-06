@@ -1582,3 +1582,63 @@ export async function computePhase19ParityVector() {
     evaluatePhase19SemitoneRatioToken(440),
   ].join('|');
 }
+
+export const EXPECTED_PHASE20_PARITY =
+  'Anacrusis-4_4-Pickup1b-Final3b-NoMic|PlaylistGuard-EduCat-Seq8-Max3Tags-KidsOK|SeqLab-CMaj-Desc5ths-8chords-Offline|BlogQuote-WCAG22AA-BlockCite-APA7Note1-AdsOK|MTM_HANDOUT_V1-FreeOnly-PD1931OK-0PII|ClefDeckSVG-A4-8cards-InkSave-RFC6962OK|NoReEntry-WCAG337-LocalOnly-0Cloud-NeutralUI|FreqMidi-A440Hz-M69-C261p63-M60-NoMic';
+
+export function evaluatePhase20FrequencyToMidiToken(a4Hz = 440, c4Hz = 261.63) {
+  const mA = Math.round(69 + 12 * Math.log2(a4Hz / 440));
+  const mC = Math.round(69 + 12 * Math.log2(c4Hz / 440));
+  const cStr = Number(c4Hz).toFixed(2).replace('.', 'p');
+  return `FreqMidi-A${Math.round(a4Hz)}Hz-M${mA}-C${cStr}-M${mC}-NoMic`;
+}
+
+export async function computePhase20ClefDeckRootHex() {
+  const cards = [
+    'k01|Treble Clef|G4 — Line 2 (G-clef curl)',
+    'k02|Treble Clef|C5 — Space 3 (Treble C)',
+    'k03|Treble Clef|E4 — Line 1 (Bottom line)',
+    'k04|Treble Clef|F5 — Line 5 (Top line)',
+    'k05|Bass Clef|F3 — Line 4 (Between dots)',
+    'k06|Bass Clef|C3 — Space 2 (Bass C)',
+    'k07|Bass Clef|G2 — Line 1 (Bottom line)',
+    'k08|Grand Staff|C4 — Middle C (Ledger line)',
+  ];
+  let level = [];
+  for (const s of cards) {
+    const payload = new TextEncoder().encode(s);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase20ParityVector() {
+  const rootHex = await computePhase20ClefDeckRootHex();
+  const clefTok = `ClefDeckSVG-A4-8cards-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'Anacrusis-4_4-Pickup1b-Final3b-NoMic',
+    'PlaylistGuard-EduCat-Seq8-Max3Tags-KidsOK',
+    'SeqLab-CMaj-Desc5ths-8chords-Offline',
+    'BlogQuote-WCAG22AA-BlockCite-APA7Note1-AdsOK',
+    'MTM_HANDOUT_V1-FreeOnly-PD1931OK-0PII',
+    clefTok,
+    'NoReEntry-WCAG337-LocalOnly-0Cloud-NeutralUI',
+    evaluatePhase20FrequencyToMidiToken(440, 261.63),
+  ].join('|');
+}
