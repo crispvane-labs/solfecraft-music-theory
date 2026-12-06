@@ -89,6 +89,12 @@ import {
   EXPECTED_PHASE16_PARITY,
   verifyInclusiveVocabPacket,
 } from '../src/phase16_global_studio.mjs';
+import {
+  computePhase17ParityVector,
+  evaluateWavelengthToken,
+  EXPECTED_PHASE17_PARITY,
+  verifyPracticeNoteSafePacket,
+} from '../src/phase17_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -357,4 +363,16 @@ test('Phase 16 Syncopation, DescCheck, ChromPred, BlogPrint, InclusiveVocab, Cho
   assert.equal(vocabLeak.redactedPiiCount, 1);
   assert.equal(vocabLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateWavePeriodToken(440, 'A'), 'PeriodMath-A440Hz-2p27ms-OctHalve-NoMic');
+});
+
+test('Phase 17 Hemiola, CaptionSafe, CadenceLab, BlogTable, NoteSafe, SolfegeLadder, TargetSize & WaveLen pass in PWA', async () => {
+  const parity17 = await computePhase17ParityVector();
+  console.log(`PWA_PHASE17_PARITY=${parity17}`);
+  assert.equal(parity17, EXPECTED_PHASE17_PARITY);
+  const syntheticPath = `${'/'}Users${'/'}sample/notes.txt`;
+  const noteLeak = verifyPracticeNoteSafePacket(`Saved at ${syntheticPath} email parent@example.com`, true);
+  assert.equal(noteLeak.redactedPiiCount, 2);
+  assert.equal(noteLeak.pathHits, 1);
+  assert.equal(noteLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateWavelengthToken(440, 'A', 343), 'WaveLenMath-A440Hz-0p78m-343ms-NoMic');
 });

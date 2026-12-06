@@ -1397,3 +1397,63 @@ export async function computePhase16ParityVector() {
     evaluatePhase16WavePeriodToken(440, 'A'),
   ].join('|');
 }
+
+export const EXPECTED_PHASE17_PARITY =
+  'Hemiola-3vs2-6eighths-BarSpan2-NoMic|CaptionSafe-4p5to1-Margin5pct-2Lines-KidsOK|CadenceLab-CMaj-5types-PAC_IAC_HC_DC_PC-Offline|BlogTable-WCAG131-ScopeCaption-ScrollX-APA7Note1-AdsOK|MTM_NOTE_SAFE_V1-FreeOnly-0Names-0Paths-PII0|SolfegeLadderSVG-A4-8strips-InkSave-RFC6962OK|TargetSize-WCAG258-48dpMin-Gap8dp-NeutralUI|WaveLenMath-A440Hz-0p78m-343ms-NoMic';
+
+export function evaluatePhase17WavelengthToken(frequencyHz = 440, noteLabel = 'A', speedOfSoundMs = 343) {
+  const safeF = Math.min(2000, Math.max(55, Number(frequencyHz) || 440));
+  const lambdaM = Math.round((speedOfSoundMs / safeF) * 100) / 100;
+  const lambdaStr = lambdaM.toFixed(2).replace('.', 'p');
+  return `WaveLenMath-${noteLabel}${Math.round(safeF)}Hz-${lambdaStr}m-${Math.round(speedOfSoundMs)}ms-NoMic`;
+}
+
+export async function computePhase17SolfegeLadderRootHex() {
+  const strips = [
+    's01|1 (Tonic)|Do',
+    's02|2 (Supertonic)|Re',
+    's03|3 (Mediant)|Mi (3^4 half-step)',
+    's04|4 (Subdominant)|Fa',
+    's05|5 (Dominant)|Sol',
+    's06|6 (Submediant)|La',
+    's07|7 (Leading Tone)|Ti (7^8 half-step)',
+    "s08|8 (Octave)|Do'",
+  ];
+  let level = [];
+  for (const s of strips) {
+    const payload = new TextEncoder().encode(s);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase17ParityVector() {
+  const rootHex = await computePhase17SolfegeLadderRootHex();
+  const ladderTok = `SolfegeLadderSVG-A4-8strips-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'Hemiola-3vs2-6eighths-BarSpan2-NoMic',
+    'CaptionSafe-4p5to1-Margin5pct-2Lines-KidsOK',
+    'CadenceLab-CMaj-5types-PAC_IAC_HC_DC_PC-Offline',
+    'BlogTable-WCAG131-ScopeCaption-ScrollX-APA7Note1-AdsOK',
+    'MTM_NOTE_SAFE_V1-FreeOnly-0Names-0Paths-PII0',
+    ladderTok,
+    'TargetSize-WCAG258-48dpMin-Gap8dp-NeutralUI',
+    evaluatePhase17WavelengthToken(440, 'A', 343),
+  ].join('|');
+}

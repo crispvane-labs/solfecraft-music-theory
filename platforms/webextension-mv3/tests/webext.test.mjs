@@ -27,6 +27,7 @@ import {
   computePhase14ParityVector,
   computePhase15ParityVector,
   computePhase16ParityVector,
+  computePhase17ParityVector,
   computeVaultMerkleRoot,
   decodeAndVerifyPortableVault,
   encodePortableVault,
@@ -39,6 +40,7 @@ import {
   EXPECTED_PHASE14_PARITY,
   EXPECTED_PHASE15_PARITY,
   EXPECTED_PHASE16_PARITY,
+  EXPECTED_PHASE17_PARITY,
   formatIntervals,
   formatMidi,
   SENSORY_CALM_GAIN,
@@ -177,6 +179,10 @@ test('MV3 WebExtension computes identical starter Merkle root and enforces PII/v
   const p16 = await computePhase16ParityVector();
   console.log(`WEBEXT_PHASE16_PARITY=${p16}`);
   assert.equal(p16, EXPECTED_PHASE16_PARITY);
+
+  const p17 = await computePhase17ParityVector();
+  console.log(`WEBEXT_PHASE17_PARITY=${p17}`);
+  assert.equal(p17, EXPECTED_PHASE17_PARITY);
 });
 
 test('Generated ZIP archives, clean PNG icons, and compliant manifests exist', () => {

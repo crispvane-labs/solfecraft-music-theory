@@ -3299,6 +3299,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     DescriptionChapterHygieneCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    HemiolaCrossRhythmCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    CaptionContrastMarginCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

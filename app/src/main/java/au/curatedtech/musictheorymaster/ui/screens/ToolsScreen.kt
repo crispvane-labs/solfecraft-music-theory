@@ -2791,6 +2791,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6r. Phase 17 Target-Size Guard & Acoustic Wavelength Math Lab
+        TargetSizeSpacingGuardCard()
+        AcousticWavelengthMathCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

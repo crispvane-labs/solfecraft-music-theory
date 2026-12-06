@@ -985,6 +985,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogPrintStylesheetVerifierCard()
+
+        // Phase 17: Cadence-Type Lab & Blog Semantic Table Verifier
+        CadenceTypeLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogSemanticTableVerifierCard()
     }
 }
 

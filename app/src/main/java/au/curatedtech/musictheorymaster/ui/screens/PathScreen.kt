@@ -1380,6 +1380,10 @@ fun PathScreen(
         FreeTierInclusiveVocabCard()
         PrintableChordInversionDeckCard()
 
+        // 5t. Phase 17 Practice-Note Scrubber & Printable A4 Solfege Ladder Strips
+        FreeTierPracticeNoteSafeCard()
+        PrintableSolfegeLadderCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(
