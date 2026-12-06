@@ -1368,6 +1368,10 @@ fun PathScreen(
         FreeTierCurriculumAlignCard()
         PrintableKeySignatureBingoCard()
 
+        // 5q. Phase 14 Free-Tier Mastery Progression Verifier & Printable A4 Ledger-Line Strips
+        FreeTierMasteryVerifierCard()
+        PrintableLedgerLineStripsCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

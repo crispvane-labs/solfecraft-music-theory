@@ -2773,6 +2773,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6o. Phase 14 200% Text-Scaling Focus Guard & Acoustic Pipe-Length Wavelength Lab
+        TextScaleFocusRingGuardCard()
+        AcousticPipeLengthMathCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

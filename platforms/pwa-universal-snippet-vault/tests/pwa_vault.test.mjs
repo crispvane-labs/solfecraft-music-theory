@@ -71,6 +71,12 @@ import {
   EXPECTED_PHASE13_PARITY,
   verifyCurriculumAlignPacket,
 } from '../src/phase13_global_studio.mjs';
+import {
+  computePhase14ParityVector,
+  evaluatePipeLengthToken,
+  EXPECTED_PHASE14_PARITY,
+  verifyMasteryProgressionPacket,
+} from '../src/phase14_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -309,4 +315,14 @@ test('Phase 13 Ornaments, Sub Speed, Voice Hints, Blog TOC, Curriculum Align, Bi
   assert.equal(alignLeak.redactedPiiCount, 1);
   assert.equal(alignLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateFretMathToken(650, 12), 'FretMath-650mm-Fret12_325mm-PythP5-NoMic');
+});
+
+test('Phase 14 Metric Mod, Loudness Guard, Modal Swap, Blog Alt, Mastery, Ledger Strips, Scale Guard & Pipe Math pass in PWA', async () => {
+  const parity14 = await computePhase14ParityVector();
+  console.log(`PWA_PHASE14_PARITY=${parity14}`);
+  assert.equal(parity14, EXPECTED_PHASE14_PARITY);
+  const masteryLeak = verifyMasteryProgressionPacket('Email learner@example.com', true);
+  assert.equal(masteryLeak.redactedPiiCount, 1);
+  assert.equal(masteryLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluatePipeLengthToken(440, 'A'), 'PipeMath-A440Hz-Open390mm-Stop195mm-NoMic');
 });

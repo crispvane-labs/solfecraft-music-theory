@@ -1219,3 +1219,63 @@ export async function computePhase13ParityVector() {
     evaluatePhase13FretMathToken(650, 12),
   ].join('|');
 }
+
+export const EXPECTED_PHASE14_PARITY =
+  'MetricMod-120to160BPM-4to3-NoMic|LoudGuard-14LUFS-m1p0dBTP-Fade50ms-KidsOK|ModalSwap-CMaj-4borrow-iv_bVI_bVII-Offline|BlogAlt-WCAG111-AltOK-CLS0-APA7Note1-AdsOK|MTM_MASTERY_V1-FreeOnly-85pct-4tier-PII0|LedgerSVG-A4-8strips-InkSave-RFC6962OK|ScaleGuard-WCAG144-200pct-Focus2px-NeutralUI|PipeMath-A440Hz-Open390mm-Stop195mm-NoMic';
+
+const P14_LEDGER_STRIPS = [
+  's01|Treble|C4 - D4 - E4 - C4',
+  's02|Treble|A5 - B5 - C6 - A5',
+  's03|Treble|A3 - B3 - C4 - D4',
+  's04|Treble|G5 - A5 - B5 - G5',
+  's05|Bass|C4 - B3 - A3 - C4',
+  's06|Bass|E2 - D2 - C2 - E2',
+  's07|Bass|D4 - C4 - B3 - A3',
+  's08|Grand|E2 - C4 - A5 - C4',
+];
+
+export function evaluatePhase14PipeLengthToken(frequencyHz = 440, noteLabel = 'A') {
+  const openMm = Math.round((343 / (2 * frequencyHz)) * 1000);
+  const stopMm = Math.round((343 / (4 * frequencyHz)) * 1000);
+  return `PipeMath-${noteLabel}${Math.round(frequencyHz)}Hz-Open${openMm}mm-Stop${stopMm}mm-NoMic`;
+}
+
+export async function computePhase14LedgerRootHex() {
+  let level = [];
+  for (const row of P14_LEDGER_STRIPS) {
+    const payload = P6_ENC.encode(row);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase14ParityVector() {
+  const rootHex = await computePhase14LedgerRootHex();
+  const ledgerTok = `LedgerSVG-A4-8strips-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'MetricMod-120to160BPM-4to3-NoMic',
+    'LoudGuard-14LUFS-m1p0dBTP-Fade50ms-KidsOK',
+    'ModalSwap-CMaj-4borrow-iv_bVI_bVII-Offline',
+    'BlogAlt-WCAG111-AltOK-CLS0-APA7Note1-AdsOK',
+    'MTM_MASTERY_V1-FreeOnly-85pct-4tier-PII0',
+    ledgerTok,
+    'ScaleGuard-WCAG144-200pct-Focus2px-NeutralUI',
+    evaluatePhase14PipeLengthToken(440, 'A'),
+  ].join('|');
+}

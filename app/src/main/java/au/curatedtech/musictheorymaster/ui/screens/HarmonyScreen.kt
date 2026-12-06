@@ -967,6 +967,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogTocReadingTimeLinterCard()
+
+        // Phase 14: Modal Interchange Explorer & Blog Image Alt/APA 7 Verifier
+        ModalInterchangeExplorerCard(
+            onPlayChord = onPlayCadence,
+        )
+        BlogImageAltApa7VerifierCard()
     }
 }
 

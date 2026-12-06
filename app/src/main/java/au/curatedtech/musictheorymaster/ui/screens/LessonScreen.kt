@@ -3281,6 +3281,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     SubtitleReadingSpeedGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    MetricModulationConverterCard(
+        onPlayPulse = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    LoudnessTruePeakGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {
