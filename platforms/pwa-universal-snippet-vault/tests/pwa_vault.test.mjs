@@ -137,6 +137,12 @@ import {
   EXPECTED_PHASE24_PARITY,
   verifyEarIntervalSetPacket,
 } from '../src/phase24_global_studio.mjs';
+import {
+  computePhase25ParityVector,
+  evaluateOvertoneCentsToken,
+  EXPECTED_PHASE25_PARITY,
+  verifyMilestoneReviewPacket,
+} from '../src/phase25_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -487,4 +493,14 @@ test('Phase 24 PolyGrid, EndFade, PentaBlues, BlogFig, EarSet, RhythmRest, Title
   assert.equal(earLeak.redactedPiiCount, 1);
   assert.equal(earLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateSubdivisionMsToken(120), 'SubdivMs-120BPM-Q500-E250-S125-NoMic');
+});
+
+test('Phase 25 MeterShift, NoiseFloor, SymScale, BlogLang, MilestoneReview, CadenceDeck, NonTextUI & OvertoneCents pass in PWA', async () => {
+  const parity25 = await computePhase25ParityVector();
+  console.log(`PWA_PHASE25_PARITY=${parity25}`);
+  assert.equal(parity25, EXPECTED_PHASE25_PARITY);
+  const msLeak = verifyMilestoneReviewPacket('Send milestone to parent@example.com', true);
+  assert.equal(msLeak.redactedPiiCount, 1);
+  assert.equal(msLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateOvertoneCentsToken(), 'OvertoneCents-H2_1200-H3_1902-H4_2400-H5_2786-NoMic');
 });

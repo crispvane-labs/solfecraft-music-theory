@@ -230,6 +230,12 @@ public final class UniversalVaultCliTest {
             throw new AssertionError("Phase 24 JVM parity mismatch: " + p24);
         }
 
+        String p25 = Phase25GlobalStudioEngine.computePhase25ParityVector();
+        System.out.println("JVM_PHASE25_PARITY=" + p25);
+        if (!Phase25GlobalStudioEngine.EXPECTED_PHASE25_PARITY.equals(p25)) {
+            throw new AssertionError("Phase 25 JVM parity mismatch: " + p25);
+        }
+
         System.out.println("DESKTOP_JVM_TESTS_PASSED=true");
     }
 }

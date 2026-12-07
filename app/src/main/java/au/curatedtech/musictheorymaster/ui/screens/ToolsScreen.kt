@@ -2839,6 +2839,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6z. Phase 25 Non-Text UI Contrast Guard & Acoustic Overtone-Cents Lab
+        NonTextContrastGuardCard()
+        AcousticOvertoneCentsCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

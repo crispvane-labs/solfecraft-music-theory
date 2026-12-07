@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mtm-universal-vault-v27';
+const CACHE_NAME = 'mtm-universal-vault-v28';
 const APP_SHELL = [
   './',
   './index.html',
@@ -36,6 +36,7 @@ const APP_SHELL = [
   './src/phase22_global_studio.mjs',
   './src/phase23_global_studio.mjs',
   './src/phase24_global_studio.mjs',
+  './src/phase25_global_studio.mjs',
 ];
 
 self.addEventListener('install', (event) => {

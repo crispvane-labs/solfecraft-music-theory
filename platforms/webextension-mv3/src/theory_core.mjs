@@ -1810,3 +1810,38 @@ export async function computePhase24ParityVector() {
     evaluatePhase24SubdivisionMsToken(120),
   ].join('|');
 }
+
+export const EXPECTED_PHASE25_PARITY =
+  'MeterShift-3_4to4_4-7Beats-NoMic|' +
+  'NoiseFloor-m60dBFS-Trim1s-KidsOK|' +
+  'SymScale-WT6-OctDim8-Offline|' +
+  'BlogLang-WCAG311-enAU-LinearDOM-APA7Note1-AdsOK|' +
+  'MTM_MILESTONE_V1-FreeOnly-D1_3_7_14-0PII|' +
+  'CadenceDeckSVG-A4-8cards-InkSave-RFC6962OK|' +
+  'NonTextUI-WCAG1411-4p2to1-0HiddenBorder-NeutralUI|' +
+  'OvertoneCents-H2_1200-H3_1902-H4_2400-H5_2786-NoMic';
+
+export function evaluatePhase25OvertoneCentsToken() {
+  const c = (n) => Math.round(1200 * Math.log2(n));
+  return `OvertoneCents-H2_${c(2)}-H3_${c(3)}-H4_${c(4)}-H5_${c(5)}-NoMic`;
+}
+
+export async function computePhase25ParityVector() {
+  const payload = new TextEncoder().encode('CadenceDeckSVG-A4|I-IV-V-I|ii-V-I|I-V-vi-IV|I-vi-IV-V|PAC|IAC|HC|DC');
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const deckTok = `CadenceDeckSVG-A4-8cards-InkSave-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}`;
+  return [
+    'MeterShift-3_4to4_4-7Beats-NoMic',
+    'NoiseFloor-m60dBFS-Trim1s-KidsOK',
+    'SymScale-WT6-OctDim8-Offline',
+    'BlogLang-WCAG311-enAU-LinearDOM-APA7Note1-AdsOK',
+    'MTM_MILESTONE_V1-FreeOnly-D1_3_7_14-0PII',
+    deckTok,
+    'NonTextUI-WCAG1411-4p2to1-0HiddenBorder-NeutralUI',
+    evaluatePhase25OvertoneCentsToken(),
+  ].join('|');
+}

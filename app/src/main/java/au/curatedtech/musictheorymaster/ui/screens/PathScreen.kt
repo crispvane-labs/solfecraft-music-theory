@@ -1412,6 +1412,10 @@ fun PathScreen(
         FreeTierEarIntervalSetCard()
         PrintableRhythmRestDeckCard()
 
+        // 5ab. Phase 25 Milestone-Review Verifier & Printable A4 Cadence Reference Deck
+        FreeTierMilestoneReviewCard()
+        PrintableCadenceDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

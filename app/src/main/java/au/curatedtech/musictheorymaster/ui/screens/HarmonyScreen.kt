@@ -1033,6 +1033,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogFigureLazyVerifierCard()
+
+        // Phase 25: Symmetrical Scale Lab & Blog Language-Order Verifier
+        SymmetricalScaleLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogLangOrderVerifierCard()
     }
 }
 

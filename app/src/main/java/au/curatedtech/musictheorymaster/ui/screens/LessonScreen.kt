@@ -3347,6 +3347,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     EndCardFadePrecheckCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    CrossAccentMeterShiftCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    NoiseFloorTrimPrecheckCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {
