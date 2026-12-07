@@ -4,9 +4,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -15,11 +17,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import au.curatedtech.musictheorymaster.model.BundledAssetLicenseInspector
 import au.curatedtech.musictheorymaster.model.Pillar4AcousticsPart2Engine
 import au.curatedtech.musictheorymaster.model.Pillar5EngravingFontsEngine
 import au.curatedtech.musictheorymaster.model.Pillar6DictionaryCorporaEngine
@@ -42,6 +47,10 @@ fun Final46ExpansionStudioCards() {
     val p7 = Pillar7StudioAccessibilityEngine.modules[p7Idx]
     val p8 = Pillar8GovernancePrintEngine.modules[p8Idx]
     val bravuraFont = rememberBravuraTextFontFamily()
+    val context = LocalContext.current
+    var selectedNoticeIdx by remember { mutableIntStateOf(0) }
+    var showLicenseText by remember { mutableStateOf(false) }
+    val activeNotice = BundledAssetLicenseInspector.notices[selectedNoticeIdx]
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -145,6 +154,48 @@ fun Final46ExpansionStudioCards() {
             }
             Text(text = "${p8.title} • 100% Offline • ${p8.budgetMb} MB cap • 400 / 400 Milestone", style = MaterialTheme.typography.bodySmall)
             Text(text = "Parity: ${Pillar8GovernancePrintEngine.computePillar8ParityToken()}", style = MaterialTheme.typography.labelSmall)
+        }
+    }
+
+    // In-App Open-License & Bundled Offline Asset Inspector (OFL-1.1, Apache-2.0, CC0-1.0)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "In-App Open-License & Bundled Asset Inspector",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                BundledAssetLicenseInspector.notices.forEachIndexed { i, n ->
+                    FilterChip(
+                        selected = i == selectedNoticeIdx,
+                        onClick = { selectedNoticeIdx = i },
+                        label = { Text("${n.licenseId}: ${n.title.substringBefore(" ")}") },
+                    )
+                }
+            }
+            val assetBytes = remember(activeNotice.assetPath) {
+                BundledAssetLicenseInspector.assetByteSize(context, activeNotice.assetPath)
+            }
+            Text(
+                text = "${activeNotice.title} • ${activeNotice.licenseId} • ${assetBytes} B • sha256:${activeNotice.sha256Prefix}...",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Button(
+                onClick = { showLicenseText = !showLicenseText },
+                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+            ) {
+                Text(if (showLicenseText) "Hide License Text" else "Inspect Bundled License")
+            }
+            if (showLicenseText) {
+                val excerpt = remember(activeNotice.licenseAssetPath) {
+                    BundledAssetLicenseInspector.readLicenseExcerpt(context, activeNotice.licenseAssetPath)
+                }
+                Text(text = excerpt, style = MaterialTheme.typography.labelSmall)
+            }
         }
     }
 }

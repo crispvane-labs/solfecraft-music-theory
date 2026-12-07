@@ -8,7 +8,7 @@ This manifest documents verified, legally clean, zero-royalty upstream open-sour
 
 | Upstream Source | License | Upstream Footprint | Solfecraft Ingestion Strategy | Attribution / Compliance Requirement |
 | :--- | :--- | :--- | :--- | :--- |
-| **VSCO 2 Community Edition (VSCO-2-CE)** (`sgossner/VSCO-2-CE`) | **CC0 1.0 Universal (Public Domain)** | ~`3 GB` raw WAV + SFZ | Select curated 16-instrument velocity layers, resample to 48 kHz mono/stereo, encode in royalty-free Opus or compact SF2 chunks (`< 10 MB` per instrument) | No attribution legally required under CC0; include voluntary credit in in-app Licenses screen |
+| **VSCO 2 Community Edition (VSCO-2-CE)** (`sgossner/VSCO-2-CE`) | **CC0 1.0 Universal (Public Domain)** | ~`3 GB` raw WAV + SFZ | **INGESTED Subset (`3` Upright Piano WAVs, `2.01 MB`, `vsco2_manifest.json` `sha256:d1a7ae5f79d528be...`)** in `app/src/main/assets/samples/` | No attribution legally required under CC0; bundled `VSCO2_CC0_LICENSE.txt` & in-app License Inspector credit |
 | **FluidR3 General MIDI SoundFont (`FluidR3_GM.sf2`)** (Frank Wen) | **MIT License** | ~`142–148 MB` raw `.sf2` | Extract/compress targeted GM acoustic patches into `< 45 MB` chunks (never commit raw `> 100 MB` `.sf2` directly to Git) | Retain MIT license notice and copyright notice in `THIRD_PARTY_NOTICES.md` and in-app Licenses screen |
 
 ---

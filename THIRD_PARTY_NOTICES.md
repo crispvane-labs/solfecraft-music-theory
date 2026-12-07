@@ -55,6 +55,14 @@ Full `SIL OFL 1.1` license text is bundled alongside the fonts in `app/src/main/
 
 Full `Apache-2.0` license text is bundled alongside the model in `app/src/main/assets/models/BASIC_PITCH_APACHE2_LICENSE.txt` (`sha256: 929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37`).
 
+## 6. Bundled Public-Domain Acoustic Instrument Samples (`app/src/main/assets/samples/`)
+
+| Component | Upstream Source | License | SHA-256 Digest |
+| --- | --- | --- | --- |
+| **VSCO 2 Community Edition Upright Piano Subset (`3` WAV files, `2.01 MB`, `vsco2_manifest.json`)** | Versilian Studios / `sgossner/VSCO-2-CE` | CC0 1.0 Universal (`CC0-1.0`) | `d1a7ae5f79d528be7763c8effb0a919c58c202ebd56fd2b4ded5331b914aa701` |
+
+Full `CC0-1.0` dedication text is bundled alongside the samples in `app/src/main/assets/samples/VSCO2_CC0_LICENSE.txt` (`sha256: 36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673`).
+
 ---
 
 Full license texts for Apache License 2.0 (`Apache-2.0`), Eclipse Public License 1.0 (`EPL-1.0`), and SIL Open Font License 1.1 (`OFL-1.1`) apply to the respective upstream components listed above.
