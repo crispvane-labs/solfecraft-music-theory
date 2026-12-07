@@ -220,6 +220,11 @@ import {
   evaluateMinorSeventhBeatRate,
   EXPECTED_PHASE38_PARITY,
 } from '../src/phase38_global_studio.mjs';
+import {
+  computeFirst50ParityVector,
+  EXPECTED_FIRST50_PARITY,
+  FIRST50_COUNTS,
+} from '../src/expansion_first50.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -697,4 +702,12 @@ test('Phase 38 AddMet, DuckGrd, ShellLab, BlogQuote, ScalDegDrill, ExprRef, RedE
   console.log(`PWA_PHASE38_PARITY=${parity38}`);
   assert.equal(parity38, EXPECTED_PHASE38_PARITY);
   assert.equal(evaluateMinorSeventhBeatRate(), 'Min7Beat-Bb4_466p16-Just470p93-23p81Hz-m18c-NoMic');
+});
+
+test('First 50 of 400-Feature Expansion (Features 305–354 -> 354/400) pass in PWA', async () => {
+  const parity50 = computeFirst50ParityVector();
+  console.log(`PWA_FIRST50_PARITY=${parity50}`);
+  assert.equal(parity50, EXPECTED_FIRST50_PARITY);
+  assert.equal(FIRST50_COUNTS.totalNew, 50);
+  assert.equal(FIRST50_COUNTS.totalLive, 354);
 });

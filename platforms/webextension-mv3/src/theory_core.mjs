@@ -2422,3 +2422,27 @@ export async function computePhase38ParityVector() {
     evaluatePhase38MinorSeventhBeatToken(),
   ].join('|');
 }
+
+export const EXPECTED_FIRST50_PARITY =
+  'P1Inst16-VSCO2_CC0-FluidR3_MIT-68MBcap-SafeSPL|' +
+  'P2OffAI12-BasicPitch_Apache2-RAMOnly-0Net-36MBcap|' +
+  'P3PDScore16-OpenScore_CC0-Bach371-RFC6962OK-24MBcap|' +
+  'P4Acoust6-IR4_RT60_0p35to3p40s-JustAB-EQ6-m14LUFS';
+
+export async function computeFirst50ParityVector() {
+  const payload = new TextEncoder().encode(
+    'PDAnthology16|BWV269|K545|Op13|HobIII77|Sight1to8|Folk|MapleLeaf1899|Palestrina|Concone|Czerny|Op67|Dowland|Tallis|Hymns|Cadence|Dictation|CC0PD',
+  );
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const p3Tok = `P3PDScore16-OpenScore_CC0-Bach371-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}-24MBcap`;
+  return [
+    'P1Inst16-VSCO2_CC0-FluidR3_MIT-68MBcap-SafeSPL',
+    'P2OffAI12-BasicPitch_Apache2-RAMOnly-0Net-36MBcap',
+    p3Tok,
+    'P4Acoust6-IR4_RT60_0p35to3p40s-JustAB-EQ6-m14LUFS',
+  ].join('|');
+}

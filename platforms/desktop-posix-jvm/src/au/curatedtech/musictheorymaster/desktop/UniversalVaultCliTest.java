@@ -314,6 +314,12 @@ public final class UniversalVaultCliTest {
             throw new AssertionError("Phase 38 JVM parity mismatch: " + p38);
         }
 
+        String p50 = First50ExpansionEngine.computeFirst50ParityVector();
+        System.out.println("JVM_FIRST50_PARITY=" + p50);
+        if (!First50ExpansionEngine.EXPECTED_FIRST50_PARITY.equals(p50)) {
+            throw new AssertionError("First-50 JVM parity mismatch: " + p50);
+        }
+
         System.out.println("DESKTOP_JVM_TESTS_PASSED=true");
     }
 }

@@ -6,11 +6,11 @@ import org.junit.Test
 
 class StudioHubCatalogTest {
     @Test
-    fun catalogCounts_match304Live96Planned400TotalAnd175p5MbBudget() {
-        assertEquals(304, StudioHubCatalog.liveFeatureCount)
-        assertEquals(96, StudioHubCatalog.plannedFeatureCount)
+    fun catalogCounts_match354Live46Planned400TotalAnd35p5MbRemainingBudget() {
+        assertEquals(354, StudioHubCatalog.liveFeatureCount)
+        assertEquals(46, StudioHubCatalog.plannedFeatureCount)
         assertEquals(400, StudioHubCatalog.totalFeatureCount)
-        assertEquals(175.5, StudioHubCatalog.totalPlannedMb, 0.001)
+        assertEquals(35.5, StudioHubCatalog.totalPlannedMb, 0.001)
     }
 
     @Test
@@ -25,6 +25,6 @@ class StudioHubCatalogTest {
 
         val liveOnly = StudioHubCatalog.search(includePlanned = false)
         assertTrue(liveOnly.all { it.status == StudioHubCatalog.StudioStatus.LIVE })
-        assertEquals(304, liveOnly.sumOf { it.featureCount })
+        assertEquals(354, liveOnly.sumOf { it.featureCount })
     }
 }

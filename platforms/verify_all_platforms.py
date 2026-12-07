@@ -71,6 +71,7 @@ EXPECTED_PHASE35_PARITY = "CompDot-12_8x12-4_4x8-NoMic|RumbGrd-HPF80Hz-m36dB-m14
 EXPECTED_PHASE36_PARITY = "AllaBrv-2_2x4-3_2x6-NoMic|PopGrd-120Hz-m24dB-m14LUFS-KidsOK|RootlessA-Cmaj9_E4G4B4D5-10st-Offline|BlogVar-WCAG131-VarTag-APA7Note1-AdsOK|MTM_CADTYPE_V1-FreeOnly-AuthPlagHalfDec-0PII|TempoRefSVG-A4-8cards-InkSave-RFC6962OK|TgtSpc-WCAG258-48dpMin-8dpGap-NeutralUI|Maj2Beat-D4_293p66-Just294p33-5p31Hz-m4c-NoMic"
 EXPECTED_PHASE37_PARITY = "OddSub-5_4_3p2-7_4_4p3-NoMic|RevGrd-RT60_0p40s-DRR12dB-m14LUFS-KidsOK|RootlessB-Cmaj9_B3D4E4G4-8st-Offline|BlogMark-WCAG143-MarkTag-APA7Note1-AdsOK|MTM_RHYGRID_V1-FreeOnly-W_H_Q_E-0PII|DynRefSVG-A4-8cards-InkSave-RFC6962OK|HelpLoc-WCAG326-4TabsFixed-0Net-NeutralUI|Maj7Beat-B4_493p88-Just490p55-26p68Hz-p12c-NoMic"
 EXPECTED_PHASE38_PARITY = "AddMet-9_8_2223-11_8_3332-NoMic|DuckGrd-m12dB-Atk30ms-Rel250ms-KidsOK|ShellLab-Cmaj7_C3E3B3-C7_C3E3Bb3-Offline|BlogQuote-WCAG131-QuoteCite-APA7Note1-AdsOK|MTM_SCALDEG_V1-FreeOnly-1_3_5_7-0PII|ExprRefSVG-A4-8cards-InkSave-RFC6962OK|RedEnt-WCAG337-0Retype-0Cloud-NeutralUI|Min7Beat-Bb4_466p16-Just470p93-23p81Hz-m18c-NoMic"
+EXPECTED_FIRST50_PARITY = "P1Inst16-VSCO2_CC0-FluidR3_MIT-68MBcap-SafeSPL|P2OffAI12-BasicPitch_Apache2-RAMOnly-0Net-36MBcap|P3PDScore16-OpenScore_CC0-Bach371-RFC6962OK-24MBcap|P4Acoust6-IR4_RT60_0p35to3p40s-JustAB-EQ6-m14LUFS"
 
 
 def assert_true(cond: bool, msg: str) -> None:
@@ -2882,6 +2883,72 @@ def verify_phase38_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
         assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE38_PARITY, f"Kotlin Phase 38 parity mismatch in XML: {p38_xml_path}")
 
 
+def verify_first50_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_f50_ets = os.path.join(PLATFORMS, "harmonyos-next/First50ExpansionBridge.ets")
+
+    pwa_f50 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computeFirst50ParityVector } from './src/expansion_first50.mjs'; console.log(computeFirst50ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_f50 == EXPECTED_FIRST50_PARITY, f"PWA First-50 parity mismatch: {pwa_f50}")
+
+    ext_f50 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computeFirst50ParityVector } from './src/theory_core.mjs'; console.log(await computeFirst50ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_f50 == EXPECTED_FIRST50_PARITY, f"WebExtension First-50 parity mismatch: {ext_f50}")
+
+    jvm_out = subprocess.check_output(
+        [
+            JAVA_BIN,
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--first50-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_FIRST50_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_FIRST50_PARITY, f"JVM First-50 parity mismatch: {jvm_out}")
+
+    tmp_f50_mts = "/tmp/mtm_first50_harmony_audit.mts"
+    shutil.copyfile(harmony_f50_ets, tmp_f50_mts)
+    harmony_f50 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ First50ExpansionBridge }} from '{tmp_f50_mts}'; console.log(First50ExpansionBridge.computeFirst50ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_f50 == EXPECTED_FIRST50_PARITY, f"HarmonyOS First-50 parity mismatch: {harmony_f50}")
+
+    swift_f50_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/First50ExpansionCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computeFirst50ParityVector()" in swift_f50_txt and "expectedFirst50Parity" in swift_f50_txt, "Swift First-50 contract missing")
+
+    f50_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.First50ExpansionEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(f50_xml_path):
+        assert_true(os.path.isfile(f50_xml_path), f"Missing Kotlin First-50 XML report: {f50_xml_path}")
+        f50_xml_txt = open(f50_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_FIRST50_PARITY=([^<\n]+)", f50_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_FIRST50_PARITY, f"Kotlin First-50 parity mismatch in XML: {f50_xml_path}")
+
+
 def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) -> None:
     gitignore_txt = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
     for pat in ("keystore.properties", "*.jks", "*.keystore", "*.p12"):
@@ -3082,6 +3149,12 @@ def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) ->
     )
     jm38 = re.search(r"JVM_PHASE38_PARITY=(.+)", jar_out38)
     assert_true(jm38 is not None and jm38.group(1).strip() == EXPECTED_PHASE38_PARITY, f"Portable JAR Phase 38 parity mismatch: {jar_out38}")
+    jar_out50 = subprocess.check_output(
+        [JAVA_BIN, "-jar", jar_path, "--first50-check"],
+        text=True,
+    )
+    jm50 = re.search(r"JVM_FIRST50_PARITY=(.+)", jar_out50)
+    assert_true(jm50 is not None and jm50.group(1).strip() == EXPECTED_FIRST50_PARITY, f"Portable JAR First-50 parity mismatch: {jar_out50}")
 
     pwa_zip = os.path.join(PLATFORMS, "pwa-universal-snippet-vault/dist/mtm-offline-pwa-1.0.0.zip")
     assert_true(os.path.isfile(pwa_zip), f"Missing portable Offline PWA ZIP: {pwa_zip}")
@@ -3157,6 +3230,7 @@ def main() -> int:
     verify_phase36_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_phase37_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_phase38_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_first50_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_cross_runtime_json_interop()
     verify_manifests_and_assets()
     verify_security_and_zero_pii()
@@ -3182,7 +3256,8 @@ def main() -> int:
         f"phase33={EXPECTED_PHASE33_PARITY} phase34={EXPECTED_PHASE34_PARITY} "
         f"phase35={EXPECTED_PHASE35_PARITY} phase36={EXPECTED_PHASE36_PARITY} "
         f"phase37={EXPECTED_PHASE37_PARITY} "
-        f"phase38={EXPECTED_PHASE38_PARITY}"
+        f"phase38={EXPECTED_PHASE38_PARITY} "
+        f"first50={EXPECTED_FIRST50_PARITY}"
     )
     return 0
 

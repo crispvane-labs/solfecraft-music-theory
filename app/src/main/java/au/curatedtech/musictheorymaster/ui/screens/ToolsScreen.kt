@@ -2930,6 +2930,12 @@ fun ToolsScreen(
             onNavigateToTab = onNavigateToStudioTab,
         )
 
+        // 6ao. First 50 of 400-Feature Roadmap (Features 305–354 -> 354/400)
+        First50ExpansionStudioCards(
+            onPlayChord = onPlayChord,
+            onPlayScaleFormula = onPlayScaleFormula,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
