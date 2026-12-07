@@ -1105,6 +1105,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogVarVerifierCard()
+
+        // Phase 37: Rootless Type-B Jazz Voicing Lab & Blog <mark> Verifier
+        RootlessTypeBVoicingCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogMarkVerifierCard()
     }
 }
 

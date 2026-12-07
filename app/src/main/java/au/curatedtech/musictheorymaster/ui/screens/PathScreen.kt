@@ -1460,6 +1460,10 @@ fun PathScreen(
         FreeTierCadenceTypeDrillCard()
         PrintableTempoDeckCard()
 
+        // 5an. Phase 37 Rhythm-Grid Drill Pack & Printable A4 Dynamics Reference Deck
+        FreeTierRhythmGridDrillCard()
+        PrintableDynamicsDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

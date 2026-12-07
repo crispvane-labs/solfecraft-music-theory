@@ -2911,6 +2911,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6al. Phase 37 Fixed-Help Anchor Guard & Just-vs-12TET Major-Seventh Beat-Rate Lab
+        FixedHelpAnchorCard()
+        MajorSeventhBeatRateCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
