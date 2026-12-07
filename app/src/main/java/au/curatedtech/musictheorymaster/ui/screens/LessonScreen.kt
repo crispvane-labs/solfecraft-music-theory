@@ -3365,6 +3365,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     LoudnessRangePrecheckCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    TripletFeelCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    DialogLufsGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

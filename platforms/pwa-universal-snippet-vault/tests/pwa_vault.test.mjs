@@ -155,6 +155,12 @@ import {
   EXPECTED_PHASE27_PARITY,
   verifyProgDrillPacket,
 } from '../src/phase27_global_studio.mjs';
+import {
+  computePhase28ParityVector,
+  evaluateSemitoneFreqToken,
+  EXPECTED_PHASE28_PARITY,
+  verifyCadenceDrillPacket,
+} from '../src/phase28_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -535,4 +541,13 @@ test('Phase 27 CutTime, LraSpec, SusAddLab, BlogAbbr, ProgDrill, FormDeck, KeyTr
   assert.equal(progLeak.redactedPiiCount, 1);
   assert.equal(progLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateConcertPitchToken(), 'PitchCal-A415_m101c-A440_0c-A442_p8c-NoMic');
+});
+
+test('Phase 28 TripletFeel, DialogLufs, SixthChord, BlogLand, CadenceDrill, InvDeck, TimeGuard & SemiFreq pass in PWA', async () => {
+  const parity28 = await computePhase28ParityVector();
+  console.log(`PWA_PHASE28_PARITY=${parity28}`);
+  assert.equal(parity28, EXPECTED_PHASE28_PARITY);
+  const cadLeak = verifyCadenceDrillPacket('Email cadence drill to pupil@example.com', true);
+  assert.equal(cadLeak.redactedPiiCount, 1);
+  assert.equal(evaluateSemitoneFreqToken(), 'SemiFreq-C4_261p63-E4_329p63-G4_392p00-NoMic');
 });

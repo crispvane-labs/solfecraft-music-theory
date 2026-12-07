@@ -1424,6 +1424,10 @@ fun PathScreen(
         FreeTierProgDrillCard()
         PrintableFormDeckCard()
 
+        // 5ae. Phase 28 Cadence Ear-Training Drill Pack & Printable A4 Interval-Inversion Deck
+        FreeTierCadenceDrillCard()
+        PrintableInvDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

@@ -1051,6 +1051,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogAbbrVerifierCard()
+
+        // Phase 28: Sixth Chords (maj6/m6) Lab & Blog ARIA Landmark Verifier
+        SixthChordLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogLandmarkVerifierCard()
     }
 }
 

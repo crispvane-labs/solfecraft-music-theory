@@ -2857,6 +2857,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6ac. Phase 28 Timing-Adjustable Pause Guard & Equal-Temperament Semitone Frequency Table
+        TimingPauseGuardCard()
+        SemitoneFreqTableCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
