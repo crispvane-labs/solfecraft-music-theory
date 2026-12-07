@@ -2887,6 +2887,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6ah. Phase 33 Reflow 320px Guard & Just-vs-12TET Minor-Third Beat-Rate Lab
+        Reflow320GuardCard()
+        MinorThirdBeatRateCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

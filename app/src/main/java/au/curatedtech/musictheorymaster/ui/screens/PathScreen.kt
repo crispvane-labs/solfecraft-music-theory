@@ -1444,6 +1444,10 @@ fun PathScreen(
         FreeTierIntQualDrillCard()
         PrintableArticDeckCard()
 
+        // 5aj. Phase 33 Scale-Quality Drill Pack & Printable A4 Clef/Ledger Reference Deck
+        FreeTierScaleDrillCard()
+        PrintableClefRefDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

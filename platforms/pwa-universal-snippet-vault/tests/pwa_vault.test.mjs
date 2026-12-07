@@ -185,6 +185,12 @@ import {
   EXPECTED_PHASE32_PARITY,
   verifyIntQualDrillPacket,
 } from '../src/phase32_global_studio.mjs';
+import {
+  computePhase33ParityVector,
+  evaluateMinorThirdBeatToken,
+  EXPECTED_PHASE33_PARITY,
+  verifyScaleDrillPacket,
+} from '../src/phase33_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -610,4 +616,13 @@ test('Phase 32 QuinSep, StBal, QuartQuint, BlogDet, IntQualDrill, ArticDeck, Foc
   const iqLeak = verifyIntQualDrillPacket('Email intervals to pupil@example.com', true);
   assert.equal(iqLeak.redactedPiiCount, 1);
   assert.equal(evaluateFourthBeatToken(), 'FourthBeat-F4_349p23-Just348p83-1p18Hz-p2c-NoMic');
+});
+
+test('Phase 33 CrossRhy, CrestGrd, UpStruct, BlogDfn, ScaleDrill, ClefRef, Reflow320 & Min3Beat pass in PWA', async () => {
+  const parity33 = await computePhase33ParityVector();
+  console.log(`PWA_PHASE33_PARITY=${parity33}`);
+  assert.equal(parity33, EXPECTED_PHASE33_PARITY);
+  const scLeak = verifyScaleDrillPacket('Email scales to pupil@example.com', true);
+  assert.equal(scLeak.redactedPiiCount, 1);
+  assert.equal(evaluateMinorThirdBeatToken(), 'Min3Beat-Eb4_311p13-Just313p95-14p12Hz-m16c-NoMic');
 });

@@ -1081,6 +1081,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogDetailsVerifierCard()
+
+        // Phase 33: Polychord Upper-Structure Lab & Blog Definition-Term Verifier
+        UpperStructLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogDfnVerifierCard()
     }
 }
 
