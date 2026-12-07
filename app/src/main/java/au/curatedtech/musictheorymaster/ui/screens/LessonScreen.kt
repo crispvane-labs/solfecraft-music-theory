@@ -426,115 +426,131 @@ fun LessonScreen(
         }
 
         if (localMode == LessonTabMode.SatbLab) {
-            SatbHarmonySection(
-                onPlayProgression = onPlayEarSequence,
-                onAuditionChord = onAuditionChord,
-                onPlaySuccessChime = onPlaySuccessChime,
-                onPlayErrorTone = onPlayErrorTone,
-                onRecordXpBonus = onRecordDrillXpBonus,
-                initialSubTabIndex = satbJumpIndex,
-                initialSubTabNonce = subJumpNonce,
-            )
+            MasterSearchAnchor("lesson:satb_mode", pinKey = "lesson-satb-sub-${satbJumpIndex ?: 0}") {
+                SatbHarmonySection(
+                    onPlayProgression = onPlayEarSequence,
+                    onAuditionChord = onAuditionChord,
+                    onPlaySuccessChime = onPlaySuccessChime,
+                    onPlayErrorTone = onPlayErrorTone,
+                    onRecordXpBonus = onRecordDrillXpBonus,
+                    initialSubTabIndex = satbJumpIndex,
+                    initialSubTabNonce = subJumpNonce,
+                )
+            }
             return@Column
         }
 
         if (localMode == LessonTabMode.AnalysisLab) {
-            AnalysisLabSection(
-                onPlayProgression = onPlayEarSequence,
-                onPlaySuccessChime = onPlaySuccessChime,
-                onPlayErrorTone = onPlayErrorTone,
-                onRecordXpBonus = onRecordDrillXpBonus,
-                initialSubTabIndex = analysisJumpIndex,
-                initialSubTabNonce = subJumpNonce,
-            )
+            MasterSearchAnchor("lesson:analysis_mode", pinKey = "lesson-analysis-sub-${analysisJumpIndex ?: 0}") {
+                AnalysisLabSection(
+                    onPlayProgression = onPlayEarSequence,
+                    onPlaySuccessChime = onPlaySuccessChime,
+                    onPlayErrorTone = onPlayErrorTone,
+                    onRecordXpBonus = onRecordDrillXpBonus,
+                    initialSubTabIndex = analysisJumpIndex,
+                    initialSubTabNonce = subJumpNonce,
+                )
+            }
             return@Column
         }
 
         if (localMode == LessonTabMode.CustomDecks) {
-            CustomStudyDecksSection(
-                savedDecks = progress.savedCustomDecks,
-                onSaveCustomDeck = onSaveCustomDeck,
-                onDeleteCustomDeck = onDeleteCustomDeck,
-                onExportCustomDecksJson = onExportCustomDecksJson,
-                onImportCustomDecksJson = onImportCustomDecksJson,
-                onPlayAudioSequence = onPlayEarSequence,
-                onPlaySuccessChime = onPlaySuccessChime,
-                onPlayErrorTone = onPlayErrorTone,
-                onRecordXpBonus = onRecordDrillXpBonus,
-            )
+            MasterSearchAnchor("lesson:custom_decks_mode", pinKey = "lesson-mode-custom-decks") {
+                CustomStudyDecksSection(
+                    savedDecks = progress.savedCustomDecks,
+                    onSaveCustomDeck = onSaveCustomDeck,
+                    onDeleteCustomDeck = onDeleteCustomDeck,
+                    onExportCustomDecksJson = onExportCustomDecksJson,
+                    onImportCustomDecksJson = onImportCustomDecksJson,
+                    onPlayAudioSequence = onPlayEarSequence,
+                    onPlaySuccessChime = onPlaySuccessChime,
+                    onPlayErrorTone = onPlayErrorTone,
+                    onRecordXpBonus = onRecordDrillXpBonus,
+                )
+            }
             return@Column
         }
 
         if (localMode == LessonTabMode.TermsLab) {
-            MusicalTermsSection(
-                onPlayExpressiveDemo = onPlayExpressiveDemo,
-                onPlaySuccessChime = onPlaySuccessChime,
-                onPlayErrorTone = onPlayErrorTone,
-                onRecordXpBonus = onRecordDrillXpBonus,
-                onRecordWeakSpotOutcome = { key, category, label, correct ->
-                    onRecordLessonWeakSpot(key, category.id, label, correct)
-                },
-                initialSubModeIndex = termsJumpSubMode,
-                initialSearchQuery = termsJumpQuery,
-                initialJumpNonce = subJumpNonce,
-            )
+            MasterSearchAnchor("lesson:terms_mode", pinKey = "lesson-mode-terms-lab") {
+                MusicalTermsSection(
+                    onPlayExpressiveDemo = onPlayExpressiveDemo,
+                    onPlaySuccessChime = onPlaySuccessChime,
+                    onPlayErrorTone = onPlayErrorTone,
+                    onRecordXpBonus = onRecordDrillXpBonus,
+                    onRecordWeakSpotOutcome = { key, category, label, correct ->
+                        onRecordLessonWeakSpot(key, category.id, label, correct)
+                    },
+                    initialSubModeIndex = termsJumpSubMode,
+                    initialSearchQuery = termsJumpQuery,
+                    initialJumpNonce = subJumpNonce,
+                )
+            }
             return@Column
         }
 
         if (localMode == LessonTabMode.Transposer) {
-            TranspositionSection(
-                onPlayAudioSequence = onPlayEarSequence,
-                onPlaySuccessChime = onPlaySuccessChime,
-                onPlayErrorTone = onPlayErrorTone,
-                onRecordXpBonus = onRecordDrillXpBonus,
-                onRecordWeakSpotOutcome = { key, category, label, correct ->
-                    onRecordLessonWeakSpot(key, category.id, label, correct)
-                },
-                initialSubTabIndex = transposerJumpIndex,
-                initialSubTabNonce = subJumpNonce,
-            )
+            MasterSearchAnchor("lesson:transposer_mode", pinKey = "lesson-transposer-sub-${transposerJumpIndex ?: 0}") {
+                TranspositionSection(
+                    onPlayAudioSequence = onPlayEarSequence,
+                    onPlaySuccessChime = onPlaySuccessChime,
+                    onPlayErrorTone = onPlayErrorTone,
+                    onRecordXpBonus = onRecordDrillXpBonus,
+                    onRecordWeakSpotOutcome = { key, category, label, correct ->
+                        onRecordLessonWeakSpot(key, category.id, label, correct)
+                    },
+                    initialSubTabIndex = transposerJumpIndex,
+                    initialSubTabNonce = subJumpNonce,
+                )
+            }
             return@Column
         }
 
         if (localMode == LessonTabMode.KeySignatures) {
-            KeySignatureDrillSection(
-                initialClefMode = localClefMode,
-                onAuditionTonic = { notes -> onAuditionChord(notes, true) },
-                onPlaySuccessChime = onPlaySuccessChime,
-                onPlayErrorTone = onPlayErrorTone,
-                onRecordKeySigResult = { spec: KeySignatureSpec, correct: Boolean, xp: Int ->
-                    if (correct && xp > 0) onRecordDrillXpBonus(xp)
-                    onRecordLessonWeakSpot("keysig_${spec.id}", "keysig", spec.majorName, correct)
-                },
-            )
+            MasterSearchAnchor("lesson:keysig_mode", pinKey = "lesson-mode-key-signatures") {
+                KeySignatureDrillSection(
+                    initialClefMode = localClefMode,
+                    onAuditionTonic = { notes -> onAuditionChord(notes, true) },
+                    onPlaySuccessChime = onPlaySuccessChime,
+                    onPlayErrorTone = onPlayErrorTone,
+                    onRecordKeySigResult = { spec: KeySignatureSpec, correct: Boolean, xp: Int ->
+                        if (correct && xp > 0) onRecordDrillXpBonus(xp)
+                        onRecordLessonWeakSpot("keysig_${spec.id}", "keysig", spec.majorName, correct)
+                    },
+                )
+            }
             return@Column
         }
 
         if (localMode == LessonTabMode.WeakSpotReview) {
-            WeakSpotReviewSection(
-                progress = progress,
-                onPlayAudioSequence = onPlayEarSequence,
-                onPlaySuccessChime = onPlaySuccessChime,
-                onPlayErrorTone = onPlayErrorTone,
-                onRecordWeakSpotOutcome = { key, category, label, correct ->
-                    onRecordLessonWeakSpot(key, category.id, label, correct)
-                },
-                onRecordXpBonus = onRecordDrillXpBonus,
-            )
+            MasterSearchAnchor("lesson:weakspot_mode", pinKey = "lesson-mode-weak-spots") {
+                WeakSpotReviewSection(
+                    progress = progress,
+                    onPlayAudioSequence = onPlayEarSequence,
+                    onPlaySuccessChime = onPlaySuccessChime,
+                    onPlayErrorTone = onPlayErrorTone,
+                    onRecordWeakSpotOutcome = { key, category, label, correct ->
+                        onRecordLessonWeakSpot(key, category.id, label, correct)
+                    },
+                    onRecordXpBonus = onRecordDrillXpBonus,
+                )
+            }
             return@Column
         }
 
         if (localMode == LessonTabMode.MockExam) {
-            MockExamSection(
-                progress = progress,
-                onPlayAudioSequence = onPlayEarSequence,
-                onPlaySuccessChime = onPlaySuccessChime,
-                onPlayErrorTone = onPlayErrorTone,
-                onRecordWeakSpotOutcome = { key, category, label, correct ->
-                    onRecordLessonWeakSpot(key, category.id, label, correct)
-                },
-                onCompleteMockExam = onCompleteMockExam,
-            )
+            MasterSearchAnchor("lesson:mockexam_mode", pinKey = "lesson-mode-mock-exam") {
+                MockExamSection(
+                    progress = progress,
+                    onPlayAudioSequence = onPlayEarSequence,
+                    onPlaySuccessChime = onPlaySuccessChime,
+                    onPlayErrorTone = onPlayErrorTone,
+                    onRecordWeakSpotOutcome = { key, category, label, correct ->
+                        onRecordLessonWeakSpot(key, category.id, label, correct)
+                    },
+                    onCompleteMockExam = onCompleteMockExam,
+                )
+            }
             return@Column
         }
 
@@ -576,6 +592,7 @@ fun LessonScreen(
                 }
             }
             if (speedSubMode == 0) {
+                MasterSearchAnchor("lesson:speed_notes", pinKey = "lesson-mode-speed-reader") {
                 SpeedNoteReaderSection(
                     progress = progress,
                     clefMode = localClefMode,
@@ -608,7 +625,9 @@ fun LessonScreen(
                         onSelectLessonMode(LessonTabMode.GuidedLesson)
                     },
                 )
+                }
             } else if (speedSubMode == 1) {
+                MasterSearchAnchor("lesson:speed_etudes", pinKey = "lesson-speed-sub-etudes") {
                 SightReadingEtudeSection(
                     clefMode = localClefMode,
                     keyLabelMode = localKeyLabelMode,
@@ -625,7 +644,9 @@ fun LessonScreen(
                     onPlayErrorTone = onPlayErrorTone,
                     onRecordXpBonus = onRecordDrillXpBonus,
                 )
+                }
             } else {
+                MasterSearchAnchor("lesson:speed_chords", pinKey = "lesson-speed-sub-chords") {
                 ChordSightPlayingSection(
                     keyLabelMode = localKeyLabelMode,
                     midiDeviceName = midiDeviceName,
@@ -637,6 +658,7 @@ fun LessonScreen(
                     onPlayErrorTone = onPlayErrorTone,
                     onRecordXpBonus = onRecordDrillXpBonus,
                 )
+                }
             }
             return@Column
         }
@@ -859,6 +881,7 @@ fun LessonScreen(
         )
 
         // 2. Lesson Guide Card
+        MasterSearchAnchor("lesson:lesson_guide", pinKey = "curriculum-lesson-${currentLesson.id}") {
         CadenceCard(
             backgroundBrush = Brush.verticalGradient(
                 listOf(CadenceHeroStart, CadenceCardSurface),
@@ -1026,11 +1049,11 @@ fun LessonScreen(
                 )
             }
         }
+        }
 
         // 3. Musical Stave Notation Card (Treble / Bass / Grand Staff)
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("lesson:musical_stave", anchorRegistry),
-        ) {
+        MasterSearchAnchor("lesson:musical_stave") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1091,6 +1114,7 @@ fun LessonScreen(
                 lesson = currentLesson,
                 clefMode = localClefMode,
             )
+        }
         }
 
         // 4. Compact Non-Overflowing Formula Flow Strip (Polish Fix #3)
@@ -1185,9 +1209,8 @@ fun LessonScreen(
         }
 
         // 5. Touch Keybed Card (Plays real piano audio + haptics on tap)
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("lesson:touch_keybed", anchorRegistry),
-        ) {
+        MasterSearchAnchor("lesson:touch_keybed") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1329,6 +1352,7 @@ fun LessonScreen(
                     color = CadenceAmberGold,
                 )
             }
+        }
         }
 
         // 6. Hear Built Notes & Target Interval Card

@@ -77,10 +77,13 @@ import au.curatedtech.musictheorymaster.model.ProgressionSlot
 import au.curatedtech.musictheorymaster.model.StaffClefMode
 import au.curatedtech.musictheorymaster.navigation.CadenceDestination
 import au.curatedtech.musictheorymaster.ui.components.CadenceTopBar
+import au.curatedtech.musictheorymaster.ui.components.FeaturePinController
+import au.curatedtech.musictheorymaster.ui.components.LocalFeaturePinController
 import au.curatedtech.musictheorymaster.ui.components.LocalHapticsEnabled
 import au.curatedtech.musictheorymaster.ui.screens.HarmonyScreen
 import au.curatedtech.musictheorymaster.ui.screens.LessonScreen
 import au.curatedtech.musictheorymaster.ui.screens.PathScreen
+import au.curatedtech.musictheorymaster.ui.screens.SearchScreen
 import au.curatedtech.musictheorymaster.ui.screens.ToolsScreen
 import au.curatedtech.musictheorymaster.ui.theme.AppThemeMode
 import au.curatedtech.musictheorymaster.ui.theme.CadenceCanvasBase
@@ -238,6 +241,7 @@ fun MusicTheoryMasterApp(
             onClearWeakSpots = viewModel::clearWeakSpots,
             onClearMockExamScores = viewModel::clearMockExamScores,
             onClearCustomDecks = viewModel::clearCustomDecks,
+            onTogglePinnedFeature = viewModel::togglePinnedFeature,
             initialWidgetTarget = initialWidgetTarget,
             widgetTargetNonce = widgetTargetNonce,
             modifier = modifier,
@@ -345,6 +349,7 @@ fun MusicTheoryMasterScaffold(
     onClearWeakSpots: () -> Unit = {},
     onClearMockExamScores: () -> Unit = {},
     onClearCustomDecks: () -> Unit = {},
+    onTogglePinnedFeature: (String) -> Unit = {},
     initialWidgetTarget: WidgetDeepLinkTarget? = null,
     widgetTargetNonce: Int = 0,
     modifier: Modifier = Modifier,
@@ -393,7 +398,42 @@ fun MusicTheoryMasterScaffold(
         }
     }
 
-    CompositionLocalProvider(LocalHapticsEnabled provides progress.hapticsEnabled) {
+    val handleMasterJump: (MasterSearchCatalog.MasterJumpCommand) -> Unit = { cmd ->
+        pendingMasterJump = cmd
+        pendingMasterJumpNonce++
+        cmd.lessonId?.let { onOpenLesson(it) }
+        cmd.transposedKeyId?.let { onOpenTransposedLesson(it) }
+        when (cmd.lessonModeName) {
+            null -> Unit
+            "SpeedReader" -> onOpenSpeedReader()
+            "RhythmDrill" -> onOpenRhythmDrill()
+            "KeySignatures" -> onOpenKeySignatureDrill()
+            "WeakSpotReview" -> onOpenWeakSpotReview()
+            "MockExam" -> onOpenMockExam()
+            else -> LessonTabMode.entries
+                .firstOrNull { it.name == cmd.lessonModeName }
+                ?.let(onSelectLessonMode)
+        }
+        when (cmd.tab) {
+            MasterSearchCatalog.JumpTab.PATH -> navigateToTab(CadenceDestination.Path)
+            MasterSearchCatalog.JumpTab.LESSON -> navigateToTab(CadenceDestination.Lesson)
+            MasterSearchCatalog.JumpTab.HARMONY -> navigateToTab(CadenceDestination.Harmony)
+            MasterSearchCatalog.JumpTab.TOOLS -> navigateToTab(CadenceDestination.Tools)
+            MasterSearchCatalog.JumpTab.SEARCH -> navigateToTab(CadenceDestination.Search)
+        }
+    }
+
+    val pinController = remember(progress.pinnedFeatureIds, onTogglePinnedFeature) {
+        FeaturePinController(
+            pinnedIds = progress.pinnedFeatureIdSet,
+            onTogglePin = onTogglePinnedFeature,
+        )
+    }
+
+    CompositionLocalProvider(
+        LocalHapticsEnabled provides progress.hapticsEnabled,
+        LocalFeaturePinController provides pinController,
+    ) {
         BoxWithConstraints(
             modifier = modifier
                 .fillMaxSize()
@@ -421,6 +461,10 @@ fun MusicTheoryMasterScaffold(
                         }
                         keyEvent.isAltPressed && keyEvent.key == Key.Four -> {
                             navigateToTab(CadenceDestination.Tools)
+                            true
+                        }
+                        keyEvent.isAltPressed && keyEvent.key == Key.Five -> {
+                            navigateToTab(CadenceDestination.Search)
                             true
                         }
                         else -> false
@@ -584,29 +628,9 @@ fun MusicTheoryMasterScaffold(
                     onPlaySmartMixAudio = onPlayEarSequence,
                     onRecordSmartMixXp = onRecordDrillXpBonus,
                     onPlayErrorTone = onPlayErrorTone,
-                    onJumpToMasterCommand = { cmd ->
-                        pendingMasterJump = cmd
-                        pendingMasterJumpNonce++
-                        cmd.lessonId?.let { onOpenLesson(it) }
-                        cmd.transposedKeyId?.let { onOpenTransposedLesson(it) }
-                        when (cmd.lessonModeName) {
-                            null -> Unit
-                            "SpeedReader" -> onOpenSpeedReader()
-                            "RhythmDrill" -> onOpenRhythmDrill()
-                            "KeySignatures" -> onOpenKeySignatureDrill()
-                            "WeakSpotReview" -> onOpenWeakSpotReview()
-                            "MockExam" -> onOpenMockExam()
-                            else -> LessonTabMode.entries
-                                .firstOrNull { it.name == cmd.lessonModeName }
-                                ?.let(onSelectLessonMode)
-                        }
-                        when (cmd.tab) {
-                            MasterSearchCatalog.JumpTab.PATH -> navigateToTab(CadenceDestination.Path)
-                            MasterSearchCatalog.JumpTab.LESSON -> navigateToTab(CadenceDestination.Lesson)
-                            MasterSearchCatalog.JumpTab.HARMONY -> navigateToTab(CadenceDestination.Harmony)
-                            MasterSearchCatalog.JumpTab.TOOLS -> navigateToTab(CadenceDestination.Tools)
-                        }
-                    },
+                    pendingMasterJump = pendingMasterJump,
+                    pendingMasterJumpNonce = pendingMasterJumpNonce,
+                    onConsumeMasterJump = { pendingMasterJump = null },
                 )
             }
             composable(CadenceDestination.Lesson.route) {
@@ -657,6 +681,13 @@ fun MusicTheoryMasterScaffold(
                     onConsumeMasterJump = { pendingMasterJump = null },
                 )
             }
+            composable(CadenceDestination.Search.route) {
+                SearchScreen(
+                    pinnedFeatureIds = progress.pinnedFeatureIds,
+                    onTogglePinnedFeature = onTogglePinnedFeature,
+                    onSelectCommand = handleMasterJump,
+                )
+            }
             composable(CadenceDestination.Harmony.route) {
                 HarmonyScreen(
                     onAuditionChord = onAuditionChord,
@@ -678,6 +709,13 @@ fun MusicTheoryMasterScaffold(
                     pendingMasterJump = pendingMasterJump,
                     pendingMasterJumpNonce = pendingMasterJumpNonce,
                     onConsumeMasterJump = { pendingMasterJump = null },
+                )
+            }
+            composable(CadenceDestination.Search.route) {
+                SearchScreen(
+                    pinnedFeatureIds = progress.pinnedFeatureIds,
+                    onTogglePinnedFeature = onTogglePinnedFeature,
+                    onSelectCommand = handleMasterJump,
                 )
             }
             composable(CadenceDestination.Tools.route) {
@@ -766,6 +804,13 @@ fun MusicTheoryMasterScaffold(
                     pendingMasterJump = pendingMasterJump,
                     pendingMasterJumpNonce = pendingMasterJumpNonce,
                     onConsumeMasterJump = { pendingMasterJump = null },
+                )
+            }
+            composable(CadenceDestination.Search.route) {
+                SearchScreen(
+                    pinnedFeatureIds = progress.pinnedFeatureIds,
+                    onTogglePinnedFeature = onTogglePinnedFeature,
+                    onSelectCommand = handleMasterJump,
                 )
             }
                         }

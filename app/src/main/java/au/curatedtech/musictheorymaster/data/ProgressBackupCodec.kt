@@ -122,6 +122,12 @@ object ProgressBackupCodec {
             comma = true,
         )
         appendField(sb, "concertA4Hz", progress.concertA4Hz.coerceIn(415, 444), comma = true)
+        appendStringArrayField(
+            sb,
+            "pinnedFeatureIds",
+            progress.pinnedFeatureIds.mapNotNull(PinnedFeaturesCodec::sanitizeId).distinct().take(500),
+            comma = true,
+        )
         appendField(sb, "themeModeId", AppThemeMode.byId(progress.themeModeId).id, comma = false)
         sb.append("\n}")
         val bodyMap = JsonScanner(sb.toString()).parseRootObject()
@@ -278,6 +284,13 @@ object ProgressBackupCodec {
         val savedCustomProgressions = ProgressionBuilderEngine.decodePresets(strField("customProgressions", ""))
         val savedCustomDecks = CustomStudyDeckEngine.decodeDecksCompact(strField("customDecks", ""))
 
+        val rawPinnedFeatureIds = (root["pinnedFeatureIds"] as? List<*>)
+            ?.filterIsInstance<String>()
+            ?.mapNotNull(PinnedFeaturesCodec::sanitizeId)
+            ?.distinct()
+            ?.take(500)
+            ?: emptyList()
+
         val progress = UserProgress(
             xpTotal = intField("xpTotal", 0, 0, 10_000_000),
             dailyXpEarned = intField("dailyXpEarned", 0, 0, 100_000),
@@ -324,6 +337,7 @@ object ProgressBackupCodec {
             savedCustomDecks = savedCustomDecks,
             concertA4Hz = intField("concertA4Hz", 440, 415, 444),
             themeModeId = AppThemeMode.byId(strField("themeModeId", AppThemeMode.MidnightDark.id)).id,
+            pinnedFeatureIds = rawPinnedFeatureIds,
         )
 
         return BackupImportResult.Success(

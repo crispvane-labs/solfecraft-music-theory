@@ -5,10 +5,12 @@ import androidx.compose.material.icons.filled.DonutLarge
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Piano
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.DonutLarge
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Piano
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.graphics.vector.ImageVector
 
 enum class CadenceDestination(
@@ -45,5 +47,12 @@ enum class CadenceDestination(
         title = "Circle of Fifths & Tools",
         icon = Icons.Outlined.DonutLarge,
         selectedIcon = Icons.Filled.DonutLarge,
+    ),
+    Search(
+        route = "search",
+        label = "Search",
+        title = "Master Search & Pinned Features",
+        icon = Icons.Outlined.Search,
+        selectedIcon = Icons.Filled.Search,
     ),
 }

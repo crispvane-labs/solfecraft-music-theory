@@ -82,7 +82,10 @@ data class UserProgress(
     val savedCustomDecks: List<CustomStudyDeck> = emptyList(),
     val concertA4Hz: Int = 440,
     val themeModeId: String = AppThemeMode.MidnightDark.id,
+    val pinnedFeatureIds: List<String> = emptyList(),
 ) {
+    val pinnedFeatureIdSet: Set<String>
+        get() = pinnedFeatureIds.toSet()
     val themeMode: AppThemeMode
         get() = AppThemeMode.byId(themeModeId)
 
@@ -186,6 +189,7 @@ class ProgressRepository(
         val STUDIO_PROFILES_JSON = stringPreferencesKey("studio_profiles_v1")
         val STUDIO_PIN_RECORD = stringPreferencesKey("studio_pin_v1")
         val SECURITY_AUDIT_LOG = stringPreferencesKey("security_audit_log_v1")
+        val PINNED_FEATURE_IDS = stringPreferencesKey("pinned_feature_ids_v1")
 
         fun lessonStepKey(lessonId: String) = intPreferencesKey("lesson_step_$lessonId")
         fun transposedStepKey(lessonId: String, keyId: String) = intPreferencesKey("lesson_step_${lessonId}_$keyId")
@@ -329,6 +333,7 @@ class ProgressRepository(
             ),
             concertA4Hz = (prefs[Keys.CONCERT_A4_HZ] ?: 440).coerceIn(415, 444),
             themeModeId = AppThemeMode.byId(prefs[Keys.THEME_MODE_ID] ?: AppThemeMode.MidnightDark.id).id,
+            pinnedFeatureIds = PinnedFeaturesCodec.decode(prefs[Keys.PINNED_FEATURE_IDS]),
         )
     }
 
@@ -778,6 +783,7 @@ class ProgressRepository(
         )
         prefs[Keys.CONCERT_A4_HZ] = imported.concertA4Hz.coerceIn(415, 444)
         prefs[Keys.THEME_MODE_ID] = AppThemeMode.byId(imported.themeModeId).id
+        prefs[Keys.PINNED_FEATURE_IDS] = PinnedFeaturesCodec.encode(imported.pinnedFeatureIds)
     }
 
     private fun appendAuditToPrefs(
@@ -1043,6 +1049,42 @@ class ProgressRepository(
             val active = prefs[Keys.ACTIVE_LESSON_ID] ?: "unit_3_major_scale"
             prefs[Keys.SCALE_STEP_INDEX] = 0
             prefs[Keys.lessonStepKey(active)] = 0
+        }
+    }
+
+    suspend fun togglePinnedFeature(featureId: String) {
+        val clean = PinnedFeaturesCodec.sanitizeId(featureId) ?: return
+        dataStore.edit { prefs ->
+            val current = PinnedFeaturesCodec.decode(prefs[Keys.PINNED_FEATURE_IDS])
+            val updated = PinnedFeaturesCodec.toggle(current, clean)
+            prefs[Keys.PINNED_FEATURE_IDS] = PinnedFeaturesCodec.encode(updated)
+        }
+    }
+}
+
+object PinnedFeaturesCodec {
+    private const val MAX_PINNED = 500
+    private val VALID_ID_REGEX = Regex("^[A-Za-z0-9:_.-]{1,120}$")
+
+    fun sanitizeId(raw: String): String? {
+        val trimmed = raw.trim()
+        return if (VALID_ID_REGEX.matches(trimmed)) trimmed else null
+    }
+
+    fun encode(ids: List<String>): String =
+        ids.mapNotNull(::sanitizeId).distinct().take(MAX_PINNED).joinToString("|")
+
+    fun decode(raw: String?): List<String> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return raw.split('|').mapNotNull(::sanitizeId).distinct().take(MAX_PINNED)
+    }
+
+    fun toggle(current: List<String>, featureId: String): List<String> {
+        val clean = sanitizeId(featureId) ?: return current
+        return if (clean in current) {
+            current.filterNot { it == clean }
+        } else {
+            (current + clean).distinct().take(MAX_PINNED)
         }
     }
 }

@@ -747,6 +747,12 @@ class MusicTheoryViewModel(application: Application) : AndroidViewModel(applicat
         soundEngine.stopDrone()
     }
 
+    fun togglePinnedFeature(featureId: String) {
+        viewModelScope.launch {
+            repository.togglePinnedFeature(featureId)
+        }
+    }
+
     override fun onCleared() {
         stopMetronome()
         stopDrone()

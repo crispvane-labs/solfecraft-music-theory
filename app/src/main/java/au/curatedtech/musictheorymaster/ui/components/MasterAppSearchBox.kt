@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,9 +36,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -51,6 +55,76 @@ import au.curatedtech.musictheorymaster.ui.theme.CadenceOutline
 import au.curatedtech.musictheorymaster.ui.theme.CadenceSubtleHairline
 import au.curatedtech.musictheorymaster.ui.theme.CadenceSurfaceContainerHigh
 import au.curatedtech.musictheorymaster.ui.theme.CadenceSurfaceRecessed
+
+val CadencePinnedYellowStar = Color(0xFFFACC15)
+
+data class FeaturePinController(
+    val pinnedIds: Set<String>,
+    val onTogglePin: (String) -> Unit,
+)
+
+val LocalFeaturePinController = staticCompositionLocalOf<FeaturePinController?> { null }
+
+/**
+ * Top-right feature Pin toggle button:
+ * - Unpinned: displays a button titled "Pin".
+ * - Pinned: turns into a yellow star symbol button; tapping it unpins and reverts back to "Pin".
+ */
+@Composable
+fun FeaturePinButton(
+    isPinned: Boolean,
+    onToggle: () -> Unit,
+    featureLabel: String = "feature",
+    modifier: Modifier = Modifier,
+) {
+    val haptics = rememberCadenceHaptics()
+    Surface(
+        modifier = modifier
+            .semantics {
+                role = Role.Button
+                contentDescription = if (isPinned) {
+                    "Unpin $featureLabel"
+                } else {
+                    "Pin $featureLabel"
+                }
+            }
+            .clickable {
+                haptics.keyTap()
+                onToggle()
+            },
+        shape = RoundedCornerShape(999.dp),
+        color = CadenceSurfaceContainerHigh,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isPinned) {
+                CadencePinnedYellowStar.copy(alpha = 0.75f)
+            } else {
+                CadenceElectricViolet.copy(alpha = 0.50f)
+            },
+        ),
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isPinned) {
+                Icon(
+                    imageVector = Icons.Rounded.Star,
+                    contentDescription = null,
+                    tint = CadencePinnedYellowStar,
+                    modifier = Modifier.size(16.dp),
+                )
+            } else {
+                Text(
+                    text = "Pin",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = CadenceLuminousCyan,
+                )
+            }
+        }
+    }
+}
 
 /**
  * Tracks live Y coordinates of every anchored section/card relative to the top of a
@@ -87,20 +161,50 @@ fun Modifier.masterSearchAnchor(
 @Composable
 fun MasterSearchAnchor(
     anchorId: String,
+    pinKey: String = anchorId,
+    showPinButton: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val registry = LocalMasterSearchAnchorRegistry.current
-    if (registry == null) {
+    val pinController = LocalFeaturePinController.current
+    val resolvedTitle = remember(pinKey) {
+        MasterSearchCatalog.resolvePinnedItem(pinKey)?.title ?: pinKey
+    }
+
+    if (registry == null && (!showPinButton || pinController == null)) {
         content()
     } else {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .onGloballyPositioned { coords ->
-                    registry.anchorRootYs[anchorId] = coords.positionInRoot().y
+                .let { base ->
+                    if (registry != null) {
+                        base.onGloballyPositioned { coords ->
+                            registry.anchorRootYs[anchorId] = coords.positionInRoot().y
+                        }
+                    } else {
+                        base
+                    }
                 },
         ) {
-            content()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = if (showPinButton && pinController != null) 10.dp else 0.dp),
+            ) {
+                content()
+            }
+            if (showPinButton && pinController != null) {
+                val isPinned = pinKey in pinController.pinnedIds
+                FeaturePinButton(
+                    isPinned = isPinned,
+                    onToggle = { pinController.onTogglePin(pinKey) },
+                    featureLabel = resolvedTitle,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 10.dp),
+                )
+            }
         }
     }
 }
@@ -110,6 +214,7 @@ fun MasterAppSearchBox(
     onSelectCommand: (MasterSearchCatalog.MasterJumpCommand) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val pinController = LocalFeaturePinController.current
     var query by remember { mutableStateOf("") }
     val results = remember(query) { MasterSearchCatalog.search(query, limit = 40) }
     val totalMatches = remember(query) {
@@ -125,7 +230,7 @@ fun MasterAppSearchBox(
             onValueChange = { query = it.take(80) },
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Master app search box" },
+                .semantics { contentDescription = "Master Search Box" },
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -220,12 +325,10 @@ fun MasterAppSearchBox(
                                         }
                                         .padding(horizontal = 14.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .padding(end = 10.dp),
+                                        modifier = Modifier.weight(1f),
                                         verticalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
                                         Text(
@@ -251,6 +354,22 @@ fun MasterAppSearchBox(
                                             fontWeight = FontWeight.SemiBold,
                                             color = CadenceLuminousCyan,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        )
+                                    }
+                                    if (pinController != null) {
+                                        val pinKey = item.id
+                                        FeaturePinButton(
+                                            isPinned = pinKey in pinController.pinnedIds ||
+                                                (item.command.anchorId != null && item.command.anchorId in pinController.pinnedIds),
+                                            onToggle = {
+                                                val activeKey = if (item.command.anchorId != null && item.command.anchorId in pinController.pinnedIds) {
+                                                    item.command.anchorId
+                                                } else {
+                                                    pinKey
+                                                }
+                                                pinController.onTogglePin(activeKey)
+                                            },
+                                            featureLabel = item.title,
                                         )
                                     }
                                 }

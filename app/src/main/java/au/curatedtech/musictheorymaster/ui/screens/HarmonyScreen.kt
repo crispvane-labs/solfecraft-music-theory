@@ -192,10 +192,13 @@ fun HarmonyScreen(
             listOf(EarDeckMode.JazzHarmony, EarDeckMode.MelodicDictation),
             listOf(EarDeckMode.HarmonicDictation, EarDeckMode.RhythmicDictation),
         )
+        MasterSearchAnchor(
+            anchorId = "harmony:ear_mode_grid",
+            pinKey = "harmony-eardeck-${deckMode.name.lowercase()}",
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .masterSearchAnchor("harmony:ear_mode_grid", anchorRegistry)
                 .clip(RoundedCornerShape(12.dp))
                 .background(CadenceSurfaceRecessed)
                 .border(1.dp, CadenceCardBorder, RoundedCornerShape(12.dp))
@@ -302,6 +305,7 @@ fun HarmonyScreen(
                     }
                 }
             }
+        }
         }
 
         when (deckMode) {
@@ -513,8 +517,8 @@ fun HarmonyScreen(
         }
 
         // 2. Audio Audition Hero Card
+        MasterSearchAnchor("harmony:audition_hero") {
         CadenceCard(
-            modifier = Modifier.masterSearchAnchor("harmony:audition_hero", anchorRegistry),
             borderColor = CadenceElectricViolet.copy(alpha = 0.30f),
             backgroundBrush = Brush.linearGradient(
                 listOf(CadenceHeroStart, CadenceCardSurface, CadenceHeroEnd),
@@ -663,6 +667,7 @@ fun HarmonyScreen(
                 )
             }
         }
+        }
 
         // 3. Select Quality (A-D Cards)
         Row(
@@ -699,9 +704,8 @@ fun HarmonyScreen(
         }
 
         // 4. Voicing Architecture Card
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("harmony:voicing_architecture", anchorRegistry),
-        ) {
+        MasterSearchAnchor("harmony:voicing_architecture") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -769,6 +773,7 @@ fun HarmonyScreen(
                     )
                 }
             }
+        }
         }
 
         // Inline verification result if checked

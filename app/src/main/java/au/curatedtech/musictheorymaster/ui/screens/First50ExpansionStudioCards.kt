@@ -64,7 +64,7 @@ fun First50ExpansionStudioCards(
     }
 
     // Pillar 1: 16 Offline Acoustic Instrument Banks (Features 305–320)
-    MasterSearchAnchor("tools:pillar1") {
+    MasterSearchAnchor("tools:pillar1", pinKey = "feature-${inst.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -117,7 +117,7 @@ fun First50ExpansionStudioCards(
     }
 
     // Pillar 2: 12 Offline On-Device AI & DSP Engines (Features 321–332)
-    MasterSearchAnchor("tools:pillar2") {
+    MasterSearchAnchor("tools:pillar2", pinKey = "feature-${ai.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -157,7 +157,7 @@ fun First50ExpansionStudioCards(
     }
 
     // Pillar 3: 16 Public-Domain Interactive Score Anthologies (Features 333–348)
-    MasterSearchAnchor("tools:pillar3") {
+    MasterSearchAnchor("tools:pillar3", pinKey = "feature-${score.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -199,7 +199,7 @@ fun First50ExpansionStudioCards(
     }
 
     // Pillar 4 Part 1: 6 Acoustic Space IR & Real-Timbre Ear-Training Stems (Features 349–354)
-    MasterSearchAnchor("tools:pillar4_part1") {
+    MasterSearchAnchor("tools:pillar4_part1", pinKey = "feature-${acoust.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),

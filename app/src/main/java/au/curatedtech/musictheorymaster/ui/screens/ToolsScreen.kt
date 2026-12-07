@@ -737,8 +737,8 @@ fun ToolsScreen(
         }
 
         // 2. Interactive Circle of Fifths Card
+        MasterSearchAnchor("tools:circle_of_fifths") {
         CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:circle_of_fifths", anchorRegistry),
             borderColor = CadenceElectricViolet.copy(alpha = 0.28f),
         ) {
             Row(
@@ -881,11 +881,11 @@ fun ToolsScreen(
                 )
             }
         }
+        }
 
         // 3. Diatonic Triads & 7ths Grid (every chord tile is playable!)
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:diatonic_chords", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:diatonic_chords") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1137,11 +1137,12 @@ fun ToolsScreen(
                 }
             }
         }
+        }
 
         // 3b. Interactive Chord Progression Pad
         val resolvedProgression = MusicTheoryCatalog.resolveProgressionChords(selectedKey, progressionIndices)
+        MasterSearchAnchor("tools:progression_pad") {
         CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:progression_pad", anchorRegistry),
             borderColor = if (progressionPlaying) {
                 CadenceEmerald.copy(alpha = 0.45f)
             } else {
@@ -1374,6 +1375,7 @@ fun ToolsScreen(
                 }
             }
         }
+        }
 
         // 3b2. Roman Numeral Progression Builder & Lab
         MasterSearchAnchor("tools:ProgressionBuilderCard") {
@@ -1402,9 +1404,8 @@ fun ToolsScreen(
         }
 
         // 3c. Synth Voice & ADSR Timbre Card
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:synth_voice", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:synth_voice") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1530,6 +1531,7 @@ fun ToolsScreen(
                 }
             }
         }
+        }
 
         // 3d. Sound & Haptics Preferences Card
         val feedbackPrefs = AudioFeedbackPreferences(
@@ -1537,9 +1539,8 @@ fun ToolsScreen(
             chimesEnabled = localChimes,
             hapticsEnabled = localHaptics,
         )
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:sound_haptics", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:sound_haptics") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1617,11 +1618,11 @@ fun ToolsScreen(
                 )
             }
         }
+        }
 
         // 3e. Keybed & Staff Preferences Card
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:clef_labels", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:clef_labels") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1735,11 +1736,11 @@ fun ToolsScreen(
                 }
             }
         }
+        }
 
         // 4. Scale Formulas Card (tapping any scale plays it!)
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:scale_formulas", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:scale_formulas") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1828,6 +1829,7 @@ fun ToolsScreen(
                 }
             }
         }
+        }
 
         // 4b. Interactive Guitar Fretboard Visualizer Card
         var fretInstrument by remember { mutableStateOf(FretboardInstrument.Guitar6) }
@@ -1865,9 +1867,8 @@ fun ToolsScreen(
                 capoFret = effectiveCapo,
             )
         }
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:fretboard", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:fretboard") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2058,10 +2059,11 @@ fun ToolsScreen(
                 },
             )
         }
+        }
 
         // 5. Practice Metronome Card
+        MasterSearchAnchor("tools:metronome") {
         CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:metronome", anchorRegistry),
             borderColor = if (metronomeRunning) CadenceSecondary.copy(alpha = 0.45f) else CadenceCardBorder,
         ) {
             Row(
@@ -2304,6 +2306,7 @@ fun ToolsScreen(
                 }
             }
         }
+        }
 
         // 5a-2. Polyrhythm & Cross-Rhythm Trainer (3:2, 4:3, 5:4)
         MasterSearchAnchor("tools:PolyrhythmTrainerCard") {
@@ -2316,8 +2319,8 @@ fun ToolsScreen(
         // 5b. Sustained Practice Drone & Concert Pitch Reference (A4 = 415–444 Hz)
         val dronePitchNames = listOf("C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")
         val droneRootLabel = dronePitchNames.getOrElse(((droneRootPitchClass % 12) + 12) % 12) { "C" }
+        MasterSearchAnchor("tools:drone_a4") {
         CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:drone_a4", anchorRegistry),
             borderColor = if (droneRunning) CadenceAmberGold.copy(alpha = 0.5f) else CadenceCardBorder,
         ) {
             Row(
@@ -2464,6 +2467,7 @@ fun ToolsScreen(
                     )
                 }
             }
+        }
         }
 
         // 5b. Historical Temperaments & Microtonal Intonation Lab (below Drone, zero upstream height impact)
@@ -2642,8 +2646,8 @@ fun ToolsScreen(
         }
 
         // 6. Offline USB MIDI Keyboard Card
+        MasterSearchAnchor("tools:usb_midi") {
         CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:usb_midi", anchorRegistry),
             borderColor = if (midiState.isListening) CadenceEmerald.copy(alpha = 0.45f) else CadenceCardBorder,
         ) {
             Row(
@@ -2708,11 +2712,11 @@ fun ToolsScreen(
                 )
             }
         }
+        }
 
         // 6b. Appearance & Accessibility Theme Card
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:theme_a11y", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:theme_a11y") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -2781,6 +2785,7 @@ fun ToolsScreen(
                     }
                 }
             }
+        }
         }
 
         // 6b. Phase 1 Accessibility, Neurodiversity, Talking Scores & Global Dialects
@@ -3218,9 +3223,8 @@ fun ToolsScreen(
         )
 
         // 7. Zero-Permission Local Progress Backup & Safety Card
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:backup_safety", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:backup_safety") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -3396,11 +3400,11 @@ fun ToolsScreen(
                 )
             }
         }
+        }
 
         // 7b. Teacher Progress Report Export (SAF CSV / Summary + Share Sheet)
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:teacher_csv", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:teacher_csv") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -3543,6 +3547,7 @@ fun ToolsScreen(
                 )
             }
         }
+        }
 
         // 7c. Offline Privacy & Local Storage Self-Audit Card
         val auditReport = remember(progress) {
@@ -3560,9 +3565,8 @@ fun ToolsScreen(
             }.getOrNull() ?: listOf("android.permission.POST_NOTIFICATIONS")
             OfflinePrivacyAuditEngine.buildAudit(progress, declared)
         }
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:privacy_audit", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:privacy_audit") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -3620,6 +3624,7 @@ fun ToolsScreen(
                     }
                 }
             }
+        }
         }
 
         // 7d. Printable Staff Manuscript & Quiz Worksheet PDF Generator
@@ -3775,9 +3780,8 @@ fun ToolsScreen(
         }
 
         // 8. About, Privacy Policy & Open-Source Font Licenses Card
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("tools:about_licenses", anchorRegistry),
-        ) {
+        MasterSearchAnchor("tools:about_licenses") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -3820,6 +3824,7 @@ fun ToolsScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = CadenceOutline,
             )
+        }
         }
 
         if (showPrivacyPolicyDialog) {

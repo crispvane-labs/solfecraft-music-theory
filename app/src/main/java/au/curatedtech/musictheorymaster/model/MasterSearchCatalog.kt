@@ -32,6 +32,7 @@ object MasterSearchCatalog {
         LESSON("Lesson"),
         HARMONY("Harmony"),
         TOOLS("Tools"),
+        SEARCH("Search"),
     }
 
     data class MasterJumpCommand(
@@ -97,6 +98,29 @@ object MasterSearchCatalog {
         norm.replace(Regex("[^a-z0-9#]"), "")
 
     val items: List<MasterSearchItem> by lazy { buildAllItems() }
+
+    private val itemsById: Map<String, MasterSearchItem> by lazy {
+        items.associateBy { it.id }
+    }
+
+    private val primaryItemByAnchor: Map<String, MasterSearchItem> by lazy {
+        val map = LinkedHashMap<String, MasterSearchItem>()
+        items.sortedByDescending { it.priorityBoost }.forEach { item ->
+            val anchor = item.command.anchorId
+            if (anchor != null && anchor !in map) {
+                map[anchor] = item
+            }
+        }
+        map
+    }
+
+    fun resolvePinnedItem(pinKey: String): MasterSearchItem? =
+        itemsById[pinKey] ?: primaryItemByAnchor[pinKey]
+
+    fun resolvePinnedItems(pinnedKeys: List<String>): List<Pair<String, MasterSearchItem>> =
+        pinnedKeys.mapNotNull { key ->
+            resolvePinnedItem(key)?.let { key to it }
+        }
 
     private val indexedEntries: List<IndexedEntry> by lazy {
         items.map { item ->
@@ -202,6 +226,14 @@ object MasterSearchCatalog {
             subtitle = "Circle of fifths, synth voice, sound/haptics, clef, scales, fretboard, metronome, drone/A4, MIDI, themes, backup, PIN & 400 features",
             command = MasterJumpCommand(tab = JumpTab.TOOLS, badge = "Tab • Tools"),
             keywords = listOf("tools", "settings", "tab", "preferences", "options", "configuration", "config", "utilities", "studio"),
+            priorityBoost = 5,
+        )
+        list += MasterSearchItem(
+            id = "tab-search",
+            title = "Search Tab (Master Search Box & Pinned Features)",
+            subtitle = "Search every tab, section, feature & setting or launch your pinned features",
+            command = MasterJumpCommand(tab = JumpTab.SEARCH, badge = "Tab • Search"),
+            keywords = listOf("search", "search tab", "find", "lookup", "pinned", "pinned features", "favorites", "starred", "bookmarks", "magnifying glass", "tab"),
             priorityBoost = 5,
         )
 

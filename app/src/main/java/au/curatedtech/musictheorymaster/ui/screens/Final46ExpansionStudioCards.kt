@@ -74,7 +74,7 @@ fun Final46ExpansionStudioCards(
         Pillar8GovernancePrintEngine.modules.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { p8Idx = it }
     }
 
-    MasterSearchAnchor("tools:pillar4_part2") {
+    MasterSearchAnchor("tools:pillar4_part2", pinKey = "feature-${p4.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -96,7 +96,7 @@ fun Final46ExpansionStudioCards(
     }
     }
 
-    MasterSearchAnchor("tools:pillar5") {
+    MasterSearchAnchor("tools:pillar5", pinKey = "feature-${p5.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -123,7 +123,7 @@ fun Final46ExpansionStudioCards(
     }
     }
 
-    MasterSearchAnchor("tools:pillar6") {
+    MasterSearchAnchor("tools:pillar6", pinKey = "feature-${p6.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -145,7 +145,7 @@ fun Final46ExpansionStudioCards(
     }
     }
 
-    MasterSearchAnchor("tools:pillar7") {
+    MasterSearchAnchor("tools:pillar7", pinKey = "feature-${p7.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -167,7 +167,7 @@ fun Final46ExpansionStudioCards(
     }
     }
 
-    MasterSearchAnchor("tools:pillar8") {
+    MasterSearchAnchor("tools:pillar8", pinKey = "feature-${p8.featureId}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -190,7 +190,7 @@ fun Final46ExpansionStudioCards(
     }
 
     // In-App Open-License & Bundled Offline Asset Inspector (OFL-1.1, Apache-2.0, CC0-1.0)
-    MasterSearchAnchor("tools:bundled_license_inspector") {
+    MasterSearchAnchor("tools:bundled_license_inspector", pinKey = "bundled-license-${activeNotice.id}") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),

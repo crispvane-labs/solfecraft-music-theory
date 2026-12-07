@@ -165,7 +165,9 @@ fun PathScreen(
     onPlaySmartMixAudio: (List<List<Int>>, Int) -> Unit = { _, _ -> },
     onRecordSmartMixXp: (Int) -> Unit = {},
     onPlayErrorTone: () -> Unit = {},
-    onJumpToMasterCommand: (MasterSearchCatalog.MasterJumpCommand) -> Unit = {},
+    pendingMasterJump: MasterSearchCatalog.MasterJumpCommand? = null,
+    pendingMasterJumpNonce: Int = 0,
+    onConsumeMasterJump: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
@@ -174,6 +176,31 @@ fun PathScreen(
     val anchorRegistry = remember { MasterSearchAnchorRegistry() }
     var showNameDialog by remember { mutableStateOf(false) }
     var draftLearnerName by remember(progress.learnerName) { mutableStateOf(progress.learnerName) }
+
+    androidx.compose.runtime.LaunchedEffect(pendingMasterJump, pendingMasterJumpNonce) {
+        val cmd = pendingMasterJump ?: return@LaunchedEffect
+        if (cmd.tab != MasterSearchCatalog.JumpTab.PATH) return@LaunchedEffect
+        if (cmd.openPathProfileDialog) {
+            draftLearnerName = progress.learnerName
+            showNameDialog = true
+            onConsumeMasterJump()
+            return@LaunchedEffect
+        }
+        val anchor = cmd.anchorId
+        if (anchor == null) {
+            scrollState.animateScrollTo(0)
+        } else {
+            var y: Int? = anchorRegistry.resolveScrollY(anchor)
+            var attempts = 0
+            while (y == null && attempts < 16) {
+                kotlinx.coroutines.delay(35)
+                y = anchorRegistry.resolveScrollY(anchor)
+                attempts++
+            }
+            scrollState.animateScrollTo(y ?: 0)
+        }
+        onConsumeMasterJump()
+    }
     val activeLesson = MusicTheoryCatalog.lessonById(progress.activeLessonId)
     val activeStepIndex = progress.stepIndexFor(activeLesson.id)
     val totalSteps = activeLesson.steps.size.coerceAtLeast(1)
@@ -377,28 +404,9 @@ fun PathScreen(
             )
         }
 
-        // 1b. Single Master Search Box (below "Welcome back, Musician!")
-        MasterAppSearchBox(
-            onSelectCommand = { cmd ->
-                haptics.keyTap()
-                if (cmd.openPathProfileDialog) {
-                    draftLearnerName = progress.learnerName
-                    showNameDialog = true
-                } else if (cmd.tab == MasterSearchCatalog.JumpTab.PATH) {
-                    coroutineScope.launch {
-                        val targetY = cmd.anchorId?.let { anchorRegistry.resolveScrollY(it) } ?: 0
-                        scrollState.animateScrollTo(targetY)
-                    }
-                } else {
-                    onJumpToMasterCommand(cmd)
-                }
-            },
-        )
-
         // 2. Daily Target & 7-Day Streak Card
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("path:daily_goal", anchorRegistry),
-        ) {
+        MasterSearchAnchor("path:daily_goal") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -597,6 +605,7 @@ fun PathScreen(
                 }
             }
         }
+        }
 
         // 2b. Daily Streak Reminder Card
         MasterSearchAnchor("path:DailyStreakReminderCard") {
@@ -609,8 +618,8 @@ fun PathScreen(
         }
 
         // 3. Featured Active Lesson Card
+        MasterSearchAnchor("path:active_lesson") {
         CadenceCard(
-            modifier = Modifier.masterSearchAnchor("path:active_lesson", anchorRegistry),
             borderColor = CadenceElectricViolet.copy(alpha = 0.35f),
             backgroundBrush = Brush.verticalGradient(
                 listOf(CadenceHeroStart, CadenceCardSurface),
@@ -774,6 +783,7 @@ fun PathScreen(
                 )
             }
         }
+        }
 
         // 4. Curriculum Path (All 5 Playable Units)
         val curriculumNodes = MusicTheoryCatalog.curriculumLessons.map { lesson ->
@@ -796,9 +806,8 @@ fun PathScreen(
                 state = nodeState,
             )
         }
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("path:curriculum_units", anchorRegistry),
-        ) {
+        MasterSearchAnchor("path:curriculum_units") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -837,10 +846,11 @@ fun PathScreen(
                 }
             }
         }
+        }
 
         // 5. Daily Drills (2-column cards)
+        MasterSearchAnchor("path:daily_drills") {
         Column(
-            modifier = Modifier.masterSearchAnchor("path:daily_drills", anchorRegistry),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             CadenceSectionHeader(
@@ -1283,6 +1293,7 @@ fun PathScreen(
                 }
             }
         }
+        }
 
         // 5b. 100% Local Practice Heatmap & Today's Study Plan
         MasterSearchAnchor("path:StudyAnalyticsCard") {
@@ -1672,9 +1683,8 @@ fun PathScreen(
         }
 
         // 6. Lifetime Harmony Mastery Footer Card
-        CadenceCard(
-            modifier = Modifier.masterSearchAnchor("path:lifetime_mastery", anchorRegistry),
-        ) {
+        MasterSearchAnchor("path:lifetime_mastery") {
+        CadenceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1755,6 +1765,7 @@ fun PathScreen(
                         .fillMaxHeight(),
                 )
             }
+        }
         }
     }
     }

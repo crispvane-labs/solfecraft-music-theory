@@ -4,7 +4,11 @@ import au.curatedtech.musictheorymaster.audio.MetronomeTimeSignature
 import au.curatedtech.musictheorymaster.audio.SynthVoice
 import au.curatedtech.musictheorymaster.audio.WavBouncePreset
 import au.curatedtech.musictheorymaster.data.DailyGoalPreset
+import au.curatedtech.musictheorymaster.data.PinnedFeaturesCodec
+import au.curatedtech.musictheorymaster.data.ProgressBackupCodec
+import au.curatedtech.musictheorymaster.data.UserProgress
 import au.curatedtech.musictheorymaster.data.WorksheetTemplate
+import au.curatedtech.musictheorymaster.navigation.CadenceDestination
 import au.curatedtech.musictheorymaster.ui.theme.AppThemeMode
 import au.curatedtech.musictheorymaster.viewmodel.LessonTabMode
 import java.io.File
@@ -39,11 +43,64 @@ class MasterSearchCatalogTest {
     }
 
     @Test
-    fun allFourPrimaryTabs_areMappedAndTopRanked() {
+    fun allFiveDockTabs_haveSearchRightOfToolsAndAreTopRanked() {
+        val dockTabs = CadenceDestination.entries
+        assertEquals(
+            listOf("Path", "Lesson", "Harmony", "Tools", "Search"),
+            dockTabs.map { it.label },
+        )
+        assertEquals("tools", dockTabs[3].route)
+        assertEquals("search", dockTabs[4].route)
+
         assertEquals(MasterSearchCatalog.JumpTab.PATH, MasterSearchCatalog.search("path tab").first().command.tab)
         assertEquals(MasterSearchCatalog.JumpTab.LESSON, MasterSearchCatalog.search("lesson tab").first().command.tab)
         assertEquals(MasterSearchCatalog.JumpTab.HARMONY, MasterSearchCatalog.search("harmony tab").first().command.tab)
         assertEquals(MasterSearchCatalog.JumpTab.TOOLS, MasterSearchCatalog.search("tools tab").first().command.tab)
+        assertEquals(MasterSearchCatalog.JumpTab.SEARCH, MasterSearchCatalog.search("search tab").first().command.tab)
+        assertEquals(MasterSearchCatalog.JumpTab.SEARCH, MasterSearchCatalog.search("pinned features").first().command.tab)
+    }
+
+    @Test
+    fun pinAndUnpinFeatures_persistsOrderRoundTripsBackupAndResolvesEveryFeature() {
+        var pinned = emptyList<String>()
+        // Tap "Pin" on three features across different tabs
+        pinned = PinnedFeaturesCodec.toggle(pinned, "tools:metronome")
+        pinned = PinnedFeaturesCodec.toggle(pinned, "feature-361")
+        pinned = PinnedFeaturesCodec.toggle(pinned, "harmony-eardeck-jazzharmony")
+        assertEquals(listOf("tools:metronome", "feature-361", "harmony-eardeck-jazzharmony"), pinned)
+
+        // Encode/decode persistence (simulating DataStore restart)
+        val encoded = PinnedFeaturesCodec.encode(pinned)
+        val decoded = PinnedFeaturesCodec.decode(encoded)
+        assertEquals(pinned, decoded)
+
+        // Resolve for display in Search tab "Pinned features" section
+        val resolved = MasterSearchCatalog.resolvePinnedItems(decoded)
+        assertEquals(3, resolved.size)
+        assertEquals("tools:metronome", resolved[0].first)
+        assertTrue(resolved[1].second.title.contains("361"))
+        assertEquals(EarDeckMode.JazzHarmony, resolved[2].second.command.earDeckMode)
+
+        // Tap yellow star symbol on "feature-361" -> unpins and reverts cleanly
+        val afterUnpin = PinnedFeaturesCodec.toggle(decoded, "feature-361")
+        assertEquals(listOf("tools:metronome", "harmony-eardeck-jazzharmony"), afterUnpin)
+
+        // Round-trip through SHA-256 verified ProgressBackupCodec
+        val backupJson = ProgressBackupCodec.encode(UserProgress(pinnedFeatureIds = afterUnpin))
+        val imported = ProgressBackupCodec.decodeAndValidate(backupJson, requireValidChecksum = true)
+        assertTrue(imported is au.curatedtech.musictheorymaster.data.BackupImportResult.Success)
+        assertEquals(
+            afterUnpin,
+            (imported as au.curatedtech.musictheorymaster.data.BackupImportResult.Success).progress.pinnedFeatureIds,
+        )
+
+        // Verify EVERY item ID and EVERY anchorId in MasterSearchCatalog resolves cleanly when pinned
+        for (item in MasterSearchCatalog.items) {
+            assertNotNull("Pin key '${item.id}' failed to resolve", MasterSearchCatalog.resolvePinnedItem(item.id))
+            item.command.anchorId?.let { anchor ->
+                assertNotNull("Anchor pin key '$anchor' failed to resolve", MasterSearchCatalog.resolvePinnedItem(anchor))
+            }
+        }
     }
 
     @Test
