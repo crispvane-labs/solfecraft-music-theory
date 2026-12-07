@@ -2869,6 +2869,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6ae. Phase 30 Text-Spacing Guard & Just-vs-12TET Perfect-Fifth Beat-Rate Lab
+        TextSpacingGuardCard()
+        FifthBeatRateCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

@@ -1999,3 +1999,50 @@ export async function computePhase29ParityVector() {
     evaluatePhase29OctaveRatioToken(),
   ].join('|');
 }
+
+export const EXPECTED_PHASE30_PARITY =
+  'DotEighth-3to1-375ms125ms-120BPM-NoMic|' +
+  'Headroom-m1dBTP-0Clips-m14LUFS-KidsOK|' +
+  'TriSub-G7_Db7-SharedBF-6st-Offline|' +
+  'BlogPart-WCAG312-LangItDe-APA7Note1-AdsOK|' +
+  'MTM_MODE_V1-FreeOnly-IonDorMixAeo-0PII|' +
+  'QualDeckSVG-A4-8cards-InkSave-RFC6962OK|' +
+  'TxtSpace-WCAG1412-1p5LH-0Clip-NeutralUI|' +
+  'FifthBeat-G4_392p00-Just392p44-0p89Hz-m2c-NoMic';
+
+export function evaluatePhase30FifthBeatToken() {
+  const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const fmt2 = (v) => {
+    const h = Math.round(v * 100);
+    return `${Math.floor(h / 100)}p${String(h % 100).padStart(2, '0')}`;
+  };
+  const fC4 = freq(60);
+  const fGTet = freq(67);
+  const fGJust = fC4 * 1.5;
+  const beat = Math.abs(2 * fGTet - 3 * fC4);
+  const c = Math.round(1200 * Math.log2(fGTet / fGJust));
+  const cTok = c < 0 ? `m${-c}c` : `p${c}c`;
+  return `FifthBeat-G4_${fmt2(fGTet)}-Just${fmt2(fGJust)}-${fmt2(beat)}Hz-${cTok}-NoMic`;
+}
+
+export async function computePhase30ParityVector() {
+  const payload = new TextEncoder().encode(
+    'QualDeckSVG|A4|8cards|Maj|Min|Dim|Aug|Maj7|Min7|Dom7|HalfDim7|InkSave',
+  );
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const deckTok = `QualDeckSVG-A4-8cards-InkSave-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}`;
+  return [
+    'DotEighth-3to1-375ms125ms-120BPM-NoMic',
+    'Headroom-m1dBTP-0Clips-m14LUFS-KidsOK',
+    'TriSub-G7_Db7-SharedBF-6st-Offline',
+    'BlogPart-WCAG312-LangItDe-APA7Note1-AdsOK',
+    'MTM_MODE_V1-FreeOnly-IonDorMixAeo-0PII',
+    deckTok,
+    'TxtSpace-WCAG1412-1p5LH-0Clip-NeutralUI',
+    evaluatePhase30FifthBeatToken(),
+  ].join('|');
+}

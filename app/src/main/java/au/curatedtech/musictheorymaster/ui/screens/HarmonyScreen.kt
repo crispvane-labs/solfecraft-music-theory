@@ -1063,6 +1063,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogMeasureVerifierCard()
+
+        // Phase 30: Tritone Substitution Jazz Lab & Blog Language-of-Parts Verifier
+        TritoneSubLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogLangPartVerifierCard()
     }
 }
 

@@ -167,6 +167,12 @@ import {
   EXPECTED_PHASE29_PARITY,
   verifyKeySigDrillPacket,
 } from '../src/phase29_global_studio.mjs';
+import {
+  computePhase30ParityVector,
+  evaluateFifthBeatToken,
+  EXPECTED_PHASE30_PARITY,
+  verifyModeDrillPacket,
+} from '../src/phase30_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -565,4 +571,13 @@ test('Phase 29 Offbeat, IntroTrim, NinthLab, BlogMeas, KeySigDrill, DegDeck, Tab
   const ksLeak = verifyKeySigDrillPacket('Email key sigs to pupil@example.com', true);
   assert.equal(ksLeak.redactedPiiCount, 1);
   assert.equal(evaluateOctaveRatioToken(), 'OctRatio-A2_110-A3_220-A4_440-A5_880-NoMic');
+});
+
+test('Phase 30 DotEighth, Headroom, TriSub, BlogPart, ModeDrill, QualDeck, TxtSpace & FifthBeat pass in PWA', async () => {
+  const parity30 = await computePhase30ParityVector();
+  console.log(`PWA_PHASE30_PARITY=${parity30}`);
+  assert.equal(parity30, EXPECTED_PHASE30_PARITY);
+  const mLeak = verifyModeDrillPacket('Email modes to pupil@example.com', true);
+  assert.equal(mLeak.redactedPiiCount, 1);
+  assert.equal(evaluateFifthBeatToken(), 'FifthBeat-G4_392p00-Just392p44-0p89Hz-m2c-NoMic');
 });

@@ -1432,6 +1432,10 @@ fun PathScreen(
         FreeTierKeySigDrillCard()
         PrintableDegreeDeckCard()
 
+        // 5ag. Phase 30 Mode Ear-Training Drill Pack & Printable A4 Chord-Quality Deck
+        FreeTierModeDrillCard()
+        PrintableChordQualDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(
