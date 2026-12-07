@@ -161,6 +161,12 @@ import {
   EXPECTED_PHASE28_PARITY,
   verifyCadenceDrillPacket,
 } from '../src/phase28_global_studio.mjs';
+import {
+  computePhase29ParityVector,
+  evaluateOctaveRatioToken,
+  EXPECTED_PHASE29_PARITY,
+  verifyKeySigDrillPacket,
+} from '../src/phase29_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -550,4 +556,13 @@ test('Phase 28 TripletFeel, DialogLufs, SixthChord, BlogLand, CadenceDrill, InvD
   const cadLeak = verifyCadenceDrillPacket('Email cadence drill to pupil@example.com', true);
   assert.equal(cadLeak.redactedPiiCount, 1);
   assert.equal(evaluateSemitoneFreqToken(), 'SemiFreq-C4_261p63-E4_329p63-G4_392p00-NoMic');
+});
+
+test('Phase 29 Offbeat, IntroTrim, NinthLab, BlogMeas, KeySigDrill, DegDeck, TabOrder & OctRatio pass in PWA', async () => {
+  const parity29 = await computePhase29ParityVector();
+  console.log(`PWA_PHASE29_PARITY=${parity29}`);
+  assert.equal(parity29, EXPECTED_PHASE29_PARITY);
+  const ksLeak = verifyKeySigDrillPacket('Email key sigs to pupil@example.com', true);
+  assert.equal(ksLeak.redactedPiiCount, 1);
+  assert.equal(evaluateOctaveRatioToken(), 'OctRatio-A2_110-A3_220-A4_440-A5_880-NoMic');
 });

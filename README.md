@@ -1,8 +1,8 @@
-# Solfecraft: Music Theory (`1.0.0` / `v53` RC)
+# Solfecraft: Music Theory (`1.0.0` / `v54` RC)
 
 **Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
 **Compliance Baseline:** 7 December 2026  
-**Status:** Release Candidate (`v1.0.0-rc24-v53`) — `224 / 224` Offline Features Across 28 Studios & 6 Runtimes  
+**Status:** Release Candidate (`v1.0.0-rc25-v54`) — `232 / 232` Offline Features Across 29 Studios & 6 Runtimes  
 **Master Workflow Plan, Store Kit & FTO Audit:** [docs/MASTER_PLAN_WORKFLOW_2026.md](./docs/MASTER_PLAN_WORKFLOW_2026.md) • [docs/STORE_READINESS_KIT_STEP9.md](./docs/STORE_READINESS_KIT_STEP9.md) • [docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md](./docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md) • [docs/ROADMAP_STATUS_V52.md](./docs/ROADMAP_STATUS_V52.md)
 
 **Solfecraft: Music Theory** is a 100% offline, zero-PII, zero-tracking music theory studio, ear trainer, global musicology lab, family classroom companion, and RFC-6962 cryptographic snippet vault.
@@ -23,7 +23,7 @@
 
 ---
 
-## Feature Summary (224 / 224 Across 28 Phases)
+## Feature Summary (232 / 232 Across 29 Phases)
 
 1. **Phase 1 — Global Pedagogy & Accessibility:** Sensory Calm mode, CVD dual-coded pitch shapes, Dyslexia Pastel & E-Ink themes, phonetic Talking Scores, German/Nordic/Japanese *Iroha* & UK/US dialects, Riemannian *Funktionstheorie*, neuro-symbolic Explain-Why diagnostics, SM-2 spaced repetition, and cadence-primed functional drone ear training.
 2. **Phase 2 — Songwriting & Multi-Instrument Lab:** Nashville Number System, vocal transposer, 36-tuning fretboard with left-handed mirror, reverse chord grip identifier, functional fakebook templates, 4-track SMF-0 MIDI step sequencer, Takadimi/Kodály rhythm solfège with ghost metronome, and pivot-chord modulation.
@@ -53,6 +53,7 @@
 26. **Phase 26 — Dotted-Quarter Compound Pulse Trainer, Audio DC-Offset Precheck, Augmented & Diminished Triad Lab, Blog Time-Freshness Verifier, Free-Tier Zero-PII Repertoire-Balance Verifier, Printable A4 Articulation & Ornament Deck, Single-Tap Alternative Guard & Acoustic `12-TET` Semitone-Cents Lab:** `9/8` (`3`-beat) & `12/8` (`4`-beat) compound pulse trainer (`NoMic`), `0.00` DC offset / `-1.0 dBTP` / `48 kHz` Kids precheck, offline `C Aug` (`4+4`) & `C Dim` (`3+3`) triad lab, WCAG 2.2 AA `<time datetime>` ISO-8601 + single APA 7 `Note.` Blogger/Ads verifier, free-tier zero-PII `MTM_REP_V1` `30/30/40` balance verifier (AU APP 1.7–1.9), ink-saving A4 8-card RFC-6962 sealed SVG ornament deck, WCAG 2.2 SC `2.5.1` single-tap alternative guard (`0` pinch-only locks, `NeutralUI`), and pure-math `12-TET` semitone-cents lab (`m2=100c`, `M3=400c`, `P5=700c`, `P8=1200c`, `NoMic`).
 27. **Phase 27 — Cut-Time (`2/2`) vs. Common-Time (`4/4`) Pulse Trainer, Audio LUFS/LRA Precheck, Suspended (`sus2`/`sus4`) & Add9 Voicing Lab, Blog Abbreviation Verifier, Free-Tier Zero-PII Harmonic-Progression Drill Verifier, Printable A4 Musical-Form Reference Deck, Character-Shortcut Remap Guard & Acoustic Concert-Pitch Calibration Lab:** `4/4` (`4q`) vs. `2/2` (`2h`) pulse trainer (`NoMic`), `-14 LUFS` / `6.5 LU` LRA Kids precheck, offline `Csus2`, `Csus4`, `Cadd9` voicing lab, WCAG 2.2 SC `3.1.4` `<abbr title>` + single APA 7 `Note.` Blogger/Ads verifier, free-tier zero-PII `MTM_PROG_V1` `I-V-vi-IV` drill (AU APP 1.7–1.9), ink-saving A4 8-card RFC-6962 sealed SVG musical-form deck, WCAG 2.2 SC `2.1.4` remappable shortcut guard (`0` browser traps, `NeutralUI`), and pure-math concert-pitch calibration (`A415=-101c`, `A440=0c`, `A442=+8c`, `NoMic`).
 28. **Phase 28 — Triplet & Tuplet Feel Subdivider, Lesson Dialog LUFS & True-Peak Guard, Sixth Chords (`maj6`/`m6`) & Inversion Lab, Blog ARIA Landmark Verifier, Free-Tier Zero-PII Cadence Ear-Training Drill Pack, Printable A4 Interval-Inversion Flashcard Deck, WCAG 2.2.1 Timing-Adjustable Pause Guard & Equal-Temperament Semitone Frequency Table:** Straight (`50%`) vs. triplet (`33%`) vs. shuffle (`67%`) feel subdivider (`NoMic`), `-14 LUFS` / `-1 dBTP` / `+18 dB` dialog-clarity Kids precheck, offline `C6` (`0,4,7,9`) & `Cm6` (`0,3,7,9`) voicing lab, WCAG 2.2 SC `1.3.1` `<main>/<article>/<nav>` + single APA 7 `Note.` Blogger/Ads verifier, free-tier zero-PII `MTM_CADENCE_V1` (`PAC`/`IAC`/`HC`/`DC`) drill pack, ink-saving A4 8-card RFC-6962 sealed Rule-of-9 interval-inversion deck, WCAG 2.2 SC `2.2.1` pause/10x-extend timing guard (`0` auto-expire loss, `NeutralUI`), and pure-math 12-TET frequency table (`C4=261.63Hz`, `E4=329.63Hz`, `G4=392.00Hz`, `NoMic`).
+29. **Phase 29 — Syncopated Off-Beat Accent & Groove Counter, Intro/Outro Loudness & Silence-Trim Guard, Ninth & Extended Chord (`maj9`/`m9`/`dom9`) Voicing Lab, Blog Focus-Visible & Reading-Measure Verifier, Free-Tier Circle-of-Fifths Key-Signature Drill Pack, Printable A4 Scale-Degree & Solfege Deck, WCAG 2.4.3 Deterministic Tab-Order Guard & Acoustic Octave-Doubling Ratio Lab:** `4/4` off-beat `&` accent grid (`1,3,5,7`, `300ms` at 100 BPM, `NoMic`), `-14 LUFS` / `<=500ms` lead / `<=1000ms` tail Kids-safe trim guard, offline `Cmaj9`/`Cm9`/`C9` voicing lab, WCAG 2.2 SC `2.4.7` `2px` focus + `<=75ch` measure + single APA 7 `Note.` Blogger/Ads verifier, free-tier zero-PII `MTM_KEYSIG_V1` (`C0`/`G1s`/`D2s`/`F1b`) drill pack, ink-saving A4 8-card RFC-6962 sealed scale-degree/solfège deck, WCAG 2.2 SC `2.4.3` natural `tabindex=0` guard (`0` positive traps, `NeutralUI`), and pure-math octave-doubling lab (`A2=110Hz`..`A5=880Hz`, `NoMic`).
 
 ---
 

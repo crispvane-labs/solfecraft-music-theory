@@ -3371,6 +3371,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     DialogLufsGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    OffbeatGrooveCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    IntroOutroGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

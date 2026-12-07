@@ -2863,6 +2863,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6ad. Phase 29 Deterministic Tab-Order Guard & Acoustic Octave-Doubling Ratio Lab
+        TabOrderGuardCard()
+        OctaveRatioTableCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

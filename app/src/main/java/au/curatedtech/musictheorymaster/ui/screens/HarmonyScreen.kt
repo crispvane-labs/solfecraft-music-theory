@@ -1057,6 +1057,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogLandmarkVerifierCard()
+
+        // Phase 29: Ninth Chord Voicing Lab & Blog Focus-Visible/Measure Verifier
+        NinthChordLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogMeasureVerifierCard()
     }
 }
 

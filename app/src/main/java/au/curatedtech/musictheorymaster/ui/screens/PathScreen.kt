@@ -1428,6 +1428,10 @@ fun PathScreen(
         FreeTierCadenceDrillCard()
         PrintableInvDeckCard()
 
+        // 5af. Phase 29 Circle-of-Fifths Key-Sig Drill & Printable A4 Scale-Degree Deck
+        FreeTierKeySigDrillCard()
+        PrintableDegreeDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(
