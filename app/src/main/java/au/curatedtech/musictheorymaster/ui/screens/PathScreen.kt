@@ -1416,6 +1416,10 @@ fun PathScreen(
         FreeTierMilestoneReviewCard()
         PrintableCadenceDeckCard()
 
+        // 5ac. Phase 26 Repertoire-Balance Verifier & Printable A4 Ornament Reference Deck
+        FreeTierRepertoireBalanceCard()
+        PrintableOrnamentDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

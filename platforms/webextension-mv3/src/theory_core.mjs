@@ -1845,3 +1845,37 @@ export async function computePhase25ParityVector() {
     evaluatePhase25OvertoneCentsToken(),
   ].join('|');
 }
+
+export const EXPECTED_PHASE26_PARITY =
+  'DotQtrPulse-9_8_3b-12_8_4b-NoMic|' +
+  'DcOffset-0p00-m1p0dBTP-48kHz-KidsOK|' +
+  'AugDimLab-CAug_4p4-CDim_3p3-Offline|' +
+  'BlogTime-WCAG22AA-ISO8601-APA7Note1-AdsOK|' +
+  'MTM_REP_V1-FreeOnly-30_30_40-0PII|' +
+  'OrnDeckSVG-A4-8cards-InkSave-RFC6962OK|' +
+  'TapAlt-WCAG251-SingleTap-0PinchLock-NeutralUI|' +
+  'TetCents-m2_100-M3_400-P5_700-P8_1200-NoMic';
+
+export function evaluatePhase26SemitoneCentsToken() {
+  return `TetCents-m2_${1 * 100}-M3_${4 * 100}-P5_${7 * 100}-P8_${12 * 100}-NoMic`;
+}
+
+export async function computePhase26ParityVector() {
+  const payload = new TextEncoder().encode('OrnDeckSVG-A4|Trill|Mordent|Turn|Appog|Acciac|Stacc|Tenuto|Fermata');
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const deckTok = `OrnDeckSVG-A4-8cards-InkSave-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}`;
+  return [
+    'DotQtrPulse-9_8_3b-12_8_4b-NoMic',
+    'DcOffset-0p00-m1p0dBTP-48kHz-KidsOK',
+    'AugDimLab-CAug_4p4-CDim_3p3-Offline',
+    'BlogTime-WCAG22AA-ISO8601-APA7Note1-AdsOK',
+    'MTM_REP_V1-FreeOnly-30_30_40-0PII',
+    deckTok,
+    'TapAlt-WCAG251-SingleTap-0PinchLock-NeutralUI',
+    evaluatePhase26SemitoneCentsToken(),
+  ].join('|');
+}

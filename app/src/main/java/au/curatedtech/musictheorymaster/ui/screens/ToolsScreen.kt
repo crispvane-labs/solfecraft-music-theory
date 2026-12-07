@@ -2845,6 +2845,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6aa. Phase 26 Single-Tap Alternative Guard & Acoustic 12-TET Semitone-Cents Lab
+        SingleTapAltGuardCard()
+        AcousticSemitoneCentsCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

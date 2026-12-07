@@ -1039,6 +1039,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogLangOrderVerifierCard()
+
+        // Phase 26: Augmented/Diminished Triad Lab & Blog Time-Freshness Verifier
+        AugDimTriadLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogTimeFreshnessVerifierCard()
     }
 }
 

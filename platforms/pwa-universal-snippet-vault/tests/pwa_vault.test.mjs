@@ -143,6 +143,12 @@ import {
   EXPECTED_PHASE25_PARITY,
   verifyMilestoneReviewPacket,
 } from '../src/phase25_global_studio.mjs';
+import {
+  computePhase26ParityVector,
+  evaluateSemitoneCentsToken,
+  EXPECTED_PHASE26_PARITY,
+  verifyRepertoireBalancePacket,
+} from '../src/phase26_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -503,4 +509,14 @@ test('Phase 25 MeterShift, NoiseFloor, SymScale, BlogLang, MilestoneReview, Cade
   assert.equal(msLeak.redactedPiiCount, 1);
   assert.equal(msLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateOvertoneCentsToken(), 'OvertoneCents-H2_1200-H3_1902-H4_2400-H5_2786-NoMic');
+});
+
+test('Phase 26 DotQtrPulse, DcOffset, AugDimLab, BlogTime, RepertoireBalance, OrnDeck, TapAlt & TetCents pass in PWA', async () => {
+  const parity26 = await computePhase26ParityVector();
+  console.log(`PWA_PHASE26_PARITY=${parity26}`);
+  assert.equal(parity26, EXPECTED_PHASE26_PARITY);
+  const repLeak = verifyRepertoireBalancePacket('Send repertoire to student@example.com', true);
+  assert.equal(repLeak.redactedPiiCount, 1);
+  assert.equal(repLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateSemitoneCentsToken(), 'TetCents-m2_100-M3_400-P5_700-P8_1200-NoMic');
 });

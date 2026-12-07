@@ -3353,6 +3353,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     NoiseFloorTrimPrecheckCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    DottedQuarterPulseCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    AudioDcOffsetPrecheckCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {
