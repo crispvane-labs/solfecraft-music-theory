@@ -27,6 +27,7 @@ import au.curatedtech.musictheorymaster.model.StudioHubCatalog
 
 @Composable
 fun StudioHubCard(
+    modifier: Modifier = Modifier,
     onNavigateToTab: (StudioHubCatalog.StudioTabTarget) -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
@@ -36,7 +37,7 @@ fun StudioHubCard(
     }
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

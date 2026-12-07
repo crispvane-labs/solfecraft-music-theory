@@ -1,10 +1,10 @@
-# Solfecraft: Music Theory (`1.0.0` / `v65` RC) — Master End-to-End Workflow Plan
+# Solfecraft: Music Theory (`1.0.0` / `v66` Pre-Launch RC) — Master End-to-End Workflow Plan
 
 **Workflow Standard:** Best-Practice End-to-End Workflow Plan (5 Phases / 13 Steps)  
 **Compliance Baseline Date:** 7 December 2026  
 **Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
 **Default Zero-PII Package ID:** `org.solfecraft.musictheory` *(opt-in local `keystore.properties` / `MTM_APPLICATION_ID` override preserved)*  
-**Current Milestone:** `v1.0.0-rc36-v65` (**`400 / 400` Live Offline Features Complete** Across 38 Studios, 8 Pillars & 6 Runtimes)
+**Current Milestone:** `v1.0.0-rc37-v66` (**Pre-Launch RC — `400 / 400` Live Offline Features** + Hardened Manifest/16KB Packaging + Bundled `OFL-1.1`/`Apache-2.0`/`CC0-1.0` Assets)
 
 ---
 

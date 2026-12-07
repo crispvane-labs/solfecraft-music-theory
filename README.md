@@ -1,8 +1,8 @@
-# Solfecraft: Music Theory (`1.0.0` / `v65` RC — `400 / 400` Milestone)
+# Solfecraft: Music Theory (`1.0.0` / `v66` Pre-Launch RC — `400 / 400` Milestone)
 
 **Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
 **Compliance Baseline:** 7 December 2026  
-**Status:** Release Candidate (`v1.0.0-rc36-v65`) — **`400 / 400` Live Offline Features** Across 38 Studios, 8 Expansion Pillars & 6 Runtimes  
+**Status:** Pre-Launch Release Candidate (`v1.0.0-rc37-v66`) — **`400 / 400` Live Offline Features** + Bundled `OFL-1.1` / `Apache-2.0` / `CC0-1.0` Assets Across 6 Runtimes  
 **Master Workflow Plan, Store Kit & FTO Audit:** [docs/MASTER_PLAN_WORKFLOW_2026.md](./docs/MASTER_PLAN_WORKFLOW_2026.md) • [docs/STORE_READINESS_KIT_STEP9.md](./docs/STORE_READINESS_KIT_STEP9.md) • [docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md](./docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md) • [docs/ROADMAP_STATUS_V52.md](./docs/ROADMAP_STATUS_V52.md)
 
 **Solfecraft: Music Theory** is a 100% offline, zero-PII, zero-tracking music theory studio, ear trainer, global musicology lab, family classroom companion, and RFC-6962 cryptographic snippet vault.

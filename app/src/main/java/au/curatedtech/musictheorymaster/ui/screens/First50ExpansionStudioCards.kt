@@ -15,13 +15,17 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import au.curatedtech.musictheorymaster.audio.BundledSampleCatalog
+import au.curatedtech.musictheorymaster.audio.BundledSamplePlayer
 import au.curatedtech.musictheorymaster.model.Pillar1AcousticInstrumentsEngine
 import au.curatedtech.musictheorymaster.model.Pillar2OfflineAiEngines
 import au.curatedtech.musictheorymaster.model.Pillar3PublicDomainScoresEngine
@@ -41,6 +45,11 @@ fun First50ExpansionStudioCards(
     val ai = Pillar2OfflineAiEngines.modules[aiIdx]
     val score = Pillar3PublicDomainScoresEngine.corpora[scoreIdx]
     val acoust = Pillar4AcousticsPart1Engine.modules[acoustIdx]
+    val context = LocalContext.current
+    val samplePlayer = remember(context) { BundledSamplePlayer(context) }
+    DisposableEffect(samplePlayer) {
+        onDispose { samplePlayer.release() }
+    }
 
     // Pillar 1: 16 Offline Acoustic Instrument Banks (Features 305–320)
     Card(
@@ -69,11 +78,22 @@ fun First50ExpansionStudioCards(
                 text = "${inst.name} • ${inst.family} • ${inst.license} (${inst.sourceTag}) • Cap ${inst.budgetMb} MB • Safe-SPL ${inst.maxLufs} LUFS",
                 style = MaterialTheme.typography.bodySmall,
             )
-            Button(
-                onClick = { onPlayChord(inst.demoChordMidi) },
-                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
-            ) {
-                Text("Audition ${inst.name.substringBefore(" (")}")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { onPlayChord(inst.demoChordMidi) },
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Text("Audition ${inst.name.substringBefore(" (")}")
+                }
+                Button(
+                    onClick = {
+                        val sample = BundledSampleCatalog.pianoSamples[instIdx % BundledSampleCatalog.pianoSamples.size]
+                        samplePlayer.playAssetSample(sample.assetPath)
+                    },
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Text("Play CC0 Piano")
+                }
             }
             Text(
                 text = "Parity: ${Pillar1AcousticInstrumentsEngine.computePillar1ParityToken()}",
