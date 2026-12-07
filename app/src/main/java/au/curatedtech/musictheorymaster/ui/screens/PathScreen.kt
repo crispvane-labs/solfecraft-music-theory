@@ -1456,6 +1456,10 @@ fun PathScreen(
         FreeTierSeventhDrillCard()
         PrintableIntervalDeckCard()
 
+        // 5am. Phase 36 Cadence-Type Drill Pack & Printable A4 Tempo-Marking Deck
+        FreeTierCadenceTypeDrillCard()
+        PrintableTempoDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

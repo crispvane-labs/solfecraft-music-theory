@@ -203,6 +203,12 @@ import {
   EXPECTED_PHASE35_PARITY,
   verifySeventhDrillPacket,
 } from '../src/phase35_global_studio.mjs';
+import {
+  computePhase36ParityVector,
+  evaluateMajorSecondBeatToken,
+  EXPECTED_PHASE36_PARITY,
+  verifyCadenceTypeDrillPacket,
+} from '../src/phase36_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -655,4 +661,13 @@ test('Phase 35 CompDot, RumbGrd, Drop3Lab, BlogSamp, SeventhDrill, IntRef, DragA
   const sLeak = verifySeventhDrillPacket('Email sevenths to pupil@example.com', true);
   assert.equal(sLeak.redactedPiiCount, 1);
   assert.equal(evaluateMinorSixthBeatToken(), 'Min6Beat-Ab4_415p30-Just418p60-16p48Hz-m14c-NoMic');
+});
+
+test('Phase 36 AllaBrv, PopGrd, RootlessA, BlogVar, CadTypeDrill, TempoRef, TgtSpc & Maj2Beat pass in PWA', async () => {
+  const parity36 = await computePhase36ParityVector();
+  console.log(`PWA_PHASE36_PARITY=${parity36}`);
+  assert.equal(parity36, EXPECTED_PHASE36_PARITY);
+  const cLeak = verifyCadenceTypeDrillPacket('Email cadences to pupil@example.com', true);
+  assert.equal(cLeak.redactedPiiCount, 1);
+  assert.equal(evaluateMajorSecondBeatToken(), 'Maj2Beat-D4_293p66-Just294p33-5p31Hz-m4c-NoMic');
 });

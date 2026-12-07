@@ -3413,6 +3413,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     LowCutRumbleGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    AllaBrevePulseCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    PlosivePopGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

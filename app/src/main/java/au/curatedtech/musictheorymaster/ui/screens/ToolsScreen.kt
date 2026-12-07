@@ -2905,6 +2905,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6ak. Phase 36 Target-Space Guard & Just-vs-12TET Major-Second Beat-Rate Lab
+        TargetSpaceGuardCard()
+        MajorSecondBeatRateCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
