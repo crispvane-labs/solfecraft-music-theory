@@ -47,6 +47,14 @@ All third-party libraries used by Solfecraft are bundled strictly at build time 
 
 Full `SIL OFL 1.1` license text is bundled alongside the fonts in `app/src/main/assets/fonts/BRAVURA_OFL_LICENSE.txt` (`sha256: bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf`).
 
+## 5. Bundled Open-License Offline Neural Models (`app/src/main/assets/models/`)
+
+| Component | Upstream Source | License | SHA-256 Digest |
+| --- | --- | --- | --- |
+| **Spotify Basic Pitch (`basic_pitch_nmp.tflite`)** — Polyphonic Audio-to-MIDI LiteRT/TFLite Model (`204,448 B`) | Spotify AB (`spotify/basic-pitch`) | Apache License 2.0 (`Apache-2.0`) | `3db297d54af8e01c6e5618245c956b1d71b6a2b978cb2dedb527173186552676` |
+
+Full `Apache-2.0` license text is bundled alongside the model in `app/src/main/assets/models/BASIC_PITCH_APACHE2_LICENSE.txt` (`sha256: 929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37`).
+
 ---
 
 Full license texts for Apache License 2.0 (`Apache-2.0`), Eclipse Public License 1.0 (`EPL-1.0`), and SIL Open Font License 1.1 (`OFL-1.1`) apply to the respective upstream components listed above.

@@ -25,6 +25,8 @@ import au.curatedtech.musictheorymaster.model.Pillar5EngravingFontsEngine
 import au.curatedtech.musictheorymaster.model.Pillar6DictionaryCorporaEngine
 import au.curatedtech.musictheorymaster.model.Pillar7StudioAccessibilityEngine
 import au.curatedtech.musictheorymaster.model.Pillar8GovernancePrintEngine
+import au.curatedtech.musictheorymaster.ui.theme.SmuflMusicTypography
+import au.curatedtech.musictheorymaster.ui.theme.rememberBravuraTextFontFamily
 
 @Composable
 fun Final46ExpansionStudioCards() {
@@ -39,6 +41,7 @@ fun Final46ExpansionStudioCards() {
     val p6 = Pillar6DictionaryCorporaEngine.corpora[p6Idx]
     val p7 = Pillar7StudioAccessibilityEngine.modules[p7Idx]
     val p8 = Pillar8GovernancePrintEngine.modules[p8Idx]
+    val bravuraFont = rememberBravuraTextFontFamily()
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -76,6 +79,11 @@ fun Final46ExpansionStudioCards() {
                 }
             }
             Text(text = "${p5.title} • ${p5.format} • ${p5.license} • ${p5.budgetMb} MB cap", style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = "Bravura SMuFL Live Preview: ${SmuflMusicTypography.sampleGlyphStrip()}",
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = bravuraFont,
+            )
             Text(text = "Parity: ${Pillar5EngravingFontsEngine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
         }
     }

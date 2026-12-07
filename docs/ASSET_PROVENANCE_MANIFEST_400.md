@@ -17,7 +17,7 @@ This manifest documents verified, legally clean, zero-royalty upstream open-sour
 
 | Upstream Source | License | Model Format & Size | Solfecraft Ingestion Strategy | Privacy & Compliance Requirement |
 | :--- | :--- | :--- | :--- | :--- |
-| **Spotify Basic Pitch** (`spotify/basic-pitch`) | **Apache License 2.0** | `.tflite` / **LiteRT** (`~0.84–3.0 MB` quantized) | Bundle quantized LiteRT `.tflite` model for offline polyphonic audio-to-MIDI + pitch-bend transcription | Retain Apache-2.0 `LICENSE` & `NOTICE`; opt-in mic processed strictly in RAM (`0` recording/upload/PII) |
+| **Spotify Basic Pitch** (`spotify/basic-pitch`) | **Apache License 2.0** | `.tflite` / **LiteRT** (`204,448 B` / `0.20 MB` `TFL3`) | **INGESTED (`basic_pitch_nmp.tflite` `sha256:3db297d54af8e01c...`)** in `app/src/main/assets/models/` | Retain Apache-2.0 `BASIC_PITCH_APACHE2_LICENSE.txt`; opt-in mic processed strictly in RAM (`0` recording/upload/PII) |
 | **Quantized Pitch / Beat / OMR Models** (LiteRT / ONNX ecosystem) | **Apache License 2.0 / MIT** | `2–8 MB` each (INT8/FP16) | Verify exact upstream Apache-2.0/MIT license per model; reject any NC (Non-Commercial) or AGPL weights | Strictly offline inference; `0` telemetry; 16 KB ELF64-aligned LiteRT native `.so` runtimes |
 
 ---
