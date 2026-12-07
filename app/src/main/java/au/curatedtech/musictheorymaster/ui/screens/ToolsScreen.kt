@@ -2851,6 +2851,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6ab. Phase 27 Character-Shortcut Guard & Acoustic Concert-Pitch Calibration Lab
+        CharShortcutGuardCard()
+        AcousticConcertPitchCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

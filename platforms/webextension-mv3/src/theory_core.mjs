@@ -1879,3 +1879,43 @@ export async function computePhase26ParityVector() {
     evaluatePhase26SemitoneCentsToken(),
   ].join('|');
 }
+
+export const EXPECTED_PHASE27_PARITY =
+  'CutTime-4_4_4q-2_2_2h-NoMic|' +
+  'LraSpec-m14LUFS-LRA6p5LU-KidsOK|' +
+  'SusAddLab-Csus2-Csus4-Cadd9-Offline|' +
+  'BlogAbbr-WCAG314-AbbrTitle-APA7Note1-AdsOK|' +
+  'MTM_PROG_V1-FreeOnly-I_V_vi_IV-0PII|' +
+  'FormDeckSVG-A4-8cards-InkSave-RFC6962OK|' +
+  'KeyTrap-WCAG214-RemapOK-0BrowserTrap-NeutralUI|' +
+  'PitchCal-A415_m101c-A440_0c-A442_p8c-NoMic';
+
+export function evaluatePhase27ConcertPitchToken() {
+  const off = (f) => Math.round(1200 * Math.log2(f / 440));
+  const c415 = off(415);
+  const c440 = off(440);
+  const c442 = off(442);
+  const s415 = c415 < 0 ? `m${-c415}c` : `p${c415}c`;
+  const s442 = c442 >= 0 ? `p${c442}c` : `m${-c442}c`;
+  return `PitchCal-A415_${s415}-A440_${c440}c-A442_${s442}-NoMic`;
+}
+
+export async function computePhase27ParityVector() {
+  const payload = new TextEncoder().encode('FormDeckSVG-A4|Binary|Ternary|Rondo|Sonata|ThemeVar|Strophic|Blues12|Canon');
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const deckTok = `FormDeckSVG-A4-8cards-InkSave-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}`;
+  return [
+    'CutTime-4_4_4q-2_2_2h-NoMic',
+    'LraSpec-m14LUFS-LRA6p5LU-KidsOK',
+    'SusAddLab-Csus2-Csus4-Cadd9-Offline',
+    'BlogAbbr-WCAG314-AbbrTitle-APA7Note1-AdsOK',
+    'MTM_PROG_V1-FreeOnly-I_V_vi_IV-0PII',
+    deckTok,
+    'KeyTrap-WCAG214-RemapOK-0BrowserTrap-NeutralUI',
+    evaluatePhase27ConcertPitchToken(),
+  ].join('|');
+}

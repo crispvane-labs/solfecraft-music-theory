@@ -3359,6 +3359,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     AudioDcOffsetPrecheckCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    CutTimePulseCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    LoudnessRangePrecheckCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

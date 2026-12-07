@@ -149,6 +149,12 @@ import {
   EXPECTED_PHASE26_PARITY,
   verifyRepertoireBalancePacket,
 } from '../src/phase26_global_studio.mjs';
+import {
+  computePhase27ParityVector,
+  evaluateConcertPitchToken,
+  EXPECTED_PHASE27_PARITY,
+  verifyProgDrillPacket,
+} from '../src/phase27_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -519,4 +525,14 @@ test('Phase 26 DotQtrPulse, DcOffset, AugDimLab, BlogTime, RepertoireBalance, Or
   assert.equal(repLeak.redactedPiiCount, 1);
   assert.equal(repLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateSemitoneCentsToken(), 'TetCents-m2_100-M3_400-P5_700-P8_1200-NoMic');
+});
+
+test('Phase 27 CutTime, LraSpec, SusAddLab, BlogAbbr, ProgDrill, FormDeck, KeyTrap & PitchCal pass in PWA', async () => {
+  const parity27 = await computePhase27ParityVector();
+  console.log(`PWA_PHASE27_PARITY=${parity27}`);
+  assert.equal(parity27, EXPECTED_PHASE27_PARITY);
+  const progLeak = verifyProgDrillPacket('Send drill to student@example.com', true);
+  assert.equal(progLeak.redactedPiiCount, 1);
+  assert.equal(progLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateConcertPitchToken(), 'PitchCal-A415_m101c-A440_0c-A442_p8c-NoMic');
 });

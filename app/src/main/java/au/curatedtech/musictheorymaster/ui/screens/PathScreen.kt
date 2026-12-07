@@ -1420,6 +1420,10 @@ fun PathScreen(
         FreeTierRepertoireBalanceCard()
         PrintableOrnamentDeckCard()
 
+        // 5ad. Phase 27 Harmonic-Progression Drill Verifier & Printable A4 Musical-Form Deck
+        FreeTierProgDrillCard()
+        PrintableFormDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

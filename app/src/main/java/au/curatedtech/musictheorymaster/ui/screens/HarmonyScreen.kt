@@ -1045,6 +1045,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogTimeFreshnessVerifierCard()
+
+        // Phase 27: Suspended/Add9 Voicing Lab & Blog Abbreviation Verifier
+        SuspendedAdd9LabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogAbbrVerifierCard()
     }
 }
 
