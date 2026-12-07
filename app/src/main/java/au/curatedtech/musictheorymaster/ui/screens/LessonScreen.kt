@@ -3389,6 +3389,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     SampleRateGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    IrrationalTupletCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    StereoBalanceGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

@@ -1075,6 +1075,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogCiteRefVerifierCard()
+
+        // Phase 32: Quartal/Quintal Modern-Harmony Lab & Blog Native Details Verifier
+        QuartalQuintalLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogDetailsVerifierCard()
     }
 }
 

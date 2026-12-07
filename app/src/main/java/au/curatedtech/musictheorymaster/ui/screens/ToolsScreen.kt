@@ -2881,6 +2881,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6ag. Phase 32 Focus-Appearance Guard & Just-vs-12TET Perfect-Fourth Beat-Rate Lab
+        FocusAppearGuardCard()
+        FourthBeatRateCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

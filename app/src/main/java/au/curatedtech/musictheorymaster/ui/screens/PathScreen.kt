@@ -1440,6 +1440,10 @@ fun PathScreen(
         FreeTierInvDrillCard()
         PrintableMeterDeckCard()
 
+        // 5ai. Phase 32 Interval-Quality Drill Pack & Printable A4 Articulation Deck
+        FreeTierIntQualDrillCard()
+        PrintableArticDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

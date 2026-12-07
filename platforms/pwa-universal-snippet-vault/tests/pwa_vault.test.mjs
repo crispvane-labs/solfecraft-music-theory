@@ -179,6 +179,12 @@ import {
   EXPECTED_PHASE31_PARITY,
   verifyInvDrillPacket,
 } from '../src/phase31_global_studio.mjs';
+import {
+  computePhase32ParityVector,
+  evaluateFourthBeatToken,
+  EXPECTED_PHASE32_PARITY,
+  verifyIntQualDrillPacket,
+} from '../src/phase32_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -595,4 +601,13 @@ test('Phase 31 DblDot, SmpRate, AltDom, BlogCite, InvDrill, MeterDeck, MotAlt & 
   const invLeak = verifyInvDrillPacket('Email inversions to pupil@example.com', true);
   assert.equal(invLeak.redactedPiiCount, 1);
   assert.equal(evaluateThirdBeatToken(), 'ThirdBeat-E4_329p63-Just327p03-10p38Hz-p14c-NoMic');
+});
+
+test('Phase 32 QuinSep, StBal, QuartQuint, BlogDet, IntQualDrill, ArticDeck, FocApp & FourthBeat pass in PWA', async () => {
+  const parity32 = await computePhase32ParityVector();
+  console.log(`PWA_PHASE32_PARITY=${parity32}`);
+  assert.equal(parity32, EXPECTED_PHASE32_PARITY);
+  const iqLeak = verifyIntQualDrillPacket('Email intervals to pupil@example.com', true);
+  assert.equal(iqLeak.redactedPiiCount, 1);
+  assert.equal(evaluateFourthBeatToken(), 'FourthBeat-F4_349p23-Just348p83-1p18Hz-p2c-NoMic');
 });
