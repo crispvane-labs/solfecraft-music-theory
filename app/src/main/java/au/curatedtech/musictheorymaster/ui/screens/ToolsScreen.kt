@@ -110,6 +110,7 @@ import au.curatedtech.musictheorymaster.data.StudioSecurityLockEngine
 import au.curatedtech.musictheorymaster.data.UserProgress
 import au.curatedtech.musictheorymaster.midi.MidiConnectionState
 import au.curatedtech.musictheorymaster.model.CadenceInversionCatalog
+import au.curatedtech.musictheorymaster.model.StudioHubCatalog
 import au.curatedtech.musictheorymaster.model.CadenceType
 import au.curatedtech.musictheorymaster.model.ChordInversion
 import au.curatedtech.musictheorymaster.model.CustomProgressionPreset
@@ -232,6 +233,7 @@ fun ToolsScreen(
     onClearWeakSpots: () -> Unit = {},
     onClearMockExamScores: () -> Unit = {},
     onClearCustomDecks: () -> Unit = {},
+    onNavigateToStudioTab: (StudioHubCatalog.StudioTabTarget) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
@@ -2921,6 +2923,11 @@ fun ToolsScreen(
         RedundantEntryGuardCard()
         MinorSeventhBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
+        )
+
+        // 6an. Pillar 7 Prototype: Searchable 400-Feature Studio Hub
+        StudioHubCard(
+            onNavigateToTab = onNavigateToStudioTab,
         )
 
         // 7. Zero-Permission Local Progress Backup & Safety Card

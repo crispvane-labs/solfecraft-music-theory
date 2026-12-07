@@ -723,6 +723,14 @@ fun MusicTheoryMasterScaffold(
                     onClearWeakSpots = onClearWeakSpots,
                     onClearMockExamScores = onClearMockExamScores,
                     onClearCustomDecks = onClearCustomDecks,
+                    onNavigateToStudioTab = { tab ->
+                        when (tab) {
+                            au.curatedtech.musictheorymaster.model.StudioHubCatalog.StudioTabTarget.LESSON -> navigateToTab(CadenceDestination.Lesson)
+                            au.curatedtech.musictheorymaster.model.StudioHubCatalog.StudioTabTarget.HARMONY -> navigateToTab(CadenceDestination.Harmony)
+                            au.curatedtech.musictheorymaster.model.StudioHubCatalog.StudioTabTarget.PATH -> navigateToTab(CadenceDestination.Path)
+                            au.curatedtech.musictheorymaster.model.StudioHubCatalog.StudioTabTarget.TOOLS -> navigateToTab(CadenceDestination.Tools)
+                        }
+                    },
                 )
             }
                         }
