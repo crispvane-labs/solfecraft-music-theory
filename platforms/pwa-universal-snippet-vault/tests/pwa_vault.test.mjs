@@ -215,6 +215,11 @@ import {
   EXPECTED_PHASE37_PARITY,
   verifyRhythmGridDrillPacket,
 } from '../src/phase37_global_studio.mjs';
+import {
+  computePhase38ParityVector,
+  evaluateMinorSeventhBeatRate,
+  EXPECTED_PHASE38_PARITY,
+} from '../src/phase38_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -685,4 +690,11 @@ test('Phase 37 OddSub, RevGrd, RootlessB, BlogMark, RhyGridDrill, DynRef, HelpLo
   const rLeak = verifyRhythmGridDrillPacket('Email rhythm grid to pupil@example.com', true);
   assert.equal(rLeak.redactedPiiCount, 1);
   assert.equal(evaluateMajorSeventhBeatToken(), 'Maj7Beat-B4_493p88-Just490p55-26p68Hz-p12c-NoMic');
+});
+
+test('Phase 38 AddMet, DuckGrd, ShellLab, BlogQuote, ScalDegDrill, ExprRef, RedEnt & Min7Beat pass in PWA', async () => {
+  const parity38 = computePhase38ParityVector();
+  console.log(`PWA_PHASE38_PARITY=${parity38}`);
+  assert.equal(parity38, EXPECTED_PHASE38_PARITY);
+  assert.equal(evaluateMinorSeventhBeatRate(), 'Min7Beat-Bb4_466p16-Just470p93-23p81Hz-m18c-NoMic');
 });

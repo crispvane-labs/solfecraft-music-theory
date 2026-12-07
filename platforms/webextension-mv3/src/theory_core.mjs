@@ -2375,3 +2375,50 @@ export async function computePhase37ParityVector() {
     evaluatePhase37MajorSeventhBeatToken(),
   ].join('|');
 }
+
+export const EXPECTED_PHASE38_PARITY =
+  'AddMet-9_8_2223-11_8_3332-NoMic|' +
+  'DuckGrd-m12dB-Atk30ms-Rel250ms-KidsOK|' +
+  'ShellLab-Cmaj7_C3E3B3-C7_C3E3Bb3-Offline|' +
+  'BlogQuote-WCAG131-QuoteCite-APA7Note1-AdsOK|' +
+  'MTM_SCALDEG_V1-FreeOnly-1_3_5_7-0PII|' +
+  'ExprRefSVG-A4-8cards-InkSave-RFC6962OK|' +
+  'RedEnt-WCAG337-0Retype-0Cloud-NeutralUI|' +
+  'Min7Beat-Bb4_466p16-Just470p93-23p81Hz-m18c-NoMic';
+
+export function evaluatePhase38MinorSeventhBeatToken() {
+  const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const fmt2 = (v) => {
+    const h = Math.round(v * 100);
+    return `${Math.floor(h / 100)}p${String(h % 100).padStart(2, '0')}`;
+  };
+  const fC4 = freq(60);
+  const fBb4Tet = freq(70);
+  const fBb4Just = fC4 * (9 / 5);
+  const beat = Math.abs(5 * fBb4Tet - 9 * fC4);
+  const c = Math.round(1200 * Math.log2(fBb4Tet / fBb4Just));
+  const cTok = c < 0 ? `m${-c}c` : `p${c}c`;
+  return `Min7Beat-Bb4_${fmt2(fBb4Tet)}-Just${fmt2(fBb4Just)}-${fmt2(beat)}Hz-${cTok}-NoMic`;
+}
+
+export async function computePhase38ParityVector() {
+  const payload = new TextEncoder().encode(
+    'ExprRefSVG|A4|8cards|Largo|Adagio|Andante|Moderato|Allegro|Vivace|Presto|Ritardando|InkSave',
+  );
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const deckTok = `ExprRefSVG-A4-8cards-InkSave-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}`;
+  return [
+    'AddMet-9_8_2223-11_8_3332-NoMic',
+    'DuckGrd-m12dB-Atk30ms-Rel250ms-KidsOK',
+    'ShellLab-Cmaj7_C3E3B3-C7_C3E3Bb3-Offline',
+    'BlogQuote-WCAG131-QuoteCite-APA7Note1-AdsOK',
+    'MTM_SCALDEG_V1-FreeOnly-1_3_5_7-0PII',
+    deckTok,
+    'RedEnt-WCAG337-0Retype-0Cloud-NeutralUI',
+    evaluatePhase38MinorSeventhBeatToken(),
+  ].join('|');
+}

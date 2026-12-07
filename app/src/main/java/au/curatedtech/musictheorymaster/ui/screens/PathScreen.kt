@@ -1464,6 +1464,10 @@ fun PathScreen(
         FreeTierRhythmGridDrillCard()
         PrintableDynamicsDeckCard()
 
+        // 5ao. Phase 38 Scale-Degree Drill Pack & Printable A4 Expression/Tempo Terms Deck
+        FreeTierScaleDegreeDrillCard()
+        PrintableTempoTermsDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

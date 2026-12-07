@@ -2917,6 +2917,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6am. Phase 38 Redundant-Entry Guard & Just-vs-12TET Minor-Seventh Beat-Rate Lab
+        RedundantEntryGuardCard()
+        MinorSeventhBeatRateCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

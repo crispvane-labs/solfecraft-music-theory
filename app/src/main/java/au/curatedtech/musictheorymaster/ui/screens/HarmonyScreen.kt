@@ -1111,6 +1111,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogMarkVerifierCard()
+
+        // Phase 38: Jazz 3-Note Shell Voicing Lab & Blog Blockquote/Cite Verifier
+        ShellVoicingLabCard(
+            onPlayChord = { chord -> onPlayCadence(listOf(chord)) },
+        )
+        BlogBlockquoteVerifierCard()
     }
 }
 

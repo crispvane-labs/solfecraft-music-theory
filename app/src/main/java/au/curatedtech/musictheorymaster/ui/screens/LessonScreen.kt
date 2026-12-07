@@ -3425,6 +3425,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     RoomReverbGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    AdditiveMeterCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    AudioDuckingGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {
