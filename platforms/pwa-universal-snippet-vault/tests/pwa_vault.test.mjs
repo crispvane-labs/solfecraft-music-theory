@@ -119,6 +119,12 @@ import {
   EXPECTED_PHASE21_PARITY,
   verifyAttentionPacePacket,
 } from '../src/phase21_global_studio.mjs';
+import {
+  computePhase22ParityVector,
+  evaluateOctaveDoublingToken,
+  EXPECTED_PHASE22_PARITY,
+  verifyWarmupRoutinePacket,
+} from '../src/phase22_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -439,4 +445,14 @@ test('Phase 21 AsymMeter, AudioSpec, Dia7Lab, BlogGloss, AttentionPace, IntDeck,
   assert.equal(paceLeak.redactedPiiCount, 1);
   assert.equal(paceLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateBeatIntervalBpmToken(500, 1000), 'BpmMath-500ms_120BPM-1000ms_60BPM-NoMic');
+});
+
+test('Phase 22 Backbeat, VideoSpec, InvLab, BlogCode, WarmupRoutine, ModeDeck, LiveReg & OctaveMath pass in PWA', async () => {
+  const parity22 = await computePhase22ParityVector();
+  console.log(`PWA_PHASE22_PARITY=${parity22}`);
+  assert.equal(parity22, EXPECTED_PHASE22_PARITY);
+  const warmupLeak = verifyWarmupRoutinePacket('Send routine to parent@example.com', 3, 10, 2, true);
+  assert.equal(warmupLeak.redactedPiiCount, 1);
+  assert.equal(warmupLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateOctaveDoublingToken(261.625565, 440.0), 'OctaveMath-C4_261p63-C5_523p25-A3_220-NoMic');
 });

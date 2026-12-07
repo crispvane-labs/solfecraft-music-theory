@@ -3329,6 +3329,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     AudioMasterSpecPrecheckCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    BackbeatSubdivisionCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    VideoMasterSpecPrecheckCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

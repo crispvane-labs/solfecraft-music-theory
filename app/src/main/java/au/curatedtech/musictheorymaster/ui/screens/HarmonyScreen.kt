@@ -1015,6 +1015,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogGlossaryListVerifierCard()
+
+        // Phase 22: Triad Inversion Figured-Bass Lab & Blog Code-Snippet Verifier
+        TriadInversionFiguredBassCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogCodeBlockVerifierCard()
     }
 }
 

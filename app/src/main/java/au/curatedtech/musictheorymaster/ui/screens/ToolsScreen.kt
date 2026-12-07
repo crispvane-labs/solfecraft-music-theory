@@ -2821,6 +2821,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6w. Phase 22 Status Live-Region Guard & Acoustic Octave-Doubling Lab
+        StatusLiveRegionGuardCard()
+        AcousticOctaveDoublingCard(
+            onPlayTone = { hz -> onPlayFrequencies(listOf(hz), false) },
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

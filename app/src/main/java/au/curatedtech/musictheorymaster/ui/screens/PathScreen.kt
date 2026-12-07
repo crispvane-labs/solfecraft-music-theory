@@ -1400,6 +1400,10 @@ fun PathScreen(
         FreeTierAttentionPaceCard()
         PrintableIntervalReferenceDeckCard()
 
+        // 5y. Phase 22 Warmup-Cooldown Verifier & Printable A4 Scale-Mode Reference Cards
+        FreeTierWarmupRoutineCard()
+        PrintableScaleModeDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

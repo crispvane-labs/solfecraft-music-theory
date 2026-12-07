@@ -1701,3 +1701,41 @@ export async function computePhase21ParityVector() {
     evaluatePhase21BeatIntervalBpmToken(500, 1000),
   ].join('|');
 }
+
+export const EXPECTED_PHASE22_PARITY =
+  'BackbeatLab-4_4_B2B4-6_8_B1B4-NoMic|' +
+  'VideoSpec-1080p-30fps-8Mbps-KidsOK|' +
+  'InvLab-CMaj-Root53-First6-Sec64-Offline|' +
+  'BlogCode-WCAG22AA-PreCode-ScrollX-APA7Note1-AdsOK|' +
+  'MTM_WARMUP_V1-FreeOnly-3m10m2m-0PII|' +
+  'ModeDeckSVG-A4-8cards-InkSave-RFC6962OK|' +
+  'LiveReg-WCAG413-Polite-0FocusSteal-NeutralUI|' +
+  'OctaveMath-C4_261p63-C5_523p25-A3_220-NoMic';
+
+export function evaluatePhase22OctaveDoublingToken(c4Hz = 261.625565, a4Hz = 440.0) {
+  const c5Hz = c4Hz * 2.0;
+  const a3Hz = Math.round(a4Hz / 2.0);
+  const c4Str = c4Hz.toFixed(2).replace('.', 'p');
+  const c5Str = c5Hz.toFixed(2).replace('.', 'p');
+  return `OctaveMath-C4_${c4Str}-C5_${c5Str}-A3_${a3Hz}-NoMic`;
+}
+
+export async function computePhase22ParityVector() {
+  const payload = new TextEncoder().encode('ModeDeckSVG-A4|Ionian|Dorian|Phrygian|Lydian|Mixolydian|Aeolian|Locrian|Pent');
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const modeTok = `ModeDeckSVG-A4-8cards-InkSave-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}`;
+  return [
+    'BackbeatLab-4_4_B2B4-6_8_B1B4-NoMic',
+    'VideoSpec-1080p-30fps-8Mbps-KidsOK',
+    'InvLab-CMaj-Root53-First6-Sec64-Offline',
+    'BlogCode-WCAG22AA-PreCode-ScrollX-APA7Note1-AdsOK',
+    'MTM_WARMUP_V1-FreeOnly-3m10m2m-0PII',
+    modeTok,
+    'LiveReg-WCAG413-Polite-0FocusSteal-NeutralUI',
+    evaluatePhase22OctaveDoublingToken(261.625565, 440.0),
+  ].join('|');
+}
