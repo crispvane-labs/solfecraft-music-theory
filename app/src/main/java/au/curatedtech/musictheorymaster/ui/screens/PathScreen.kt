@@ -1436,6 +1436,10 @@ fun PathScreen(
         FreeTierModeDrillCard()
         PrintableChordQualDeckCard()
 
+        // 5ah. Phase 31 Chord-Inversion Drill Pack & Printable A4 Time-Signature Deck
+        FreeTierInvDrillCard()
+        PrintableMeterDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

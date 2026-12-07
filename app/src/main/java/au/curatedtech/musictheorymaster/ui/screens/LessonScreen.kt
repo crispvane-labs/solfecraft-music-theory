@@ -3383,6 +3383,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     HeadroomClipGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    DoubleDotLabCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    SampleRateGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

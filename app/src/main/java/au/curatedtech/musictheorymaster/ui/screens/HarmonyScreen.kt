@@ -1069,6 +1069,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogLangPartVerifierCard()
+
+        // Phase 31: Altered Dominant Jazz Lab & Blog Inline-Citation Verifier
+        AlteredDomLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogCiteRefVerifierCard()
     }
 }
 
