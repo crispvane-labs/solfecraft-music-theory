@@ -216,5 +216,9 @@ final class MusicTheoryMasterCoreTests: XCTestCase {
         let p50 = First50ExpansionCore.computeFirst50ParityVector()
         print("SWIFT_FIRST50_PARITY=\(p50)")
         XCTAssertEqual(p50, First50ExpansionCore.expectedFirst50Parity)
+
+        let p46 = Final46ExpansionCore.computeFinal46ParityVector()
+        print("SWIFT_FINAL46_PARITY=\(p46)")
+        XCTAssertEqual(p46, Final46ExpansionCore.expectedFinal46Parity)
     }
 }

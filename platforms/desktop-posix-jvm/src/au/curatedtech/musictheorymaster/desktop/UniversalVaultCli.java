@@ -599,6 +599,10 @@ public final class UniversalVaultCli {
             System.out.println("JVM_FIRST50_PARITY=" + First50ExpansionEngine.computeFirst50ParityVector());
             return;
         }
+        if (args.length > 0 && "--final46-check".equals(args[0])) {
+            System.out.println("JVM_FINAL46_PARITY=" + Final46ExpansionEngine.computeFinal46ParityVector());
+            return;
+        }
         if (args.length > 0 && "--export".equals(args[0])) {
             System.out.print(encodeVaultJson(starterSnippets()));
             return;

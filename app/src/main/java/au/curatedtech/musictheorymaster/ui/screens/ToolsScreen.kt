@@ -2936,6 +2936,9 @@ fun ToolsScreen(
             onPlayScaleFormula = onPlayScaleFormula,
         )
 
+        // 6ap. Final 46 of 400-Feature Roadmap (Features 355–400 -> 400/400 Milestone)
+        Final46ExpansionStudioCards()
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

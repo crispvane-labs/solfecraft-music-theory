@@ -72,6 +72,7 @@ EXPECTED_PHASE36_PARITY = "AllaBrv-2_2x4-3_2x6-NoMic|PopGrd-120Hz-m24dB-m14LUFS-
 EXPECTED_PHASE37_PARITY = "OddSub-5_4_3p2-7_4_4p3-NoMic|RevGrd-RT60_0p40s-DRR12dB-m14LUFS-KidsOK|RootlessB-Cmaj9_B3D4E4G4-8st-Offline|BlogMark-WCAG143-MarkTag-APA7Note1-AdsOK|MTM_RHYGRID_V1-FreeOnly-W_H_Q_E-0PII|DynRefSVG-A4-8cards-InkSave-RFC6962OK|HelpLoc-WCAG326-4TabsFixed-0Net-NeutralUI|Maj7Beat-B4_493p88-Just490p55-26p68Hz-p12c-NoMic"
 EXPECTED_PHASE38_PARITY = "AddMet-9_8_2223-11_8_3332-NoMic|DuckGrd-m12dB-Atk30ms-Rel250ms-KidsOK|ShellLab-Cmaj7_C3E3B3-C7_C3E3Bb3-Offline|BlogQuote-WCAG131-QuoteCite-APA7Note1-AdsOK|MTM_SCALDEG_V1-FreeOnly-1_3_5_7-0PII|ExprRefSVG-A4-8cards-InkSave-RFC6962OK|RedEnt-WCAG337-0Retype-0Cloud-NeutralUI|Min7Beat-Bb4_466p16-Just470p93-23p81Hz-m18c-NoMic"
 EXPECTED_FIRST50_PARITY = "P1Inst16-VSCO2_CC0-FluidR3_MIT-68MBcap-SafeSPL|P2OffAI12-BasicPitch_Apache2-RAMOnly-0Net-36MBcap|P3PDScore16-OpenScore_CC0-Bach371-RFC6962OK-24MBcap|P4Acoust6-IR4_RT60_0p35to3p40s-JustAB-EQ6-m14LUFS"
+EXPECTED_FINAL46_PARITY = "P4Part2_6-TimbreGrooveSPL-8MBcap-m14LUFS|P5Engrave12-SMuFL_OFL11-Braille-Charts-10p5MBcap|P6Dict12-20LangIPA-NeutralExams-8p5MBcap|P7HubUX10-WCAG22AA-MIDI2-TalkBack-5p5MBcap|P8Gov6-OpenLicenses-PrintPDF-16KB-400of400"
 
 
 def assert_true(cond: bool, msg: str) -> None:
@@ -2949,6 +2950,72 @@ def verify_first50_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
         assert_true(km is not None and km.group(1).strip() == EXPECTED_FIRST50_PARITY, f"Kotlin First-50 parity mismatch in XML: {f50_xml_path}")
 
 
+def verify_final46_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_f46_ets = os.path.join(PLATFORMS, "harmonyos-next/Final46ExpansionBridge.ets")
+
+    pwa_f46 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computeFinal46ParityVector } from './src/expansion_final46.mjs'; console.log(computeFinal46ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_f46 == EXPECTED_FINAL46_PARITY, f"PWA Final-46 parity mismatch: {pwa_f46}")
+
+    ext_f46 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computeFinal46ParityVector } from './src/theory_core.mjs'; console.log(computeFinal46ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_f46 == EXPECTED_FINAL46_PARITY, f"WebExtension Final-46 parity mismatch: {ext_f46}")
+
+    jvm_out = subprocess.check_output(
+        [
+            JAVA_BIN,
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--final46-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_FINAL46_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_FINAL46_PARITY, f"JVM Final-46 parity mismatch: {jvm_out}")
+
+    tmp_f46_mts = "/tmp/mtm_final46_harmony_audit.mts"
+    shutil.copyfile(harmony_f46_ets, tmp_f46_mts)
+    harmony_f46 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Final46ExpansionBridge }} from '{tmp_f46_mts}'; console.log(Final46ExpansionBridge.computeFinal46ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_f46 == EXPECTED_FINAL46_PARITY, f"HarmonyOS Final-46 parity mismatch: {harmony_f46}")
+
+    swift_f46_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Final46ExpansionCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computeFinal46ParityVector()" in swift_f46_txt and "expectedFinal46Parity" in swift_f46_txt, "Swift Final-46 contract missing")
+
+    f46_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Final46ExpansionEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(f46_xml_path):
+        assert_true(os.path.isfile(f46_xml_path), f"Missing Kotlin Final-46 XML report: {f46_xml_path}")
+        f46_xml_txt = open(f46_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_FINAL46_PARITY=([^<\n]+)", f46_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_FINAL46_PARITY, f"Kotlin Final-46 parity mismatch in XML: {f46_xml_path}")
+
+
 def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) -> None:
     gitignore_txt = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
     for pat in ("keystore.properties", "*.jks", "*.keystore", "*.p12"):
@@ -3155,6 +3222,12 @@ def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) ->
     )
     jm50 = re.search(r"JVM_FIRST50_PARITY=(.+)", jar_out50)
     assert_true(jm50 is not None and jm50.group(1).strip() == EXPECTED_FIRST50_PARITY, f"Portable JAR First-50 parity mismatch: {jar_out50}")
+    jar_out46 = subprocess.check_output(
+        [JAVA_BIN, "-jar", jar_path, "--final46-check"],
+        text=True,
+    )
+    jm46 = re.search(r"JVM_FINAL46_PARITY=(.+)", jar_out46)
+    assert_true(jm46 is not None and jm46.group(1).strip() == EXPECTED_FINAL46_PARITY, f"Portable JAR Final-46 parity mismatch: {jar_out46}")
 
     pwa_zip = os.path.join(PLATFORMS, "pwa-universal-snippet-vault/dist/mtm-offline-pwa-1.0.0.zip")
     assert_true(os.path.isfile(pwa_zip), f"Missing portable Offline PWA ZIP: {pwa_zip}")
@@ -3231,6 +3304,7 @@ def main() -> int:
     verify_phase37_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_phase38_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_first50_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_final46_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_cross_runtime_json_interop()
     verify_manifests_and_assets()
     verify_security_and_zero_pii()
@@ -3257,7 +3331,8 @@ def main() -> int:
         f"phase35={EXPECTED_PHASE35_PARITY} phase36={EXPECTED_PHASE36_PARITY} "
         f"phase37={EXPECTED_PHASE37_PARITY} "
         f"phase38={EXPECTED_PHASE38_PARITY} "
-        f"first50={EXPECTED_FIRST50_PARITY}"
+        f"first50={EXPECTED_FIRST50_PARITY} "
+        f"final46={EXPECTED_FINAL46_PARITY}"
     )
     return 0
 

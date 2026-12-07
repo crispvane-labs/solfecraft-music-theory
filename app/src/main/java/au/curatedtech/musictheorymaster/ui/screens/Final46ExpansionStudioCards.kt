@@ -1,0 +1,142 @@
+package au.curatedtech.musictheorymaster.ui.screens
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import au.curatedtech.musictheorymaster.model.Pillar4AcousticsPart2Engine
+import au.curatedtech.musictheorymaster.model.Pillar5EngravingFontsEngine
+import au.curatedtech.musictheorymaster.model.Pillar6DictionaryCorporaEngine
+import au.curatedtech.musictheorymaster.model.Pillar7StudioAccessibilityEngine
+import au.curatedtech.musictheorymaster.model.Pillar8GovernancePrintEngine
+
+@Composable
+fun Final46ExpansionStudioCards() {
+    var p4Idx by remember { mutableIntStateOf(0) }
+    var p5Idx by remember { mutableIntStateOf(0) }
+    var p6Idx by remember { mutableIntStateOf(0) }
+    var p7Idx by remember { mutableIntStateOf(0) }
+    var p8Idx by remember { mutableIntStateOf(0) }
+
+    val p4 = Pillar4AcousticsPart2Engine.stems[p4Idx]
+    val p5 = Pillar5EngravingFontsEngine.assets[p5Idx]
+    val p6 = Pillar6DictionaryCorporaEngine.corpora[p6Idx]
+    val p7 = Pillar7StudioAccessibilityEngine.modules[p7Idx]
+    val p8 = Pillar8GovernancePrintEngine.modules[p8Idx]
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Pillar 4 (Part 2): 6 Timbre, Groove & Safe-SPL Stems (355–360)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Pillar4AcousticsPart2Engine.stems.forEachIndexed { i, s ->
+                    FilterChip(selected = i == p4Idx, onClick = { p4Idx = i }, label = { Text("${s.featureId}: ${s.title.substringBefore(" (")}") })
+                }
+            }
+            Text(text = "${p4.title} • Meter ${p4.meter} • ${p4.targetLufs} LUFS • ${p4.license} • ${p4.budgetMb} MB cap", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Parity: ${Pillar4AcousticsPart2Engine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Pillar 5: 12 SMuFL Engraving, Braille & Chart Packs (361–372)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Pillar5EngravingFontsEngine.assets.forEachIndexed { i, a ->
+                    FilterChip(selected = i == p5Idx, onClick = { p5Idx = i }, label = { Text("${a.featureId}: ${a.title.substringBefore(" (")}") })
+                }
+            }
+            Text(text = "${p5.title} • ${p5.format} • ${p5.license} • ${p5.budgetMb} MB cap", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Parity: ${Pillar5EngravingFontsEngine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Pillar 6: 12 Multi-Language IPA & Exam Corpora (373–384)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Pillar6DictionaryCorporaEngine.corpora.forEachIndexed { i, c ->
+                    FilterChip(selected = i == p6Idx, onClick = { p6Idx = i }, label = { Text("${c.featureId}: ${c.title.substringBefore(" (")}") })
+                }
+            }
+            Text(text = "${p6.title} • Languages: ${p6.languageCount} • Trademark-neutral • ${p6.budgetMb} MB cap", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Parity: ${Pillar6DictionaryCorporaEngine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Pillar 7: 10 Adaptive Studio, WCAG & MIDI 2.0 UX Modules (385–394)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Pillar7StudioAccessibilityEngine.modules.forEachIndexed { i, m ->
+                    FilterChip(selected = i == p7Idx, onClick = { p7Idx = i }, label = { Text("${m.featureId}: ${m.title.substringBefore(" (")}") })
+                }
+            }
+            Text(text = "${p7.title} • ${p7.wcagRef} • 0 PII • ${p7.budgetMb} MB cap", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Parity: ${Pillar7StudioAccessibilityEngine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
+        }
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Pillar 8: 6 Offline Governance, Licenses & Print/PDF Modules (395–400)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Pillar8GovernancePrintEngine.modules.forEachIndexed { i, g ->
+                    FilterChip(selected = i == p8Idx, onClick = { p8Idx = i }, label = { Text("${g.featureId}: ${g.title.substringBefore(" (")}") })
+                }
+            }
+            Text(text = "${p8.title} • 100% Offline • ${p8.budgetMb} MB cap • 400 / 400 Milestone", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Parity: ${Pillar8GovernancePrintEngine.computePillar8ParityToken()}", style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}

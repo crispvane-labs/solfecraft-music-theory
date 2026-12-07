@@ -225,6 +225,11 @@ import {
   EXPECTED_FIRST50_PARITY,
   FIRST50_COUNTS,
 } from '../src/expansion_first50.mjs';
+import {
+  computeFinal46ParityVector,
+  EXPECTED_FINAL46_PARITY,
+  FINAL46_COUNTS,
+} from '../src/expansion_final46.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -710,4 +715,12 @@ test('First 50 of 400-Feature Expansion (Features 305–354 -> 354/400) pass in 
   assert.equal(parity50, EXPECTED_FIRST50_PARITY);
   assert.equal(FIRST50_COUNTS.totalNew, 50);
   assert.equal(FIRST50_COUNTS.totalLive, 354);
+});
+
+test('Final 46 of 400-Feature Expansion (Features 355–400 -> 400/400 Milestone) pass in PWA', async () => {
+  const parity46 = computeFinal46ParityVector();
+  console.log(`PWA_FINAL46_PARITY=${parity46}`);
+  assert.equal(parity46, EXPECTED_FINAL46_PARITY);
+  assert.equal(FINAL46_COUNTS.totalNew, 46);
+  assert.equal(FINAL46_COUNTS.totalLive, 400);
 });

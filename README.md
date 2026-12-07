@@ -1,8 +1,8 @@
-# Solfecraft: Music Theory (`1.0.0` / `v64` RC)
+# Solfecraft: Music Theory (`1.0.0` / `v65` RC — `400 / 400` Milestone)
 
 **Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
 **Compliance Baseline:** 7 December 2026  
-**Status:** Release Candidate (`v1.0.0-rc35-v64`) — `354 / 400` Live Offline Features (`+50` First-50 Expansion Delivered) Across 6 Runtimes  
+**Status:** Release Candidate (`v1.0.0-rc36-v65`) — **`400 / 400` Live Offline Features** Across 38 Studios, 8 Expansion Pillars & 6 Runtimes  
 **Master Workflow Plan, Store Kit & FTO Audit:** [docs/MASTER_PLAN_WORKFLOW_2026.md](./docs/MASTER_PLAN_WORKFLOW_2026.md) • [docs/STORE_READINESS_KIT_STEP9.md](./docs/STORE_READINESS_KIT_STEP9.md) • [docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md](./docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md) • [docs/ROADMAP_STATUS_V52.md](./docs/ROADMAP_STATUS_V52.md)
 
 **Solfecraft: Music Theory** is a 100% offline, zero-PII, zero-tracking music theory studio, ear trainer, global musicology lab, family classroom companion, and RFC-6962 cryptographic snippet vault.
@@ -23,7 +23,7 @@
 
 ---
 
-## Feature Summary (354 / 400 Live Across 38 Studios + Pillars 1–4)
+## Feature Summary (400 / 400 Complete Across 38 Studios + 8 Flagship Pillars)
 
 1. **Phase 1 — Global Pedagogy & Accessibility:** Sensory Calm mode, CVD dual-coded pitch shapes, Dyslexia Pastel & E-Ink themes, phonetic Talking Scores, German/Nordic/Japanese *Iroha* & UK/US dialects, Riemannian *Funktionstheorie*, neuro-symbolic Explain-Why diagnostics, SM-2 spaced repetition, and cadence-primed functional drone ear training.
 2. **Phase 2 — Songwriting & Multi-Instrument Lab:** Nashville Number System, vocal transposer, 36-tuning fretboard with left-handed mirror, reverse chord grip identifier, functional fakebook templates, 4-track SMF-0 MIDI step sequencer, Takadimi/Kodály rhythm solfège with ghost metronome, and pivot-chord modulation.
