@@ -3341,6 +3341,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     AudioMonoCompatPrecheckCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    PolyrhythmGridTrainerCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    EndCardFadePrecheckCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

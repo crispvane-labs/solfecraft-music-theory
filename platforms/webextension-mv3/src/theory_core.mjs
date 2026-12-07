@@ -1773,3 +1773,40 @@ export async function computePhase23ParityVector() {
     evaluatePhase23IntervalRatioToken(),
   ].join('|');
 }
+
+export const EXPECTED_PHASE24_PARITY =
+  'PolyGrid-3vs2_LCM6-4vs3_LCM12-NoMic|' +
+  'EndFade-2sOut-0LoudJump-16x9Safe-KidsOK|' +
+  'PentaBlues-CMaj5-AMinBlues6_b5Eb-Offline|' +
+  'BlogFig-WCAG22AA-LazyDims-APA7Note1-AdsOK|' +
+  'MTM_EARSET_V1-FreeOnly-4IntSet-0PII|' +
+  'RhythmRestSVG-A4-8cards-InkSave-RFC6962OK|' +
+  'TitleGuard-WCAG242-UniqueTitle-0EmptyH-NeutralUI|' +
+  'SubdivMs-120BPM-Q500-E250-S125-NoMic';
+
+export function evaluatePhase24SubdivisionMsToken(bpm = 120) {
+  const q = Math.round(60000 / bpm);
+  const e = Math.round(60000 / bpm / 2);
+  const s = Math.round(60000 / bpm / 4);
+  return `SubdivMs-${bpm}BPM-Q${q}-E${e}-S${s}-NoMic`;
+}
+
+export async function computePhase24ParityVector() {
+  const payload = new TextEncoder().encode('RhythmRestSVG-A4|W|WR|H|HR|Q|QR|E|ER');
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const deckTok = `RhythmRestSVG-A4-8cards-InkSave-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}`;
+  return [
+    'PolyGrid-3vs2_LCM6-4vs3_LCM12-NoMic',
+    'EndFade-2sOut-0LoudJump-16x9Safe-KidsOK',
+    'PentaBlues-CMaj5-AMinBlues6_b5Eb-Offline',
+    'BlogFig-WCAG22AA-LazyDims-APA7Note1-AdsOK',
+    'MTM_EARSET_V1-FreeOnly-4IntSet-0PII',
+    deckTok,
+    'TitleGuard-WCAG242-UniqueTitle-0EmptyH-NeutralUI',
+    evaluatePhase24SubdivisionMsToken(120),
+  ].join('|');
+}

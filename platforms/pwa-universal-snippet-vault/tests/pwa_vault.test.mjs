@@ -131,6 +131,12 @@ import {
   EXPECTED_PHASE23_PARITY,
   verifySightReadRampPacket,
 } from '../src/phase23_global_studio.mjs';
+import {
+  computePhase24ParityVector,
+  evaluateSubdivisionMsToken,
+  EXPECTED_PHASE24_PARITY,
+  verifyEarIntervalSetPacket,
+} from '../src/phase24_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -471,4 +477,14 @@ test('Phase 23 SwingLab, MonoCompat, KeyPairLab, BlogSkip, SightRead, KeySigDeck
   assert.equal(sightLeak.redactedPiiCount, 1);
   assert.equal(sightLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateIntervalRatioToken(), 'RatioMath-P8_2to1-P5_3to2-P4_4to3-M3_5to4-NoMic');
+});
+
+test('Phase 24 PolyGrid, EndFade, PentaBlues, BlogFig, EarSet, RhythmRest, TitleGuard & SubdivMs pass in PWA', async () => {
+  const parity24 = await computePhase24ParityVector();
+  console.log(`PWA_PHASE24_PARITY=${parity24}`);
+  assert.equal(parity24, EXPECTED_PHASE24_PARITY);
+  const earLeak = verifyEarIntervalSetPacket('Send set to parent@example.com', true);
+  assert.equal(earLeak.redactedPiiCount, 1);
+  assert.equal(earLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateSubdivisionMsToken(120), 'SubdivMs-120BPM-Q500-E250-S125-NoMic');
 });

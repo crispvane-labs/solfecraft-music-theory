@@ -1027,6 +1027,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogSkipLinkVerifierCard()
+
+        // Phase 24: Pentatonic/Blues Comparison Lab & Blog Figure-Lazy Verifier
+        PentatonicBluesLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogFigureLazyVerifierCard()
     }
 }
 

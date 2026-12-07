@@ -2833,6 +2833,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6y. Phase 24 Page-Title Focus Guard & Acoustic Beat-Subdivision Millisecond Lab
+        PageTitleHeadingGuardCard()
+        AcousticSubdivisionMsCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

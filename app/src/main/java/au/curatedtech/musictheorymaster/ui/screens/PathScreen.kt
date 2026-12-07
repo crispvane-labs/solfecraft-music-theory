@@ -1408,6 +1408,10 @@ fun PathScreen(
         FreeTierSightReadRampCard()
         PrintableKeySigDeckCard()
 
+        // 5aa. Phase 24 Ear-Interval Set Verifier & Printable A4 Rhythm-Value & Rest Deck
+        FreeTierEarIntervalSetCard()
+        PrintableRhythmRestDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(
