@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "serialNumber": "urn:uuid:7e8c9b4a-5610-4f32-9b81-720100720032",
-  "version": 2,
+  "version": 1,
   "metadata": {
-    "timestamp": "2026-12-07T11:15:00Z",
+    "timestamp": "2026-12-05T00:00:00Z",
     "authors": [
       {
         "name": "Solfecraft Contributors",
@@ -13,10 +13,10 @@
     ],
     "component": {
       "type": "application",
-      "bom-ref": "pkg:generic/org.solfecraft/solfecraft-music-theory@1.0.0-rc38-v67",
+      "bom-ref": "pkg:generic/org.solfecraft/solfecraft-music-theory@1.0.0",
       "group": "org.solfecraft",
       "name": "Solfecraft: Music Theory",
-      "version": "1.0.0-rc38-v67",
+      "version": "1.0.0",
       "licenses": [
         {
           "license": {
@@ -36,7 +36,7 @@
       },
       {
         "name": "compliance.baseline.date",
-        "value": "2026-12-07"
+        "value": "2026-12-05"
       },
       {
         "name": "privacy.zero_pii",
