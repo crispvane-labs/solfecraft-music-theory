@@ -36,7 +36,7 @@ This manifest documents verified, legally clean, zero-royalty upstream open-sour
 
 | Upstream Source | License | Format & Size | Solfecraft Ingestion Strategy | Attribution / Compliance Requirement |
 | :--- | :--- | :--- | :--- | :--- |
-| **Bravura (Steinberg SMuFL)**, **Petaluma**, **Leland** | **SIL Open Font License (OFL 1.1)** | `.otf` / `.woff2` + SMuFL JSON metadata (`~1.5–4.0 MB` total) | Embed `.otf` in Android `res/font/` or `assets/fonts/` for crisp offline notation rendering | Include SIL OFL 1.1 license text in `THIRD_PARTY_NOTICES.md` and in-app Licenses screen; fonts are never sold standalone |
+| **Bravura (Steinberg SMuFL)**, **Petaluma**, **Leland** | **SIL Open Font License (OFL 1.1)** | `.otf` / `.woff2` + SMuFL JSON metadata (`~1.5–4.0 MB` total) | **INGESTED (`Bravura.otf` `868 KB` `sha256:cdf0f893ee1fdb64...`, `BravuraText.otf` `2.9 MB` `sha256:e515b9534ee4acce...`)** in `app/src/main/assets/fonts/` | Include SIL OFL 1.1 license text (`BRAVURA_OFL_LICENSE.txt`) in `THIRD_PARTY_NOTICES.md` and in-app Licenses screen; fonts are never sold standalone |
 
 ---
 

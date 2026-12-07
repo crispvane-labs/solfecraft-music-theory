@@ -38,6 +38,15 @@ All third-party libraries used by Solfecraft are bundled strictly at build time 
 - **Desktop POSIX JVM (`platforms/desktop-posix-jvm/`):** Zero third-party JAR dependencies (Java 17+ standard library only).
 - **HarmonyOS NEXT (`platforms/harmonyos-next/`):** Zero third-party ArkTS dependencies.
 
+## 4. Bundled Open-License Music Engraving Fonts (`app/src/main/assets/fonts/`)
+
+| Component | Upstream Source | License | SHA-256 Digest |
+| --- | --- | --- | --- |
+| **Bravura (`Bravura.otf`)** — SMuFL Reference Music Font | Steinberg Media Technologies GmbH (`steinbergmedia/bravura`) | SIL Open Font License 1.1 (`OFL-1.1`) | `cdf0f893ee1fdb64b7f6713d71ee0dcfc349c0ac01429a8e451b01a9e79f5f3b` |
+| **Bravura Text (`BravuraText.otf`)** — SMuFL Text Music Font | Steinberg Media Technologies GmbH (`steinbergmedia/bravura`) | SIL Open Font License 1.1 (`OFL-1.1`) | `e515b9534ee4acce6d64e086b26c872d67507b85586af18b4f77402b695bf6bf` |
+
+Full `SIL OFL 1.1` license text is bundled alongside the fonts in `app/src/main/assets/fonts/BRAVURA_OFL_LICENSE.txt` (`sha256: bdca252186865f3b2c0e76da4a4e335c14ba1d37f80194fca254ddfa88e84fbf`).
+
 ---
 
-Full license texts for Apache License 2.0 (`Apache-2.0`) and Eclipse Public License 1.0 (`EPL-1.0`) apply to the respective upstream components listed above.
+Full license texts for Apache License 2.0 (`Apache-2.0`), Eclipse Public License 1.0 (`EPL-1.0`), and SIL Open Font License 1.1 (`OFL-1.1`) apply to the respective upstream components listed above.
