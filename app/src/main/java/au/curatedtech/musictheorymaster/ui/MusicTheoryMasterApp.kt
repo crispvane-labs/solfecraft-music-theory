@@ -71,6 +71,7 @@ import au.curatedtech.musictheorymaster.model.CustomProgressionPreset
 import au.curatedtech.musictheorymaster.model.CustomStudyDeck
 import au.curatedtech.musictheorymaster.model.CustomStudyDeckEngine
 import au.curatedtech.musictheorymaster.model.KeyLabelMode
+import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
 import au.curatedtech.musictheorymaster.model.MusicTheoryCatalog
 import au.curatedtech.musictheorymaster.model.ProgressionSlot
 import au.curatedtech.musictheorymaster.model.StaffClefMode
@@ -581,6 +582,65 @@ fun MusicTheoryMasterScaffold(
                     onPlaySmartMixAudio = onPlayEarSequence,
                     onRecordSmartMixXp = onRecordDrillXpBonus,
                     onPlayErrorTone = onPlayErrorTone,
+                    onJumpToMasterTarget = { target ->
+                        when (target) {
+                            MasterSearchCatalog.MasterJumpTarget.TAB_PATH,
+                            MasterSearchCatalog.MasterJumpTarget.PATH_DAILY_GOAL,
+                            MasterSearchCatalog.MasterJumpTarget.PATH_STREAK_REMINDER,
+                            MasterSearchCatalog.MasterJumpTarget.PATH_LEARNER_PROFILE,
+                            -> navigateToTab(CadenceDestination.Path)
+
+                            MasterSearchCatalog.MasterJumpTarget.TAB_LESSON,
+                            MasterSearchCatalog.MasterJumpTarget.LESSON_GUIDED,
+                            -> {
+                                onSelectLessonMode(LessonTabMode.GuidedLesson)
+                                navigateToTab(CadenceDestination.Lesson)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.LESSON_SPEED_READER -> {
+                                onOpenSpeedReader()
+                                navigateToTab(CadenceDestination.Lesson)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.LESSON_RHYTHM_DRILL -> {
+                                onOpenRhythmDrill()
+                                navigateToTab(CadenceDestination.Lesson)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.LESSON_KEY_SIG_DRILL -> {
+                                onOpenKeySignatureDrill()
+                                navigateToTab(CadenceDestination.Lesson)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.LESSON_WEAK_SPOTS -> {
+                                onOpenWeakSpotReview()
+                                navigateToTab(CadenceDestination.Lesson)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.LESSON_MOCK_EXAM -> {
+                                onOpenMockExam()
+                                navigateToTab(CadenceDestination.Lesson)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.LESSON_TERMS_LAB -> {
+                                onSelectLessonMode(LessonTabMode.TermsLab)
+                                navigateToTab(CadenceDestination.Lesson)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.LESSON_TRANSPOSER -> {
+                                onSelectLessonMode(LessonTabMode.Transposer)
+                                navigateToTab(CadenceDestination.Lesson)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.TAB_HARMONY -> {
+                                navigateToTab(CadenceDestination.Harmony)
+                            }
+
+                            MasterSearchCatalog.MasterJumpTarget.TAB_TOOLS -> {
+                                navigateToTab(CadenceDestination.Tools)
+                            }
+                        }
+                    },
                 )
             }
             composable(CadenceDestination.Lesson.route) {

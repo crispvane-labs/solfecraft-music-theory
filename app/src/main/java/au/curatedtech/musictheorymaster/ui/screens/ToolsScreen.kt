@@ -2925,11 +2925,6 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
-        // 6an. Pillar 7 Prototype: Searchable 400-Feature Studio Hub
-        StudioHubCard(
-            onNavigateToTab = onNavigateToStudioTab,
-        )
-
         // 6ao. First 50 of 400-Feature Roadmap (Features 305–354 -> 354/400)
         First50ExpansionStudioCards(
             onPlayChord = onPlayChord,

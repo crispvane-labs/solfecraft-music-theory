@@ -59,6 +59,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,7 +83,10 @@ import au.curatedtech.musictheorymaster.data.LearnerProfileSanitizer
 import au.curatedtech.musictheorymaster.data.RoutineTargetScreen
 import au.curatedtech.musictheorymaster.data.StudyPlanAction
 import au.curatedtech.musictheorymaster.data.UserProgress
+import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
 import au.curatedtech.musictheorymaster.model.MusicTheoryCatalog
+import au.curatedtech.musictheorymaster.ui.components.MasterAppSearchBox
+import kotlinx.coroutines.launch
 import au.curatedtech.musictheorymaster.model.RhythmComboTier
 import au.curatedtech.musictheorymaster.model.RhythmDrillCatalog
 import au.curatedtech.musictheorymaster.model.TheoryLesson
@@ -155,9 +159,12 @@ fun PathScreen(
     onPlaySmartMixAudio: (List<List<Int>>, Int) -> Unit = { _, _ -> },
     onRecordSmartMixXp: (Int) -> Unit = {},
     onPlayErrorTone: () -> Unit = {},
+    onJumpToMasterTarget: (MasterSearchCatalog.MasterJumpTarget) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
+    val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
     var showNameDialog by remember { mutableStateOf(false) }
     var draftLearnerName by remember(progress.learnerName) { mutableStateOf(progress.learnerName) }
     val activeLesson = MusicTheoryCatalog.lessonById(progress.activeLessonId)
@@ -171,7 +178,7 @@ fun PathScreen(
         modifier = modifier
             .fillMaxSize()
             .background(CadenceCanvasBase)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -359,6 +366,26 @@ fun PathScreen(
                 },
             )
         }
+
+        // 1b. Single Master Search Box (below "Welcome back, Musician!")
+        MasterAppSearchBox(
+            onSelectTarget = { target ->
+                haptics.keyTap()
+                when (target) {
+                    MasterSearchCatalog.MasterJumpTarget.PATH_LEARNER_PROFILE -> {
+                        draftLearnerName = progress.learnerName
+                        showNameDialog = true
+                    }
+                    MasterSearchCatalog.MasterJumpTarget.PATH_DAILY_GOAL -> {
+                        coroutineScope.launch { scrollState.animateScrollTo(260) }
+                    }
+                    MasterSearchCatalog.MasterJumpTarget.PATH_STREAK_REMINDER -> {
+                        coroutineScope.launch { scrollState.animateScrollTo(680) }
+                    }
+                    else -> onJumpToMasterTarget(target)
+                }
+            },
+        )
 
         // 2. Daily Target & 7-Day Streak Card
         CadenceCard {
