@@ -1,9 +1,9 @@
-# Solfecraft: Music Theory (`1.0.0` / `v66` Pre-Launch RC — `400 / 400` Milestone)
+# Solfecraft: Music Theory (`1.0.0` / `v67` Pre-Launch RC — `400 / 400` Milestone + `Search` Tab & Pin Bookmarks)
 
 **Maintainers:** Solfecraft Contributors (`contributors@users.noreply.github.com`)  
 **Compliance Baseline:** 7 December 2026  
-**Status:** Pre-Launch Release Candidate (`v1.0.0-rc37-v66`) — **`400 / 400` Live Offline Features** + Bundled `OFL-1.1` / `Apache-2.0` / `CC0-1.0` Assets Across 6 Runtimes  
-**Master Workflow Plan, Store Kit & FTO Audit:** [docs/MASTER_PLAN_WORKFLOW_2026.md](./docs/MASTER_PLAN_WORKFLOW_2026.md) • [docs/STORE_READINESS_KIT_STEP9.md](./docs/STORE_READINESS_KIT_STEP9.md) • [docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md](./docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md) • [docs/ROADMAP_STATUS_V52.md](./docs/ROADMAP_STATUS_V52.md)
+**Status:** Pre-Launch Release Candidate (`v1.0.0-rc38-v67`) — **`400 / 400` Live Offline Features** + **5-Tab Dock (`Search` Tab, 100% Master Search Box & Persistent Pin → Yellow Star Bookmarks)** + Bundled `OFL-1.1` / `Apache-2.0` / `CC0-1.0` Assets Across 6 Runtimes  
+**Master Workflow Plan, Audit & Store Kit:** [docs/PRE_LAUNCH_AUDIT_REPORT_V67.md](./docs/PRE_LAUNCH_AUDIT_REPORT_V67.md) • [docs/MASTER_PLAN_WORKFLOW_2026.md](./docs/MASTER_PLAN_WORKFLOW_2026.md) • [docs/STORE_READINESS_KIT_STEP9.md](./docs/STORE_READINESS_KIT_STEP9.md) • [docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md](./docs/PATENT_FTO_AND_GLOBAL_STORE_AUDIT_V35.md)
 
 **Solfecraft: Music Theory** is a 100% offline, zero-PII, zero-tracking music theory studio, ear trainer, global musicology lab, family classroom companion, and RFC-6962 cryptographic snippet vault.
 
