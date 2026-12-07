@@ -1448,6 +1448,10 @@ fun PathScreen(
         FreeTierScaleDrillCard()
         PrintableClefRefDeckCard()
 
+        // 5ak. Phase 34 Triad-Quality Drill Pack & Printable A4 Circle-of-Fifths Key Deck
+        FreeTierTriadDrillCard()
+        PrintableKeyCircleDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

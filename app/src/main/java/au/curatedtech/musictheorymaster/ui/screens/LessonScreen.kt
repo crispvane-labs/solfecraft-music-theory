@@ -3401,6 +3401,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     CrestCeilingGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    MetricGridCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    SibilanceGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

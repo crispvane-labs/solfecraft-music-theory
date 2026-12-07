@@ -191,6 +191,12 @@ import {
   EXPECTED_PHASE33_PARITY,
   verifyScaleDrillPacket,
 } from '../src/phase33_global_studio.mjs';
+import {
+  computePhase34ParityVector,
+  evaluateMajorSixthBeatToken,
+  EXPECTED_PHASE34_PARITY,
+  verifyTriadDrillPacket,
+} from '../src/phase34_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -625,4 +631,13 @@ test('Phase 33 CrossRhy, CrestGrd, UpStruct, BlogDfn, ScaleDrill, ClefRef, Reflo
   const scLeak = verifyScaleDrillPacket('Email scales to pupil@example.com', true);
   assert.equal(scLeak.redactedPiiCount, 1);
   assert.equal(evaluateMinorThirdBeatToken(), 'Min3Beat-Eb4_311p13-Just313p95-14p12Hz-m16c-NoMic');
+});
+
+test('Phase 34 MetGrid, SibGrd, Drop2Lab, BlogKbd, TriadDrill, KeyCirc, FocVis & Maj6Beat pass in PWA', async () => {
+  const parity34 = await computePhase34ParityVector();
+  console.log(`PWA_PHASE34_PARITY=${parity34}`);
+  assert.equal(parity34, EXPECTED_PHASE34_PARITY);
+  const trLeak = verifyTriadDrillPacket('Email triads to pupil@example.com', true);
+  assert.equal(trLeak.redactedPiiCount, 1);
+  assert.equal(evaluateMajorSixthBeatToken(), 'Maj6Beat-A4_440p00-Just436p04-11p87Hz-p16c-NoMic');
 });
