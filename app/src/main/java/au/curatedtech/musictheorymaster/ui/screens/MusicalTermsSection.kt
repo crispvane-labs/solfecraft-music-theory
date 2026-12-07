@@ -83,12 +83,24 @@ fun MusicalTermsSection(
     onPlayErrorTone: () -> Unit = {},
     onRecordXpBonus: (Int) -> Unit = {},
     onRecordWeakSpotOutcome: (String, WeakSpotCategory, String, Boolean) -> Unit = { _, _, _, _ -> },
+    initialSubModeIndex: Int? = null,
+    initialSearchQuery: String? = null,
+    initialJumpNonce: Int = 0,
 ) {
     val haptics = rememberCadenceHaptics()
     var subMode by remember { mutableStateOf(TermsLabSubMode.Glossary) }
     var maxGrade by remember { mutableIntStateOf(5) }
     var selectedCategory by remember { mutableStateOf<TermCategory?>(null) }
     var searchQuery by remember { mutableStateOf("") }
+    androidx.compose.runtime.LaunchedEffect(initialSubModeIndex, initialSearchQuery, initialJumpNonce) {
+        initialSubModeIndex?.let { idx -> TermsLabSubMode.entries.getOrNull(idx)?.let { subMode = it } }
+        if (initialSearchQuery != null) {
+            subMode = TermsLabSubMode.Glossary
+            selectedCategory = null
+            maxGrade = 5
+            searchQuery = initialSearchQuery
+        }
+    }
 
     var quizSeed by remember { mutableIntStateOf(0) }
     val deck = remember(maxGrade, quizSeed) {

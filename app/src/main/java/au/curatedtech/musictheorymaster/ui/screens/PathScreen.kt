@@ -56,6 +56,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,7 +86,12 @@ import au.curatedtech.musictheorymaster.data.StudyPlanAction
 import au.curatedtech.musictheorymaster.data.UserProgress
 import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
 import au.curatedtech.musictheorymaster.model.MusicTheoryCatalog
+import au.curatedtech.musictheorymaster.ui.components.LocalMasterSearchAnchorRegistry
 import au.curatedtech.musictheorymaster.ui.components.MasterAppSearchBox
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchor
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchorRegistry
+import au.curatedtech.musictheorymaster.ui.components.masterSearchAnchor
+import au.curatedtech.musictheorymaster.ui.components.masterSearchScrollContainer
 import kotlinx.coroutines.launch
 import au.curatedtech.musictheorymaster.model.RhythmComboTier
 import au.curatedtech.musictheorymaster.model.RhythmDrillCatalog
@@ -159,12 +165,13 @@ fun PathScreen(
     onPlaySmartMixAudio: (List<List<Int>>, Int) -> Unit = { _, _ -> },
     onRecordSmartMixXp: (Int) -> Unit = {},
     onPlayErrorTone: () -> Unit = {},
-    onJumpToMasterTarget: (MasterSearchCatalog.MasterJumpTarget) -> Unit = {},
+    onJumpToMasterCommand: (MasterSearchCatalog.MasterJumpCommand) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
+    val anchorRegistry = remember { MasterSearchAnchorRegistry() }
     var showNameDialog by remember { mutableStateOf(false) }
     var draftLearnerName by remember(progress.learnerName) { mutableStateOf(progress.learnerName) }
     val activeLesson = MusicTheoryCatalog.lessonById(progress.activeLessonId)
@@ -174,16 +181,19 @@ fun PathScreen(
     val twoBarMilestones = RhythmDrillCatalog.twoBarMilestoneProgress(progress.completedTwoBarIds)
     val rhythmComboTier = RhythmComboTier.forCombo(progress.bestRhythmCombo)
 
+    CompositionLocalProvider(LocalMasterSearchAnchorRegistry provides anchorRegistry) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(CadenceCanvasBase)
             .verticalScroll(scrollState)
+            .masterSearchScrollContainer(anchorRegistry)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // 1. Hero Greeting Card
         CadenceCard(
+            modifier = Modifier.masterSearchAnchor("path:hero_welcome", anchorRegistry),
             borderColor = CadenceElectricViolet.copy(alpha = 0.28f),
             backgroundBrush = Brush.linearGradient(
                 listOf(CadenceHeroStart, CadenceCardSurface, CadenceHeroEnd),
@@ -369,26 +379,26 @@ fun PathScreen(
 
         // 1b. Single Master Search Box (below "Welcome back, Musician!")
         MasterAppSearchBox(
-            onSelectTarget = { target ->
+            onSelectCommand = { cmd ->
                 haptics.keyTap()
-                when (target) {
-                    MasterSearchCatalog.MasterJumpTarget.PATH_LEARNER_PROFILE -> {
-                        draftLearnerName = progress.learnerName
-                        showNameDialog = true
+                if (cmd.openPathProfileDialog) {
+                    draftLearnerName = progress.learnerName
+                    showNameDialog = true
+                } else if (cmd.tab == MasterSearchCatalog.JumpTab.PATH) {
+                    coroutineScope.launch {
+                        val targetY = cmd.anchorId?.let { anchorRegistry.resolveScrollY(it) } ?: 0
+                        scrollState.animateScrollTo(targetY)
                     }
-                    MasterSearchCatalog.MasterJumpTarget.PATH_DAILY_GOAL -> {
-                        coroutineScope.launch { scrollState.animateScrollTo(260) }
-                    }
-                    MasterSearchCatalog.MasterJumpTarget.PATH_STREAK_REMINDER -> {
-                        coroutineScope.launch { scrollState.animateScrollTo(680) }
-                    }
-                    else -> onJumpToMasterTarget(target)
+                } else {
+                    onJumpToMasterCommand(cmd)
                 }
             },
         )
 
         // 2. Daily Target & 7-Day Streak Card
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("path:daily_goal", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -589,15 +599,18 @@ fun PathScreen(
         }
 
         // 2b. Daily Streak Reminder Card
+        MasterSearchAnchor("path:DailyStreakReminderCard") {
         DailyStreakReminderCard(
             progress = progress,
             onSetReminderEnabled = onSetReminderEnabled,
             onSetReminderTime = onSetReminderTime,
             onSendTestReminder = onSendTestReminder,
         )
+        }
 
         // 3. Featured Active Lesson Card
         CadenceCard(
+            modifier = Modifier.masterSearchAnchor("path:active_lesson", anchorRegistry),
             borderColor = CadenceElectricViolet.copy(alpha = 0.35f),
             backgroundBrush = Brush.verticalGradient(
                 listOf(CadenceHeroStart, CadenceCardSurface),
@@ -783,7 +796,9 @@ fun PathScreen(
                 state = nodeState,
             )
         }
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("path:curriculum_units", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -824,7 +839,10 @@ fun PathScreen(
         }
 
         // 5. Daily Drills (2-column cards)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            modifier = Modifier.masterSearchAnchor("path:daily_drills", anchorRegistry),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             CadenceSectionHeader(
                 title = "Daily Drills",
                 trailing = "Quick Practice",
@@ -1267,6 +1285,7 @@ fun PathScreen(
         }
 
         // 5b. 100% Local Practice Heatmap & Today's Study Plan
+        MasterSearchAnchor("path:StudyAnalyticsCard") {
         StudyAnalyticsCard(
             progress = progress,
             onActionSelected = { action ->
@@ -1280,8 +1299,10 @@ fun PathScreen(
                 }
             },
         )
+        }
 
         // 5c. Guided Practice Routines Timer
+        MasterSearchAnchor("path:PracticeRoutineCard") {
         PracticeRoutineCard(
             backgroundStopSignal = backgroundStopSignal,
             onPlayBlockChime = onPlayRoutineChime,
@@ -1297,8 +1318,10 @@ fun PathScreen(
                 }
             },
         )
+        }
 
         // 5d. Adaptive Mastery Heatmap & Smart 10Q Mix
+        MasterSearchAnchor("path:AdaptiveMasteryHeatmapCard") {
         AdaptiveMasteryHeatmapCard(
             progress = progress,
             onPlayAudio = onPlaySmartMixAudio,
@@ -1306,197 +1329,352 @@ fun PathScreen(
             onPlayErrorTone = onPlayErrorTone,
             onRecordXpBonus = onRecordSmartMixXp,
         )
+        }
 
         // 5e. Phase 1 Neuro-Symbolic Diagnostics & Per-Item SM-2 Confusion Matrix
+        MasterSearchAnchor("path:ExplainWhyDiagnosticCard") {
         ExplainWhyDiagnosticCard(
             onPlayAudio = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:SpacedRepetitionConfusionCard") {
         SpacedRepetitionConfusionCard()
+        }
+        MasterSearchAnchor("path:KeysLockModulationCard") {
         KeysLockModulationCard(
             onPlayCadence = { chords -> onPlaySmartMixAudio(chords, 650) },
         )
+        }
 
         // 5f. Phase 3 International Exam Boards & Hybrid Bluebook Simulators
+        MasterSearchAnchor("path:AbrsmExamBridgeCard") {
         AbrsmExamBridgeCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:GlobalExamBoardsCard") {
         GlobalExamBoardsCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:ApBluebookExamCard") {
         ApBluebookExamCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
 
         // 5g. Phase 4 Global Numbered Notation & Hybrid RTL/LTR Interface Isolation
+        MasterSearchAnchor("path:JianpuAngkaStudioCard") {
         JianpuAngkaStudioCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:HybridRtlIsolationCard") {
         HybridRtlIsolationCard()
+        }
 
         // 5h. Phase 5 Hands-Free Commuter Ear Suite & Interactive Home-Screen Micro-Drill Widget
+        MasterSearchAnchor("path:CommuterHandsFreeEarCard") {
         CommuterHandsFreeEarCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:HomeWidgetMicroDrillCard") {
         HomeWidgetMicroDrillCard()
+        }
 
         // 5i. Phase 6 Zero-Mic Monophonic Pitch Monitor & Offline MTM_LESSON_V1 Curriculum Packs
+        MasterSearchAnchor("path:MonophonicPitchMonitorCard") {
         MonophonicPitchMonitorCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:CustomCurriculumPackCard") {
         CustomCurriculumPackCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
 
         // 5j. Phase 7 Sanitized AI Study Briefs & Android XR / Classroom Rubric Packager
+        MasterSearchAnchor("path:SanitizedAiStudyPromptCard") {
         SanitizedAiStudyPromptCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:SpatialXrClassroomRubricCard") {
         SpatialXrClassroomRubricCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
 
         // 5k. Phase 8 Kids Chime/Curwen Studio & Socratic AI Tutor Ground-Truth Verifier
+        MasterSearchAnchor("path:YoungBeginnerChimeCurwenCard") {
         YoungBeginnerChimeCurwenCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:GroundedSocraticTutorVerifierCard") {
         GroundedSocraticTutorVerifierCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
 
         // 5l. Phase 9 Family Calendar .ics Routine & Grounded ABC Score Citation Verifier
+        MasterSearchAnchor("path:FamilyCalendarIcsRoutineCard") {
         FamilyCalendarIcsRoutineCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:GroundedMusicSheetCitationCard") {
         GroundedMusicSheetCitationCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
 
         // 5m. Phase 10 Free-Tier Gemini Rubric Packet & Printable A4 Circle-of-Fifths Craft Wheel
+        MasterSearchAnchor("path:FreeTierGeminiRubricPacketCard") {
         FreeTierGeminiRubricPacketCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:PrintableCircleOfFifthsCraftCard") {
         PrintableCircleOfFifthsCraftCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
 
         // 5n. Phase 11 Zero-PII Practice-Plan Diff Verifier & Printable A4 Rhythm-Fraction Pie & Dial
+        MasterSearchAnchor("path:FreeTierPracticePlanDiffCard") {
         FreeTierPracticePlanDiffCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
+        MasterSearchAnchor("path:PrintableRhythmPieDialCard") {
         PrintableRhythmPieDialCard(
             onPlayAudioSequence = onPlaySmartMixAudio,
         )
+        }
 
         // 5o. Phase 12 Free-Tier Quiz Distractor Verifier & Printable A4 Theory Dominoes
+        MasterSearchAnchor("path:FreeTierQuizDistractorVerifierCard") {
         FreeTierQuizDistractorVerifierCard()
+        }
+        MasterSearchAnchor("path:PrintableDominoesCutoutCard") {
         PrintableDominoesCutoutCard()
+        }
 
         // 5p. Phase 13 Free-Tier Curriculum-Alignment Verifier & Printable A4 Key-Signature Bingo
+        MasterSearchAnchor("path:FreeTierCurriculumAlignCard") {
         FreeTierCurriculumAlignCard()
+        }
+        MasterSearchAnchor("path:PrintableKeySignatureBingoCard") {
         PrintableKeySignatureBingoCard()
+        }
 
         // 5q. Phase 14 Free-Tier Mastery Progression Verifier & Printable A4 Ledger-Line Strips
+        MasterSearchAnchor("path:FreeTierMasteryVerifierCard") {
         FreeTierMasteryVerifierCard()
+        }
+        MasterSearchAnchor("path:PrintableLedgerLineStripsCard") {
         PrintableLedgerLineStripsCard()
+        }
 
         // 5r. Phase 15 Gentle-Goal Verifier & Printable A4 Rhythm Ostinato Cards
+        MasterSearchAnchor("path:FreeTierGentleGoalVerifierCard") {
         FreeTierGentleGoalVerifierCard()
+        }
+        MasterSearchAnchor("path:PrintableOstinatoCardsCard") {
         PrintableOstinatoCardsCard()
+        }
 
         // 5s. Phase 16 Inclusive-Vocab Verifier & Printable A4 Chord-Inversion Deck
+        MasterSearchAnchor("path:FreeTierInclusiveVocabCard") {
         FreeTierInclusiveVocabCard()
+        }
+        MasterSearchAnchor("path:PrintableChordInversionDeckCard") {
         PrintableChordInversionDeckCard()
+        }
 
         // 5t. Phase 17 Practice-Note Scrubber & Printable A4 Solfege Ladder Strips
+        MasterSearchAnchor("path:FreeTierPracticeNoteSafeCard") {
         FreeTierPracticeNoteSafeCard()
+        }
+        MasterSearchAnchor("path:PrintableSolfegeLadderCard") {
         PrintableSolfegeLadderCard()
+        }
 
         // 5u. Phase 18 Jargon-Explainer Verifier & Printable A4 Dynamic/Articulation Cards
+        MasterSearchAnchor("path:FreeTierJargonExplainerCard") {
         FreeTierJargonExplainerCard()
+        }
+        MasterSearchAnchor("path:PrintableDynamicArticulationCard") {
         PrintableDynamicArticulationCard()
+        }
 
         // 5v. Phase 19 Growth-Mindset Verifier & Printable A4 Tempo-Marking Cards
+        MasterSearchAnchor("path:FreeTierEncouragementVerifierCard") {
         FreeTierEncouragementVerifierCard()
+        }
+        MasterSearchAnchor("path:PrintableTempoReferenceDeckCard") {
         PrintableTempoReferenceDeckCard()
+        }
 
         // 5w. Phase 20 Classroom-Handout Verifier & Printable A4 Clef Landmark Cards
+        MasterSearchAnchor("path:FreeTierHandoutAttributionCard") {
         FreeTierHandoutAttributionCard()
+        }
+        MasterSearchAnchor("path:PrintableClefLandmarkDeckCard") {
         PrintableClefLandmarkDeckCard()
+        }
 
         // 5x. Phase 21 Attention-Pace Verifier & Printable A4 Interval Reference Cards
+        MasterSearchAnchor("path:FreeTierAttentionPaceCard") {
         FreeTierAttentionPaceCard()
+        }
+        MasterSearchAnchor("path:PrintableIntervalReferenceDeckCard") {
         PrintableIntervalReferenceDeckCard()
+        }
 
         // 5y. Phase 22 Warmup-Cooldown Verifier & Printable A4 Scale-Mode Reference Cards
+        MasterSearchAnchor("path:FreeTierWarmupRoutineCard") {
         FreeTierWarmupRoutineCard()
+        }
+        MasterSearchAnchor("path:PrintableScaleModeDeckCard") {
         PrintableScaleModeDeckCard()
+        }
 
         // 5z. Phase 23 Sight-Reading Difficulty-Ramp Verifier & Printable A4 Key-Signature Deck
+        MasterSearchAnchor("path:FreeTierSightReadRampCard") {
         FreeTierSightReadRampCard()
+        }
+        MasterSearchAnchor("path:PrintableKeySigDeckCard") {
         PrintableKeySigDeckCard()
+        }
 
         // 5aa. Phase 24 Ear-Interval Set Verifier & Printable A4 Rhythm-Value & Rest Deck
+        MasterSearchAnchor("path:FreeTierEarIntervalSetCard") {
         FreeTierEarIntervalSetCard()
+        }
+        MasterSearchAnchor("path:PrintableRhythmRestDeckCard") {
         PrintableRhythmRestDeckCard()
+        }
 
         // 5ab. Phase 25 Milestone-Review Verifier & Printable A4 Cadence Reference Deck
+        MasterSearchAnchor("path:FreeTierMilestoneReviewCard") {
         FreeTierMilestoneReviewCard()
+        }
+        MasterSearchAnchor("path:PrintableCadenceDeckCard") {
         PrintableCadenceDeckCard()
+        }
 
         // 5ac. Phase 26 Repertoire-Balance Verifier & Printable A4 Ornament Reference Deck
+        MasterSearchAnchor("path:FreeTierRepertoireBalanceCard") {
         FreeTierRepertoireBalanceCard()
+        }
+        MasterSearchAnchor("path:PrintableOrnamentDeckCard") {
         PrintableOrnamentDeckCard()
+        }
 
         // 5ad. Phase 27 Harmonic-Progression Drill Verifier & Printable A4 Musical-Form Deck
+        MasterSearchAnchor("path:FreeTierProgDrillCard") {
         FreeTierProgDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableFormDeckCard") {
         PrintableFormDeckCard()
+        }
 
         // 5ae. Phase 28 Cadence Ear-Training Drill Pack & Printable A4 Interval-Inversion Deck
+        MasterSearchAnchor("path:FreeTierCadenceDrillCard") {
         FreeTierCadenceDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableInvDeckCard") {
         PrintableInvDeckCard()
+        }
 
         // 5af. Phase 29 Circle-of-Fifths Key-Sig Drill & Printable A4 Scale-Degree Deck
+        MasterSearchAnchor("path:FreeTierKeySigDrillCard") {
         FreeTierKeySigDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableDegreeDeckCard") {
         PrintableDegreeDeckCard()
+        }
 
         // 5ag. Phase 30 Mode Ear-Training Drill Pack & Printable A4 Chord-Quality Deck
+        MasterSearchAnchor("path:FreeTierModeDrillCard") {
         FreeTierModeDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableChordQualDeckCard") {
         PrintableChordQualDeckCard()
+        }
 
         // 5ah. Phase 31 Chord-Inversion Drill Pack & Printable A4 Time-Signature Deck
+        MasterSearchAnchor("path:FreeTierInvDrillCard") {
         FreeTierInvDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableMeterDeckCard") {
         PrintableMeterDeckCard()
+        }
 
         // 5ai. Phase 32 Interval-Quality Drill Pack & Printable A4 Articulation Deck
+        MasterSearchAnchor("path:FreeTierIntQualDrillCard") {
         FreeTierIntQualDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableArticDeckCard") {
         PrintableArticDeckCard()
+        }
 
         // 5aj. Phase 33 Scale-Quality Drill Pack & Printable A4 Clef/Ledger Reference Deck
+        MasterSearchAnchor("path:FreeTierScaleDrillCard") {
         FreeTierScaleDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableClefRefDeckCard") {
         PrintableClefRefDeckCard()
+        }
 
         // 5ak. Phase 34 Triad-Quality Drill Pack & Printable A4 Circle-of-Fifths Key Deck
+        MasterSearchAnchor("path:FreeTierTriadDrillCard") {
         FreeTierTriadDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableKeyCircleDeckCard") {
         PrintableKeyCircleDeckCard()
+        }
 
         // 5al. Phase 35 Seventh-Chord Drill Pack & Printable A4 Interval Reference Deck
+        MasterSearchAnchor("path:FreeTierSeventhDrillCard") {
         FreeTierSeventhDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableIntervalDeckCard") {
         PrintableIntervalDeckCard()
+        }
 
         // 5am. Phase 36 Cadence-Type Drill Pack & Printable A4 Tempo-Marking Deck
+        MasterSearchAnchor("path:FreeTierCadenceTypeDrillCard") {
         FreeTierCadenceTypeDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableTempoDeckCard") {
         PrintableTempoDeckCard()
+        }
 
         // 5an. Phase 37 Rhythm-Grid Drill Pack & Printable A4 Dynamics Reference Deck
+        MasterSearchAnchor("path:FreeTierRhythmGridDrillCard") {
         FreeTierRhythmGridDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableDynamicsDeckCard") {
         PrintableDynamicsDeckCard()
+        }
 
         // 5ao. Phase 38 Scale-Degree Drill Pack & Printable A4 Expression/Tempo Terms Deck
+        MasterSearchAnchor("path:FreeTierScaleDegreeDrillCard") {
         FreeTierScaleDegreeDrillCard()
+        }
+        MasterSearchAnchor("path:PrintableTempoTermsDeckCard") {
         PrintableTempoTermsDeckCard()
+        }
 
         // 6. Lifetime Harmony Mastery Footer Card
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("path:lifetime_mastery", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1578,6 +1756,7 @@ fun PathScreen(
                 )
             }
         }
+    }
     }
 }
 

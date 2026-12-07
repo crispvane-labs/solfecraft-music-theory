@@ -46,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -89,7 +90,13 @@ import au.curatedtech.musictheorymaster.model.RhythmPracticeStyle
 import au.curatedtech.musictheorymaster.model.RhythmScorer
 import au.curatedtech.musictheorymaster.model.StaffClefMode
 import au.curatedtech.musictheorymaster.model.StaffNoteCatalog
+import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
 import au.curatedtech.musictheorymaster.ui.components.CadenceCard
+import au.curatedtech.musictheorymaster.ui.components.LocalMasterSearchAnchorRegistry
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchor
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchorRegistry
+import au.curatedtech.musictheorymaster.ui.components.masterSearchAnchor
+import au.curatedtech.musictheorymaster.ui.components.masterSearchScrollContainer
 import au.curatedtech.musictheorymaster.ui.components.CadenceTagChip
 import au.curatedtech.musictheorymaster.ui.components.MusicalStaveCanvas
 import au.curatedtech.musictheorymaster.ui.components.RhythmNotationCanvas
@@ -175,12 +182,56 @@ fun LessonScreen(
     onDeleteCustomDeck: (String) -> Unit = {},
     onExportCustomDecksJson: suspend () -> String = { CustomStudyDeckEngine.exportDecksJson(progress.savedCustomDecks) },
     onImportCustomDecksJson: suspend (String) -> CustomDeckImportResult = { CustomStudyDeckEngine.importDecksJson(it) },
+    pendingMasterJump: MasterSearchCatalog.MasterJumpCommand? = null,
+    pendingMasterJumpNonce: Int = 0,
+    onConsumeMasterJump: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
+    val scrollState = rememberScrollState()
+    val anchorRegistry = remember { MasterSearchAnchorRegistry() }
     var localMode by remember(lessonMode) { mutableStateOf(lessonMode) }
     var localLessonId by remember(activeLessonId) { mutableStateOf(activeLessonId) }
     var localKeyId by remember(activeKeyId) { mutableStateOf(activeKeyId) }
+    var speedSubMode by remember { mutableIntStateOf(0) }
+    var satbJumpIndex by remember { mutableStateOf<Int?>(null) }
+    var analysisJumpIndex by remember { mutableStateOf<Int?>(null) }
+    var transposerJumpIndex by remember { mutableStateOf<Int?>(null) }
+    var termsJumpSubMode by remember { mutableStateOf<Int?>(null) }
+    var termsJumpQuery by remember { mutableStateOf<String?>(null) }
+    var subJumpNonce by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(pendingMasterJump, pendingMasterJumpNonce) {
+        val cmd = pendingMasterJump ?: return@LaunchedEffect
+        if (cmd.tab != MasterSearchCatalog.JumpTab.LESSON) return@LaunchedEffect
+        cmd.lessonModeName?.let { modeName ->
+            LessonTabMode.entries.firstOrNull { it.name == modeName }?.let { localMode = it }
+        }
+        cmd.lessonId?.let { localLessonId = it }
+        cmd.transposedKeyId?.let { localKeyId = it }
+        cmd.speedSubMode?.let { speedSubMode = it.coerceIn(0, 2) }
+        satbJumpIndex = cmd.satbSubTabIndex
+        analysisJumpIndex = cmd.analysisSubTabIndex
+        transposerJumpIndex = cmd.transposerSubTabIndex
+        termsJumpSubMode = cmd.termsSubModeIndex
+        termsJumpQuery = cmd.termsInitialQuery
+        subJumpNonce++
+
+        val anchor = cmd.anchorId
+        if (anchor == null) {
+            scrollState.animateScrollTo(0)
+        } else {
+            var y: Int? = anchorRegistry.resolveScrollY(anchor)
+            var attempts = 0
+            while (y == null && attempts < 16) {
+                kotlinx.coroutines.delay(35)
+                y = anchorRegistry.resolveScrollY(anchor)
+                attempts++
+            }
+            scrollState.animateScrollTo(y ?: 0)
+        }
+        onConsumeMasterJump()
+    }
     var localClefMode by remember(progress.staffClefMode) { mutableStateOf(progress.staffClefMode) }
     var localKeyLabelMode by remember(progress.keyLabelMode) { mutableStateOf(progress.keyLabelMode) }
 
@@ -211,11 +262,13 @@ fun LessonScreen(
         }
     }
 
+    CompositionLocalProvider(LocalMasterSearchAnchorRegistry provides anchorRegistry) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(CadenceCanvasBase)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
+            .masterSearchScrollContainer(anchorRegistry)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -379,6 +432,8 @@ fun LessonScreen(
                 onPlaySuccessChime = onPlaySuccessChime,
                 onPlayErrorTone = onPlayErrorTone,
                 onRecordXpBonus = onRecordDrillXpBonus,
+                initialSubTabIndex = satbJumpIndex,
+                initialSubTabNonce = subJumpNonce,
             )
             return@Column
         }
@@ -389,6 +444,8 @@ fun LessonScreen(
                 onPlaySuccessChime = onPlaySuccessChime,
                 onPlayErrorTone = onPlayErrorTone,
                 onRecordXpBonus = onRecordDrillXpBonus,
+                initialSubTabIndex = analysisJumpIndex,
+                initialSubTabNonce = subJumpNonce,
             )
             return@Column
         }
@@ -417,6 +474,9 @@ fun LessonScreen(
                 onRecordWeakSpotOutcome = { key, category, label, correct ->
                     onRecordLessonWeakSpot(key, category.id, label, correct)
                 },
+                initialSubModeIndex = termsJumpSubMode,
+                initialSearchQuery = termsJumpQuery,
+                initialJumpNonce = subJumpNonce,
             )
             return@Column
         }
@@ -430,6 +490,8 @@ fun LessonScreen(
                 onRecordWeakSpotOutcome = { key, category, label, correct ->
                     onRecordLessonWeakSpot(key, category.id, label, correct)
                 },
+                initialSubTabIndex = transposerJumpIndex,
+                initialSubTabNonce = subJumpNonce,
             )
             return@Column
         }
@@ -477,7 +539,6 @@ fun LessonScreen(
         }
 
         if (localMode == LessonTabMode.SpeedReader) {
-            var speedSubMode by remember { mutableIntStateOf(0) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -685,6 +746,7 @@ fun LessonScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .masterSearchAnchor("lesson:key_strip", anchorRegistry)
                     .horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -966,7 +1028,9 @@ fun LessonScreen(
         }
 
         // 3. Musical Stave Notation Card (Treble / Bass / Grand Staff)
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("lesson:musical_stave", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1121,7 +1185,9 @@ fun LessonScreen(
         }
 
         // 5. Touch Keybed Card (Plays real piano audio + haptics on tap)
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("lesson:touch_keybed", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1473,6 +1539,7 @@ fun LessonScreen(
                 )
             }
         }
+    }
     }
 }
 
@@ -2531,6 +2598,7 @@ private fun RhythmSightReadingSection(
 
     if (showBeamingLab) {
         Spacer(modifier = Modifier.height(10.dp))
+        MasterSearchAnchor("lesson:MeterBeamingSection") {
         MeterBeamingSection(
             onPlayPulseSequence = onPlayEarSequence,
             onPlayExpressiveDemo = onPlayExpressiveDemo,
@@ -2538,39 +2606,46 @@ private fun RhythmSightReadingSection(
             onPlayErrorTone = onPlayErrorTone,
             onRecordXpBonus = onRecordDrillXpBonus,
         )
+        }
         return
     }
 
     if (showMetricModLab) {
         Spacer(modifier = Modifier.height(10.dp))
+        MasterSearchAnchor("lesson:MetricModulationSection") {
         MetricModulationSection(
             onPlayExpressiveDemo = onPlayExpressiveDemo,
             onPlaySuccessChime = onPlaySuccessChime,
             onPlayErrorTone = onPlayErrorTone,
             onRecordXpBonus = onRecordDrillXpBonus,
         )
+        }
         return
     }
 
     if (showGrooveLab) {
         Spacer(modifier = Modifier.height(10.dp))
+        MasterSearchAnchor("lesson:AsymmetricGrooveSection") {
         AsymmetricGrooveSection(
             onPlayExpressiveDemo = onPlayExpressiveDemo,
             onPlaySuccessChime = onPlaySuccessChime,
             onPlayErrorTone = onPlayErrorTone,
             onRecordXpBonus = onRecordDrillXpBonus,
         )
+        }
         return
     }
 
     if (showHemiolaLab) {
         Spacer(modifier = Modifier.height(10.dp))
+        MasterSearchAnchor("lesson:HemiolaSyncopationSection") {
         HemiolaSyncopationSection(
             onPlayExpressiveDemo = onPlayExpressiveDemo,
             onPlaySuccessChime = onPlaySuccessChime,
             onPlayErrorTone = onPlayErrorTone,
             onRecordXpBonus = onRecordDrillXpBonus,
         )
+        }
         return
     }
 
@@ -3212,225 +3287,365 @@ private fun RhythmSightReadingSection(
     }
 
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:TakadimiKodalyGhostCard") {
     TakadimiKodalyGhostCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:BluetoothLatencyWizardCard") {
     BluetoothLatencyWizardCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:TactileMetronomeHapticsCard") {
     TactileMetronomeHapticsCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:WakeSafeDroneSessionCard") {
     WakeSafeDroneSessionCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:OnsetNoiseGuardCard") {
     OnsetNoiseGuardCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:FastMixerLowLatencyCard") {
     FastMixerLowLatencyCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:CreatorCueSheetLufsCard") {
     CreatorCueSheetLufsCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:ProceduralSafeBackingStemCard") {
     ProceduralSafeBackingStemCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:YouTubeWebVttKidsCaptionCard") {
     YouTubeWebVttKidsCaptionCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:LivingRoomTvFamilyQuizCard") {
     LivingRoomTvFamilyQuizCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:YouTubeShortsSafeZoneStaveCard") {
     YouTubeShortsSafeZoneStaveCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:DalcrozeMovementPostureCard") {
     DalcrozeMovementPostureCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:YouTubeStudioDubDuckCard") {
     YouTubeStudioDubDuckCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:ClassroomSabineReverbPlannerCard") {
     ClassroomSabineReverbPlannerCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:LyricIpaDictionCoachCard") {
     LyricIpaDictionCoachCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:FlashSafeBeatCueCaptionCard") {
     FlashSafeBeatCueCaptionCard(
         onPlayEarSequence = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:ChoralePhraseBreathingCard") {
     ChoralePhraseBreathingCard(
         onPlayPhrase = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AudioDescriptionScriptCard") {
     AudioDescriptionScriptCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:BaroqueOrnamentRealizerCard") {
     BaroqueOrnamentRealizerCard(
         onPlayOrnament = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:SubtitleReadingSpeedGuardCard") {
     SubtitleReadingSpeedGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:MetricModulationConverterCard") {
     MetricModulationConverterCard(
         onPlayPulse = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:LoudnessTruePeakGuardCard") {
     LoudnessTruePeakGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:CompoundMeterGroupingCard") {
     CompoundMeterGroupingCard(
         onPlayMeter = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:EndScreenSafeZoneGuardCard") {
     EndScreenSafeZoneGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:SyncopationSubdivisionCard") {
     SyncopationSubdivisionCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:DescriptionChapterHygieneCard") {
     DescriptionChapterHygieneCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:HemiolaCrossRhythmCard") {
     HemiolaCrossRhythmCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:CaptionContrastMarginCard") {
     CaptionContrastMarginCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:DottedRhythmSubdivisionCard") {
     DottedRhythmSubdivisionCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:TitleLanguageHygieneCard") {
     TitleLanguageHygieneCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:TupletRatioTrainerCard") {
     TupletRatioTrainerCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:ThumbnailContrastCoverageCard") {
     ThumbnailContrastCoverageCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AnacrusisPickupTrainerCard") {
     AnacrusisPickupTrainerCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:PlaylistSequenceHygieneCard") {
     PlaylistSequenceHygieneCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AsymmetricMeterGroupingCard") {
     AsymmetricMeterGroupingCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AudioMasterSpecPrecheckCard") {
     AudioMasterSpecPrecheckCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:BackbeatSubdivisionCard") {
     BackbeatSubdivisionCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:VideoMasterSpecPrecheckCard") {
     VideoMasterSpecPrecheckCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:SwingRatioShuffleCard") {
     SwingRatioShuffleCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AudioMonoCompatPrecheckCard") {
     AudioMonoCompatPrecheckCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:PolyrhythmGridTrainerCard") {
     PolyrhythmGridTrainerCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:EndCardFadePrecheckCard") {
     EndCardFadePrecheckCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:CrossAccentMeterShiftCard") {
     CrossAccentMeterShiftCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:NoiseFloorTrimPrecheckCard") {
     NoiseFloorTrimPrecheckCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:DottedQuarterPulseCard") {
     DottedQuarterPulseCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AudioDcOffsetPrecheckCard") {
     AudioDcOffsetPrecheckCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:CutTimePulseCard") {
     CutTimePulseCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:LoudnessRangePrecheckCard") {
     LoudnessRangePrecheckCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:TripletFeelCard") {
     TripletFeelCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:DialogLufsGuardCard") {
     DialogLufsGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:OffbeatGrooveCard") {
     OffbeatGrooveCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:IntroOutroGuardCard") {
     IntroOutroGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:DottedEighthLabCard") {
     DottedEighthLabCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:HeadroomClipGuardCard") {
     HeadroomClipGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:DoubleDotLabCard") {
     DoubleDotLabCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:SampleRateGuardCard") {
     SampleRateGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:IrrationalTupletCard") {
     IrrationalTupletCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:StereoBalanceGuardCard") {
     StereoBalanceGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:CrossRhythmCalcCard") {
     CrossRhythmCalcCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:CrestCeilingGuardCard") {
     CrestCeilingGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:MetricGridCard") {
     MetricGridCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:SibilanceGuardCard") {
     SibilanceGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:CompoundDotCard") {
     CompoundDotCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:LowCutRumbleGuardCard") {
     LowCutRumbleGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AllaBrevePulseCard") {
     AllaBrevePulseCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:PlosivePopGuardCard") {
     PlosivePopGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:OddSubdivPulseCard") {
     OddSubdivPulseCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:RoomReverbGuardCard") {
     RoomReverbGuardCard()
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AdditiveMeterCard") {
     AdditiveMeterCard(
         onPlayPattern = onPlayEarSequence,
     )
+    }
     Spacer(modifier = Modifier.height(10.dp))
+    MasterSearchAnchor("lesson:AudioDuckingGuardCard") {
     AudioDuckingGuardCard()
+    }
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

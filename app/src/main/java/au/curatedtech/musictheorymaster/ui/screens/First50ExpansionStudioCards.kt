@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -30,16 +31,27 @@ import au.curatedtech.musictheorymaster.model.Pillar1AcousticInstrumentsEngine
 import au.curatedtech.musictheorymaster.model.Pillar2OfflineAiEngines
 import au.curatedtech.musictheorymaster.model.Pillar3PublicDomainScoresEngine
 import au.curatedtech.musictheorymaster.model.Pillar4AcousticsPart1Engine
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchor
 
 @Composable
 fun First50ExpansionStudioCards(
     onPlayChord: (List<Int>) -> Unit,
     onPlayScaleFormula: (List<Int>) -> Unit,
+    selectedFeatureId: Int? = null,
+    selectedFeatureNonce: Int = 0,
 ) {
     var instIdx by remember { mutableIntStateOf(0) }
     var aiIdx by remember { mutableIntStateOf(0) }
     var scoreIdx by remember { mutableIntStateOf(0) }
     var acoustIdx by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(selectedFeatureId, selectedFeatureNonce) {
+        val fid = selectedFeatureId ?: return@LaunchedEffect
+        Pillar1AcousticInstrumentsEngine.banks.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { instIdx = it }
+        Pillar2OfflineAiEngines.modules.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { aiIdx = it }
+        Pillar3PublicDomainScoresEngine.corpora.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { scoreIdx = it }
+        Pillar4AcousticsPart1Engine.modules.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { acoustIdx = it }
+    }
 
     val inst = Pillar1AcousticInstrumentsEngine.banks[instIdx]
     val ai = Pillar2OfflineAiEngines.modules[aiIdx]
@@ -52,6 +64,7 @@ fun First50ExpansionStudioCards(
     }
 
     // Pillar 1: 16 Offline Acoustic Instrument Banks (Features 305–320)
+    MasterSearchAnchor("tools:pillar1") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -101,8 +114,10 @@ fun First50ExpansionStudioCards(
             )
         }
     }
+    }
 
     // Pillar 2: 12 Offline On-Device AI & DSP Engines (Features 321–332)
+    MasterSearchAnchor("tools:pillar2") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -139,8 +154,10 @@ fun First50ExpansionStudioCards(
             )
         }
     }
+    }
 
     // Pillar 3: 16 Public-Domain Interactive Score Anthologies (Features 333–348)
+    MasterSearchAnchor("tools:pillar3") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -179,8 +196,10 @@ fun First50ExpansionStudioCards(
             )
         }
     }
+    }
 
     // Pillar 4 Part 1: 6 Acoustic Space IR & Real-Timbre Ear-Training Stems (Features 349–354)
+    MasterSearchAnchor("tools:pillar4_part1") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -212,5 +231,6 @@ fun First50ExpansionStudioCards(
                 style = MaterialTheme.typography.labelSmall,
             )
         }
+    }
     }
 }

@@ -21,10 +21,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
+import au.curatedtech.musictheorymaster.ui.components.LocalMasterSearchAnchorRegistry
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchor
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchorRegistry
+import au.curatedtech.musictheorymaster.ui.components.masterSearchAnchor
+import au.curatedtech.musictheorymaster.ui.components.masterSearchScrollContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
@@ -123,34 +127,35 @@ fun HarmonyScreen(
     onPlayErrorTone: () -> Unit = {},
     onRecordDrillXpBonus: (Int) -> Unit = {},
     onRecordEarWeakSpot: (String, String, String, Boolean) -> Unit = { _, _, _, _ -> },
-    pendingMasterScrollTarget: MasterSearchCatalog.MasterJumpTarget? = null,
-    pendingMasterScrollNonce: Int = 0,
-    onConsumeMasterScrollTarget: () -> Unit = {},
+    pendingMasterJump: MasterSearchCatalog.MasterJumpCommand? = null,
+    pendingMasterJumpNonce: Int = 0,
+    onConsumeMasterJump: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
     val scrollState = rememberScrollState()
-    val sectionYOffsets = remember { mutableMapOf<MasterSearchCatalog.MasterJumpTarget, Int>() }
-
-    LaunchedEffect(pendingMasterScrollTarget, pendingMasterScrollNonce) {
-        val target = pendingMasterScrollTarget ?: return@LaunchedEffect
-        if (!target.isHarmonyTarget) return@LaunchedEffect
-        if (target == MasterSearchCatalog.MasterJumpTarget.TAB_HARMONY) {
-            scrollState.animateScrollTo(0)
-            onConsumeMasterScrollTarget()
-            return@LaunchedEffect
-        }
-        var y: Int? = sectionYOffsets[target]
-        var attempts = 0
-        while (y == null && attempts < 12) {
-            kotlinx.coroutines.delay(40)
-            y = sectionYOffsets[target]
-            attempts++
-        }
-        y?.let { scrollState.animateScrollTo(it.coerceAtLeast(0)) }
-        onConsumeMasterScrollTarget()
-    }
+    val anchorRegistry = remember { MasterSearchAnchorRegistry() }
     var deckMode by remember { mutableStateOf(EarDeckMode.Triads) }
+
+    LaunchedEffect(pendingMasterJump, pendingMasterJumpNonce) {
+        val cmd = pendingMasterJump ?: return@LaunchedEffect
+        if (cmd.tab != MasterSearchCatalog.JumpTab.HARMONY) return@LaunchedEffect
+        cmd.earDeckMode?.let { deckMode = it }
+        val anchor = cmd.anchorId
+        if (anchor == null) {
+            scrollState.animateScrollTo(0)
+        } else {
+            var y: Int? = anchorRegistry.resolveScrollY(anchor)
+            var attempts = 0
+            while (y == null && attempts < 16) {
+                kotlinx.coroutines.delay(35)
+                y = anchorRegistry.resolveScrollY(anchor)
+                attempts++
+            }
+            scrollState.animateScrollTo(y ?: 0)
+        }
+        onConsumeMasterJump()
+    }
     val deck = MusicTheoryCatalog.earQuizDeckFor(deckMode)
 
     var questionIndex by remember { mutableIntStateOf(0) }
@@ -168,11 +173,13 @@ fun HarmonyScreen(
     val bonusXpPreview = 15 + (streak.coerceAtMost(5) * 2)
     val isSessionOver = answerVerified != null && (questionIndex >= deck.lastIndex || hearts <= 0)
 
+    CompositionLocalProvider(LocalMasterSearchAnchorRegistry provides anchorRegistry) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(CadenceCanvasBase)
             .verticalScroll(scrollState)
+            .masterSearchScrollContainer(anchorRegistry)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -188,6 +195,7 @@ fun HarmonyScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .masterSearchAnchor("harmony:ear_mode_grid", anchorRegistry)
                 .clip(RoundedCornerShape(12.dp))
                 .background(CadenceSurfaceRecessed)
                 .border(1.dp, CadenceCardBorder, RoundedCornerShape(12.dp))
@@ -325,6 +333,7 @@ fun HarmonyScreen(
                 return@Column
             }
             EarDeckMode.Inversions -> {
+                MasterSearchAnchor("harmony:ChordInversionQuizSection") {
                 ChordInversionQuizSection(
                     onAuditionChord = onAuditionChord,
                     onPlaySuccessChime = onPlaySuccessChime,
@@ -333,9 +342,11 @@ fun HarmonyScreen(
                         onRecordEarWeakSpot("inversion_${inversion.id}", "chord", inversion.label, correct)
                     },
                 )
+                }
                 return@Column
             }
             EarDeckMode.Cadences -> {
+                MasterSearchAnchor("harmony:CadenceEarQuizSection") {
                 CadenceEarQuizSection(
                     onPlayCadence = onPlayCadence,
                     onPlaySuccessChime = onPlaySuccessChime,
@@ -350,6 +361,7 @@ fun HarmonyScreen(
                         onRecordEarWeakSpot(itemId, "cadence", label, correct)
                     },
                 )
+                }
                 return@Column
             }
             EarDeckMode.Solfege -> {
@@ -502,6 +514,7 @@ fun HarmonyScreen(
 
         // 2. Audio Audition Hero Card
         CadenceCard(
+            modifier = Modifier.masterSearchAnchor("harmony:audition_hero", anchorRegistry),
             borderColor = CadenceElectricViolet.copy(alpha = 0.30f),
             backgroundBrush = Brush.linearGradient(
                 listOf(CadenceHeroStart, CadenceCardSurface, CadenceHeroEnd),
@@ -687,9 +700,7 @@ fun HarmonyScreen(
 
         // 4. Voicing Architecture Card
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.HARMONY_CHORDS] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("harmony:voicing_architecture", anchorRegistry),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -898,273 +909,410 @@ fun HarmonyScreen(
         }
 
         // Phase 1: Functional Cadence + Drone Ear & Riemannian Funktionstheorie Explorer
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onGloballyPositioned {
-                    sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.HARMONY_CADENCES] = it.positionInParent().y.toInt()
-                },
-        ) {
-            FunctionalDroneEarCard(
-                onPlayEarSequence = onPlayEarSequence,
-                onPlayCadence = onPlayCadence,
-                onPlaySuccessChime = onPlaySuccessChime,
-                onRecordXpBonus = onRecordDrillXpBonus,
-            )
+        MasterSearchAnchor("harmony:FunctionalDroneEarCard") {
+        FunctionalDroneEarCard(
+            onPlayEarSequence = onPlayEarSequence,
+            onPlayCadence = onPlayCadence,
+            onPlaySuccessChime = onPlaySuccessChime,
+            onRecordXpBonus = onRecordDrillXpBonus,
+        )
         }
+        MasterSearchAnchor("harmony:RiemannianFunctionCard") {
         RiemannianFunctionCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 2: Melody-First Harmonizer & Function-Aware Fakebook
+        MasterSearchAnchor("harmony:MelodyHarmonizerCard") {
         MelodyHarmonizerCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:FunctionFakebookCard") {
         FunctionFakebookCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 3: SATB/Species Auto-Grader & Active Multi-Instrument Context Ear Lab
+        MasterSearchAnchor("harmony:SatbCounterpointGraderCard") {
         SatbCounterpointGraderCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:ContextEnsembleEarCard") {
         ContextEnsembleEarCard(
             onPlayEarSequence = onPlayEarSequence,
         )
+        }
 
         // Phase 4: Hindustani Riyaz, Smart Tanpura/Tala & Carnatic 72-Melakarta
+        MasterSearchAnchor("harmony:HindustaniRiyazCard") {
         HindustaniRiyazCard(
             onPlayEarSequence = onPlayEarSequence,
         )
+        }
+        MasterSearchAnchor("harmony:SmartTanpuraTalaCard") {
         SmartTanpuraTalaCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
+        MasterSearchAnchor("harmony:CarnaticMelakartaCard") {
         CarnaticMelakartaCard(
             onPlayEarSequence = onPlayEarSequence,
         )
+        }
 
         // Phase 5: Foldable Hinge-Aware Tabletop & Book Adaptive Layouts
+        MasterSearchAnchor("harmony:FoldableTabletopPostureCard") {
         FoldableTabletopPostureCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 6: Ornament-Aware Riyaz Intonation Grader & Active Transcription Workbook
+        MasterSearchAnchor("harmony:RiyazSightSingingGraderCard") {
         RiyazSightSingingGraderCard(
             onPlayEarSequence = onPlayEarSequence,
         )
+        }
+        MasterSearchAnchor("harmony:ActiveTranscriptionWorkbookCard") {
         ActiveTranscriptionWorkbookCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 7: Blogger/AdSense Semantic Lesson HTML & Historical Temperament Continuo Lab
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onGloballyPositioned {
-                    sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.HARMONY_BLOG_WCAG] = it.positionInParent().y.toInt()
-                },
-        ) {
-            BloggerLessonHtmlExporterCard(
-                onPlayCadence = onPlayCadence,
-            )
+        MasterSearchAnchor("harmony:BloggerLessonHtmlExporterCard") {
+        BloggerLessonHtmlExporterCard(
+            onPlayCadence = onPlayCadence,
+        )
         }
+        MasterSearchAnchor("harmony:HistoricalTemperamentContinuoCard") {
         HistoricalTemperamentContinuoCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 8: Blogger/AdSense JSON-LD Family-Safe Auditor & Public-Domain Family Songbook
+        MasterSearchAnchor("harmony:BloggerAdSenseFaqSchemaCard") {
         BloggerAdSenseFaqSchemaCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:PublicDomainFamilySongbookCard") {
         PublicDomainFamilySongbookCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 9: Zero-CLS & TFAT Layout Guard & School Band Part-Swapper
+        MasterSearchAnchor("harmony:BloggerAdSenseClsGuardCard") {
         BloggerAdSenseClsGuardCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:SchoolBandTransposerCard") {
         SchoolBandTransposerCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 10: Google Ads & Blogger SVG Guard & Guidonian Hexachord Duet Lab
+        MasterSearchAnchor("harmony:GoogleAdsDestinationBloggerSvgCard") {
         GoogleAdsDestinationBloggerSvgCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:GuidonianHexachordModalCard") {
         GuidonianHexachordModalCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 11: Orchestration Range-Collision Checker & Course/Blog Accessibility Auditor
+        MasterSearchAnchor("harmony:OrchestrationRangeCollisionCard") {
         OrchestrationRangeCollisionCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:CourseBlogAccessibilityAuditCard") {
         CourseBlogAccessibilityAuditCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // Phase 12: Keyboard Hand-Span Voicing Checker & Course Blog FAQ/Link Linter
+        MasterSearchAnchor("harmony:HandSpanVoicingErgonomicsCard") {
         HandSpanVoicingErgonomicsCard(
             onPlayVoicing = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogFaqLinkLinterCard") {
         BlogFaqLinkLinterCard()
+        }
 
         // Phase 13: Cadence Voice-Leading Hint Card & Course Blog TOC/Reading-Time Linter
+        MasterSearchAnchor("harmony:VoiceLeadingResolutionHintCard") {
         VoiceLeadingResolutionHintCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogTocReadingTimeLinterCard") {
         BlogTocReadingTimeLinterCard()
+        }
 
         // Phase 14: Modal Interchange Explorer & Blog Image Alt/APA 7 Verifier
+        MasterSearchAnchor("harmony:ModalInterchangeExplorerCard") {
         ModalInterchangeExplorerCard(
             onPlayChord = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogImageAltApa7VerifierCard") {
         BlogImageAltApa7VerifierCard()
+        }
 
         // Phase 15: Secondary-Dominant Builder & Blog Breadcrumb/Canonical Verifier
+        MasterSearchAnchor("harmony:SecondaryDominantBuilderCard") {
         SecondaryDominantBuilderCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogBreadcrumbCanonicalVerifierCard") {
         BlogBreadcrumbCanonicalVerifierCard()
+        }
 
         // Phase 16: Chromatic Predominant Lab & Blog Print Stylesheet Verifier
+        MasterSearchAnchor("harmony:ChromaticPredominantLabCard") {
         ChromaticPredominantLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogPrintStylesheetVerifierCard") {
         BlogPrintStylesheetVerifierCard()
+        }
 
         // Phase 17: Cadence-Type Lab & Blog Semantic Table Verifier
+        MasterSearchAnchor("harmony:CadenceTypeLabCard") {
         CadenceTypeLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogSemanticTableVerifierCard") {
         BlogSemanticTableVerifierCard()
+        }
 
         // Phase 18: Suspension & Resolution Lab & Blog Heading Hierarchy Verifier
+        MasterSearchAnchor("harmony:SuspensionResolutionLabCard") {
         SuspensionResolutionLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogHeadingHierarchyVerifierCard") {
         BlogHeadingHierarchyVerifierCard()
+        }
 
         // Phase 19: Pedal-Point Bass Lab & Blog Link-Purpose Verifier
+        MasterSearchAnchor("harmony:PedalPointBassLabCard") {
         PedalPointBassLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogLinkPurposeVerifierCard") {
         BlogLinkPurposeVerifierCard()
+        }
 
         // Phase 20: Harmonic-Sequence Lab & Blog Blockquote Citation Verifier
+        MasterSearchAnchor("harmony:HarmonicSequenceLabCard") {
         HarmonicSequenceLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogBlockquoteCitationVerifierCard") {
         BlogBlockquoteCitationVerifierCard()
+        }
 
         // Phase 21: Diatonic Seventh-Chord Lab & Blog Glossary List Verifier
+        MasterSearchAnchor("harmony:DiatonicSeventhQualityLabCard") {
         DiatonicSeventhQualityLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogGlossaryListVerifierCard") {
         BlogGlossaryListVerifierCard()
+        }
 
         // Phase 22: Triad Inversion Figured-Bass Lab & Blog Code-Snippet Verifier
+        MasterSearchAnchor("harmony:TriadInversionFiguredBassCard") {
         TriadInversionFiguredBassCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogCodeBlockVerifierCard") {
         BlogCodeBlockVerifierCard()
+        }
 
         // Phase 23: Relative/Parallel Key-Pair Lab & Blog Skip-Link Verifier
+        MasterSearchAnchor("harmony:RelativeParallelKeyLabCard") {
         RelativeParallelKeyLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogSkipLinkVerifierCard") {
         BlogSkipLinkVerifierCard()
+        }
 
         // Phase 24: Pentatonic/Blues Comparison Lab & Blog Figure-Lazy Verifier
+        MasterSearchAnchor("harmony:PentatonicBluesLabCard") {
         PentatonicBluesLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogFigureLazyVerifierCard") {
         BlogFigureLazyVerifierCard()
+        }
 
         // Phase 25: Symmetrical Scale Lab & Blog Language-Order Verifier
+        MasterSearchAnchor("harmony:SymmetricalScaleLabCard") {
         SymmetricalScaleLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogLangOrderVerifierCard") {
         BlogLangOrderVerifierCard()
+        }
 
         // Phase 26: Augmented/Diminished Triad Lab & Blog Time-Freshness Verifier
+        MasterSearchAnchor("harmony:AugDimTriadLabCard") {
         AugDimTriadLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogTimeFreshnessVerifierCard") {
         BlogTimeFreshnessVerifierCard()
+        }
 
         // Phase 27: Suspended/Add9 Voicing Lab & Blog Abbreviation Verifier
+        MasterSearchAnchor("harmony:SuspendedAdd9LabCard") {
         SuspendedAdd9LabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogAbbrVerifierCard") {
         BlogAbbrVerifierCard()
+        }
 
         // Phase 28: Sixth Chords (maj6/m6) Lab & Blog ARIA Landmark Verifier
+        MasterSearchAnchor("harmony:SixthChordLabCard") {
         SixthChordLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogLandmarkVerifierCard") {
         BlogLandmarkVerifierCard()
+        }
 
         // Phase 29: Ninth Chord Voicing Lab & Blog Focus-Visible/Measure Verifier
+        MasterSearchAnchor("harmony:NinthChordLabCard") {
         NinthChordLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogMeasureVerifierCard") {
         BlogMeasureVerifierCard()
+        }
 
         // Phase 30: Tritone Substitution Jazz Lab & Blog Language-of-Parts Verifier
+        MasterSearchAnchor("harmony:TritoneSubLabCard") {
         TritoneSubLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogLangPartVerifierCard") {
         BlogLangPartVerifierCard()
+        }
 
         // Phase 31: Altered Dominant Jazz Lab & Blog Inline-Citation Verifier
+        MasterSearchAnchor("harmony:AlteredDomLabCard") {
         AlteredDomLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogCiteRefVerifierCard") {
         BlogCiteRefVerifierCard()
+        }
 
         // Phase 32: Quartal/Quintal Modern-Harmony Lab & Blog Native Details Verifier
+        MasterSearchAnchor("harmony:QuartalQuintalLabCard") {
         QuartalQuintalLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogDetailsVerifierCard") {
         BlogDetailsVerifierCard()
+        }
 
         // Phase 33: Polychord Upper-Structure Lab & Blog Definition-Term Verifier
+        MasterSearchAnchor("harmony:UpperStructLabCard") {
         UpperStructLabCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogDfnVerifierCard") {
         BlogDfnVerifierCard()
+        }
 
         // Phase 34: Drop-2 Seventh-Chord Voicing Lab & Blog <kbd> Verifier
+        MasterSearchAnchor("harmony:DropTwoVoicingCard") {
         DropTwoVoicingCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogKbdVerifierCard") {
         BlogKbdVerifierCard()
+        }
 
         // Phase 35: Drop-3 Seventh-Chord Voicing Lab & Blog <samp> Verifier
+        MasterSearchAnchor("harmony:DropThreeVoicingCard") {
         DropThreeVoicingCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogSampVerifierCard") {
         BlogSampVerifierCard()
+        }
 
         // Phase 36: Rootless Type-A Jazz Voicing Lab & Blog <var> Verifier
+        MasterSearchAnchor("harmony:RootlessBillVoicingCard") {
         RootlessBillVoicingCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogVarVerifierCard") {
         BlogVarVerifierCard()
+        }
 
         // Phase 37: Rootless Type-B Jazz Voicing Lab & Blog <mark> Verifier
+        MasterSearchAnchor("harmony:RootlessTypeBVoicingCard") {
         RootlessTypeBVoicingCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("harmony:BlogMarkVerifierCard") {
         BlogMarkVerifierCard()
+        }
 
         // Phase 38: Jazz 3-Note Shell Voicing Lab & Blog Blockquote/Cite Verifier
+        MasterSearchAnchor("harmony:ShellVoicingLabCard") {
         ShellVoicingLabCard(
             onPlayChord = { chord -> onPlayCadence(listOf(chord)) },
         )
+        }
+        MasterSearchAnchor("harmony:BlogBlockquoteVerifierCard") {
         BlogBlockquoteVerifierCard()
+        }
+    }
     }
 }
 

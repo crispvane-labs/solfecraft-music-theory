@@ -53,10 +53,16 @@ fun AnalysisLabSection(
     onPlaySuccessChime: () -> Unit = {},
     onPlayErrorTone: () -> Unit = {},
     onRecordXpBonus: (Int) -> Unit = {},
+    initialSubTabIndex: Int? = null,
+    initialSubTabNonce: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
     var activeTab by remember { mutableStateOf(AnalysisSubTab.FiguredBass) }
+    androidx.compose.runtime.LaunchedEffect(initialSubTabIndex, initialSubTabNonce) {
+        val idx = initialSubTabIndex ?: return@LaunchedEffect
+        AnalysisSubTab.entries.getOrNull(idx)?.let { activeTab = it }
+    }
 
     val tabRows = listOf(
         listOf(AnalysisSubTab.FiguredBass, AnalysisSubTab.NonChordTones),

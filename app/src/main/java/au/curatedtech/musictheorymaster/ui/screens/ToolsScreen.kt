@@ -31,9 +31,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
+import androidx.compose.runtime.CompositionLocalProvider
 import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
+import au.curatedtech.musictheorymaster.ui.components.LocalMasterSearchAnchorRegistry
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchor
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchorRegistry
+import au.curatedtech.musictheorymaster.ui.components.masterSearchAnchor
+import au.curatedtech.musictheorymaster.ui.components.masterSearchScrollContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -237,33 +241,16 @@ fun ToolsScreen(
     onClearMockExamScores: () -> Unit = {},
     onClearCustomDecks: () -> Unit = {},
     onNavigateToStudioTab: (StudioHubCatalog.StudioTabTarget) -> Unit = {},
-    pendingMasterScrollTarget: MasterSearchCatalog.MasterJumpTarget? = null,
-    pendingMasterScrollNonce: Int = 0,
-    onConsumeMasterScrollTarget: () -> Unit = {},
+    pendingMasterJump: MasterSearchCatalog.MasterJumpCommand? = null,
+    pendingMasterJumpNonce: Int = 0,
+    onConsumeMasterJump: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
     val scrollState = rememberScrollState()
-    val sectionYOffsets = remember { mutableMapOf<MasterSearchCatalog.MasterJumpTarget, Int>() }
-
-    LaunchedEffect(pendingMasterScrollTarget, pendingMasterScrollNonce) {
-        val target = pendingMasterScrollTarget ?: return@LaunchedEffect
-        if (!target.isToolsTarget) return@LaunchedEffect
-        if (target == MasterSearchCatalog.MasterJumpTarget.TAB_TOOLS) {
-            scrollState.animateScrollTo(0)
-            onConsumeMasterScrollTarget()
-            return@LaunchedEffect
-        }
-        var y: Int? = sectionYOffsets[target]
-        var attempts = 0
-        while (y == null && attempts < 12) {
-            kotlinx.coroutines.delay(40)
-            y = sectionYOffsets[target]
-            attempts++
-        }
-        y?.let { scrollState.animateScrollTo(it.coerceAtLeast(0)) }
-        onConsumeMasterScrollTarget()
-    }
+    val anchorRegistry = remember { MasterSearchAnchorRegistry() }
+    var selectedFeatureId400 by remember { mutableStateOf<Int?>(null) }
+    var selectedFeatureNonce400 by remember { mutableIntStateOf(0) }
     val view = LocalView.current
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -600,11 +587,38 @@ fun ToolsScreen(
         }
     }
 
+    LaunchedEffect(pendingMasterJump, pendingMasterJumpNonce) {
+        val cmd = pendingMasterJump ?: return@LaunchedEffect
+        if (cmd.tab != MasterSearchCatalog.JumpTab.TOOLS) return@LaunchedEffect
+        searchQuery = cmd.toolsScaleQuery ?: ""
+        cmd.toolsScaleCategory?.let { selectedScaleCategory = it }
+        cmd.featureId400?.let {
+            selectedFeatureId400 = it
+            selectedFeatureNonce400++
+        }
+        val anchor = cmd.anchorId
+        if (anchor == null) {
+            scrollState.animateScrollTo(0)
+        } else {
+            var y: Int? = anchorRegistry.resolveScrollY(anchor)
+            var attempts = 0
+            while (y == null && attempts < 16) {
+                delay(35)
+                y = anchorRegistry.resolveScrollY(anchor)
+                attempts++
+            }
+            scrollState.animateScrollTo(y ?: 0)
+        }
+        onConsumeMasterJump()
+    }
+
+    CompositionLocalProvider(LocalMasterSearchAnchorRegistry provides anchorRegistry) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(CadenceCanvasBase)
             .verticalScroll(scrollState)
+            .masterSearchScrollContainer(anchorRegistry)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -723,7 +737,10 @@ fun ToolsScreen(
         }
 
         // 2. Interactive Circle of Fifths Card
-        CadenceCard(borderColor = CadenceElectricViolet.copy(alpha = 0.28f)) {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("tools:circle_of_fifths", anchorRegistry),
+            borderColor = CadenceElectricViolet.copy(alpha = 0.28f),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -866,7 +883,9 @@ fun ToolsScreen(
         }
 
         // 3. Diatonic Triads & 7ths Grid (every chord tile is playable!)
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("tools:diatonic_chords", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1122,6 +1141,7 @@ fun ToolsScreen(
         // 3b. Interactive Chord Progression Pad
         val resolvedProgression = MusicTheoryCatalog.resolveProgressionChords(selectedKey, progressionIndices)
         CadenceCard(
+            modifier = Modifier.masterSearchAnchor("tools:progression_pad", anchorRegistry),
             borderColor = if (progressionPlaying) {
                 CadenceEmerald.copy(alpha = 0.45f)
             } else {
@@ -1356,6 +1376,7 @@ fun ToolsScreen(
         }
 
         // 3b2. Roman Numeral Progression Builder & Lab
+        MasterSearchAnchor("tools:ProgressionBuilderCard") {
         ProgressionBuilderCard(
             keyName = selectedKey.majorName,
             keyTonicMidi = selectedKey.tonicMidiNotes.firstOrNull() ?: 60,
@@ -1367,8 +1388,10 @@ fun ToolsScreen(
             onDeletePreset = onDeleteCustomProgression,
             stopSignal = backgroundStopSignal,
         )
+        }
 
         // 3b3. Reverse Chord & Scale Identifier
+        MasterSearchAnchor("tools:ChordIdentifierCard") {
         ChordIdentifierCard(
             onPlayChord = onPlayChord,
             onPlayNote = onPlayNoteMidi,
@@ -1376,12 +1399,11 @@ fun ToolsScreen(
             externalMidiNoteId = externalMidiNoteId,
             externalMidiNonce = externalMidiNonce,
         )
+        }
 
         // 3c. Synth Voice & ADSR Timbre Card
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_SOUND_VOICE] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:synth_voice", anchorRegistry),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1515,7 +1537,9 @@ fun ToolsScreen(
             chimesEnabled = localChimes,
             hapticsEnabled = localHaptics,
         )
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("tools:sound_haptics", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1596,9 +1620,7 @@ fun ToolsScreen(
 
         // 3e. Keybed & Staff Preferences Card
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_CLEF_LABELS] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:clef_labels", anchorRegistry),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1715,7 +1737,9 @@ fun ToolsScreen(
         }
 
         // 4. Scale Formulas Card (tapping any scale plays it!)
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("tools:scale_formulas", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1789,6 +1813,7 @@ fun ToolsScreen(
                     )
                 } else {
                     formulas.forEach { item ->
+                        MasterSearchAnchor("tools:ScaleFormulaCard") {
                         ScaleFormulaCard(
                             item = item,
                             isPlaying = activeScaleName == item.name,
@@ -1798,6 +1823,7 @@ fun ToolsScreen(
                                 onPlayScaleFormula(item.midiIntervals)
                             },
                         )
+                        }
                     }
                 }
             }
@@ -1840,9 +1866,7 @@ fun ToolsScreen(
             )
         }
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_FRETBOARD] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:fretboard", anchorRegistry),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2037,9 +2061,7 @@ fun ToolsScreen(
 
         // 5. Practice Metronome Card
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_METRONOME] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:metronome", anchorRegistry),
             borderColor = if (metronomeRunning) CadenceSecondary.copy(alpha = 0.45f) else CadenceCardBorder,
         ) {
             Row(
@@ -2284,18 +2306,18 @@ fun ToolsScreen(
         }
 
         // 5a-2. Polyrhythm & Cross-Rhythm Trainer (3:2, 4:3, 5:4)
+        MasterSearchAnchor("tools:PolyrhythmTrainerCard") {
         PolyrhythmTrainerCard(
             backgroundStopSignal = backgroundStopSignal,
             onPlayPolyrhythmStep = onPlayPolyrhythmClick,
         )
+        }
 
         // 5b. Sustained Practice Drone & Concert Pitch Reference (A4 = 415–444 Hz)
         val dronePitchNames = listOf("C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")
         val droneRootLabel = dronePitchNames.getOrElse(((droneRootPitchClass % 12) + 12) % 12) { "C" }
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_DRONE_A4] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:drone_a4", anchorRegistry),
             borderColor = if (droneRunning) CadenceAmberGold.copy(alpha = 0.5f) else CadenceCardBorder,
         ) {
             Row(
@@ -2445,52 +2467,67 @@ fun ToolsScreen(
         }
 
         // 5b. Historical Temperaments & Microtonal Intonation Lab (below Drone, zero upstream height impact)
+        MasterSearchAnchor("tools:TemperamentLabCard") {
         TemperamentLabCard(
             concertA4Hz = concertA4Hz,
             onPlayFrequencies = onPlayFrequencies,
             onPlaySuccessChime = onPlaySuccessChime,
             onPlayErrorTone = onPlayErrorTone,
         )
+        }
 
         // 5c. Harmonic Series & Acoustic Overtones Synthesizer
+        MasterSearchAnchor("tools:HarmonicSeriesCard") {
         HarmonicSeriesCard(
             concertA4Hz = concertA4Hz,
             onPlayFrequencies = onPlayFrequencies,
             onPlaySuccessChime = onPlaySuccessChime,
             onPlayErrorTone = onPlayErrorTone,
         )
+        }
 
         // 5c-2. Acoustic Beats & Just-Intonation Tuning Trainer
+        MasterSearchAnchor("tools:AcousticTuningTrainerCard") {
         AcousticTuningTrainerCard(
             concertA4Hz = concertA4Hz,
             onPlayFrequencies = onPlayFrequencies,
             onPlaySuccessChime = onPlaySuccessChime,
             onPlayErrorTone = onPlayErrorTone,
         )
+        }
 
         // 5d. Hardened Offline Score Importer (.mid / .musicxml)
+        MasterSearchAnchor("tools:ScoreImporterCard") {
         ScoreImporterCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5d-2. Offline ABC Notation Lead-Sheet Editor & Converter
+        MasterSearchAnchor("tools:AbcLeadSheetCard") {
         AbcLeadSheetCard(
             selectedVoice = selectedVoice,
             concertA4Hz = concertA4Hz,
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5e. Modal Interchange & Borrowed-Chord Songwriting Lab
+        MasterSearchAnchor("tools:ModalInterchangeCard") {
         ModalInterchangeCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5e-2. Negative Harmony & Circle-of-Fifths Axis Mirror
+        MasterSearchAnchor("tools:NegativeHarmonyCard") {
         NegativeHarmonyCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5f. World Scales, Pentatonics & Non-Western Mode Atlas
+        MasterSearchAnchor("tools:WorldScalesCard") {
         WorldScalesCard(
             concertA4Hz = concertA4Hz,
             onPlayScaleFormula = onPlayScaleFormula,
@@ -2498,88 +2535,115 @@ fun ToolsScreen(
             onPlaySuccessChime = onPlaySuccessChime,
             onPlayErrorTone = onPlayErrorTone,
         )
+        }
 
         // 5g. Microtonal EDO & Xen-Scale Explorer
+        MasterSearchAnchor("tools:MicrotonalEdoCard") {
         MicrotonalEdoCard(
             concertA4Hz = concertA4Hz,
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 5h. Offline Scala (.scl) Tuning File Importer & Exporter
+        MasterSearchAnchor("tools:ScalaTuningCard") {
         ScalaTuningCard(
             concertA4Hz = concertA4Hz,
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 5i. Guitar, Bass & Ukulele CAGED / Drop-2 Voicing & Tablature Lab
+        MasterSearchAnchor("tools:FretboardVoicingCard") {
         FretboardVoicingCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5j. Musical Acoustics, Additive Fourier Timbre & Vocal Formants Lab
+        MasterSearchAnchor("tools:SpectralTimbreCard") {
         SpectralTimbreCard(
             concertA4Hz = concertA4Hz,
             onPlayFrequencies = onPlayFrequencies,
             onPlaySuccessChime = onPlaySuccessChime,
             onPlayErrorTone = onPlayErrorTone,
         )
+        }
 
         // 5k. Offline Score Structural & Key-Profile Analyzer
+        MasterSearchAnchor("tools:ScoreStructuralAnalyzerCard") {
         ScoreStructuralAnalyzerCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5l. Piano Scale & Arpeggio Fingering Coach
+        MasterSearchAnchor("tools:PianoFingeringCoachCard") {
         PianoFingeringCoachCard(
             onPlayScaleFormula = onPlayScaleFormula,
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5m. Offline Score Voice-Leading & Parallel-Motion Auditor
+        MasterSearchAnchor("tools:ScoreVoiceLeadingAuditCard") {
         ScoreVoiceLeadingAuditCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5n. Offline Score Key-Transposer & Part-Splitter Workbench
+        MasterSearchAnchor("tools:ScoreTransposerWorkbenchCard") {
         ScoreTransposerWorkbenchCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5o. Offline Score Harmonic-Rhythm & Ensemble Readiness Checker
+        MasterSearchAnchor("tools:ScoreReadinessCheckerCard") {
         ScoreReadinessCheckerCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5p. Offline Score Motif, Parsons Contour & Imitation Scanner
+        MasterSearchAnchor("tools:ScoreMotifScannerCard") {
         ScoreMotifScannerCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5q. Offline Score Cadence & Key-Modulation Detector
+        MasterSearchAnchor("tools:ScoreCadenceDetectorCard") {
         ScoreCadenceDetectorCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5r. Offline Score Range, Tessitura & Singability Auditor
+        MasterSearchAnchor("tools:ScoreRangeTessituraCard") {
         ScoreRangeTessituraCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5s. Offline Score Rhythmic Density & Syncopation Auditor
+        MasterSearchAnchor("tools:ScoreRhythmSyncopationCard") {
         ScoreRhythmSyncopationCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 5t. Offline Score Texture, Polyphony & Low-Interval Spacing Auditor
+        MasterSearchAnchor("tools:ScoreTexturePolyphonyCard") {
         ScoreTexturePolyphonyCard(
             onPlayProgression = onPlayCadence,
         )
+        }
 
         // 6. Offline USB MIDI Keyboard Card
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_MIDI] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:usb_midi", anchorRegistry),
             borderColor = if (midiState.isListening) CadenceEmerald.copy(alpha = 0.45f) else CadenceCardBorder,
         ) {
             Row(
@@ -2647,9 +2711,7 @@ fun ToolsScreen(
 
         // 6b. Appearance & Accessibility Theme Card
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_THEME_A11Y] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:theme_a11y", anchorRegistry),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2722,287 +2784,442 @@ fun ToolsScreen(
         }
 
         // 6b. Phase 1 Accessibility, Neurodiversity, Talking Scores & Global Dialects
+        MasterSearchAnchor("tools:SensoryCalmAccessibilityCard") {
         SensoryCalmAccessibilityCard(
             selectedThemeMode = selectedThemeMode,
             onSelectThemeMode = onSelectThemeMode,
         )
+        }
+        MasterSearchAnchor("tools:TalkingScoreDialectCard") {
         TalkingScoreDialectCard(
             onPlayChord = onPlayChord,
         )
+        }
 
         // 6c. Phase 2 Applied Songwriting, Gig Charting & Multi-Instrument Parity
+        MasterSearchAnchor("tools:NashvilleNumberChartCard") {
         NashvilleNumberChartCard(
             onPlayCadence = onPlayCadence,
         )
+        }
+        MasterSearchAnchor("tools:MultiInstrumentFretboardCard") {
         MultiInstrumentFretboardCard(
             onPlayChord = onPlayChord,
         )
+        }
+        MasterSearchAnchor("tools:ReverseGripIdentifierCard") {
         ReverseGripIdentifierCard(
             onPlayChord = onPlayChord,
             onPlayScaleFormula = onPlayScaleFormula,
         )
+        }
+        MasterSearchAnchor("tools:DawStepSequencerCard") {
         DawStepSequencerCard(
             onPlayCadence = onPlayCadence,
         )
+        }
 
         // 6d. Phase 3 Classroom Packager, MSN Low-Vision Reflow & BANA Music Braille Lab
+        MasterSearchAnchor("tools:OfflineClassroomPackagerCard") {
         OfflineClassroomPackagerCard()
+        }
+        MasterSearchAnchor("tools:ModifiedStaveNotationCard") {
         ModifiedStaveNotationCard(
             onPlayScaleFormula = onPlayScaleFormula,
         )
+        }
+        MasterSearchAnchor("tools:MusicBrailleLabCard") {
         MusicBrailleLabCard(
             onPlayScaleFormula = onPlayScaleFormula,
         )
+        }
 
         // 6e. Phase 4 Turkish 53-EDO Makam, Persian Dastgah Tuning Bridge & Japanese Iroha
+        MasterSearchAnchor("tools:TurkishMakam53EdoCard") {
         TurkishMakam53EdoCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
+        MasterSearchAnchor("tools:PersianDastgahTuningCard") {
         PersianDastgahTuningCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
+        MasterSearchAnchor("tools:JapaneseIndigenousScaleCard") {
         JapaneseIndigenousScaleCard(
             onPlayScaleFormula = onPlayScaleFormula,
         )
+        }
 
         // 6f. Phase 5 Tablet Stylus Notation Pad, Ambient Hub & USB-MIDI 2.0 UMP Diagnostics
+        MasterSearchAnchor("tools:StylusNotationHubCard") {
         StylusNotationHubCard()
+        }
+        MasterSearchAnchor("tools:UsbMidi2UmpDiagnosticsCard") {
         UsbMidi2UmpDiagnosticsCard(
             onPlayScaleFormula = onPlayScaleFormula,
         )
+        }
 
         // 6g. Phase 6 SAF WAV Slicer/Time-Stretcher & Multi-System Microtonal Acoustic Tuner
+        MasterSearchAnchor("tools:SafWavTimeStretchLooperCard") {
         SafWavTimeStretchLooperCard(
             onPlayScaleFormula = onPlayScaleFormula,
         )
+        }
+        MasterSearchAnchor("tools:MultiSystemAcousticTunerCard") {
         MultiSystemAcousticTunerCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6h. Phase 7 Gamelan/Pasifika ICIP Organology & Radix-2 FFT Helmholtz Overtone Lab
+        MasterSearchAnchor("tools:OceaniaGamelanTuningCard") {
         OceaniaGamelanTuningCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
+        MasterSearchAnchor("tools:HelmholtzOvertoneSpectrumCard") {
         HelmholtzOvertoneSpectrumCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6i. Phase 8 WHO Family Safe-Listening Guard & Orff/Recorder/Ukulele Ensemble Lab
+        MasterSearchAnchor("tools:FamilySafeListeningGuardCard") {
         FamilySafeListeningGuardCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
+        MasterSearchAnchor("tools:FamilyOrffRecorderUkuleleCard") {
         FamilyOrffRecorderUkuleleCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6j. Phase 9 Switch-Access Step Scanner & Printable A4 SVG Flashcards
+        MasterSearchAnchor("tools:SwitchAccessStepScanCard") {
         SwitchAccessStepScanCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
+        MasterSearchAnchor("tools:PrintableFlashcardGridCard") {
         PrintableFlashcardGridCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6k. Phase 10 WCAG 2.2 SC 2.5.7 Drag-Free Stave Builder & Wind/String Rest-Ratio Pacer
+        MasterSearchAnchor("tools:WcagDragFreeSingleTapBuilderCard") {
         WcagDragFreeSingleTapBuilderCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
+        MasterSearchAnchor("tools:HealthyWindStringPacerCard") {
         HealthyWindStringPacerCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6l. Phase 11 Multi-Window Keyboard Focus Tester & Acoustic Beat-Frequency Tuning Fork
+        MasterSearchAnchor("tools:MultiWindowKeyboardFocusTesterCard") {
         MultiWindowKeyboardFocusTesterCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
+        MasterSearchAnchor("tools:AcousticBeatFrequencyForkCard") {
         AcousticBeatFrequencyForkCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6m. Phase 12 Reduced-Motion/E-Ink Display Guard & Overtone Series Explorer
+        MasterSearchAnchor("tools:ReducedMotionEinkDisplayCard") {
         ReducedMotionEinkDisplayCard()
+        }
+        MasterSearchAnchor("tools:HarmonicSeriesOvertoneCard") {
         HarmonicSeriesOvertoneCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6n. Phase 13 Split-Screen Touch-Target Guard & String-Length Fret-Ratio STEM Calculator
+        MasterSearchAnchor("tools:SplitOrientationTouchGuardCard") {
         SplitOrientationTouchGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticStringFretMathCard") {
         AcousticStringFretMathCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6o. Phase 14 200% Text-Scaling Focus Guard & Acoustic Pipe-Length Wavelength Lab
+        MasterSearchAnchor("tools:TextScaleFocusRingGuardCard") {
         TextScaleFocusRingGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticPipeLengthMathCard") {
         AcousticPipeLengthMathCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6p. Phase 15 Pointer-Cancellation Undo Guard & Acoustic Decibel Distance Lab
+        MasterSearchAnchor("tools:PointerCancellationUndoGuardCard") {
         PointerCancellationUndoGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticDecibelDistanceCard") {
         AcousticDecibelDistanceCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6q. Phase 16 Hover-Free Tooltip Guard & Acoustic Wave-Period Math Lab
+        MasterSearchAnchor("tools:HoverFreeTooltipGuardCard") {
         HoverFreeTooltipGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticWavePeriodMathCard") {
         AcousticWavePeriodMathCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6r. Phase 17 Target-Size Guard & Acoustic Wavelength Math Lab
+        MasterSearchAnchor("tools:TargetSizeSpacingGuardCard") {
         TargetSizeSpacingGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticWavelengthMathCard") {
         AcousticWavelengthMathCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6s. Phase 18 Error-Prevention Guard & Acoustic Cent-Deviation Math Lab
+        MasterSearchAnchor("tools:ErrorPreventionUndoGuardCard") {
         ErrorPreventionUndoGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticCentDeviationMathCard") {
         AcousticCentDeviationMathCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6t. Phase 19 Consistent-Help Guard & Acoustic 12-TET Semitone-Ratio Math Lab
+        MasterSearchAnchor("tools:ConsistentHelpGuardCard") {
         ConsistentHelpGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticSemitoneRatioMathCard") {
         AcousticSemitoneRatioMathCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6u. Phase 20 Redundant-Entry Guard & Acoustic Frequency-to-MIDI Converter
+        MasterSearchAnchor("tools:RedundantEntrySessionGuardCard") {
         RedundantEntrySessionGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticFrequencyToMidiCard") {
         AcousticFrequencyToMidiCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6v. Phase 21 Focus-Clearance Guard & Acoustic Beat-Interval-to-BPM Lab
+        MasterSearchAnchor("tools:FocusClearanceGuardCard") {
         FocusClearanceGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticBeatIntervalBpmCard") {
         AcousticBeatIntervalBpmCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6w. Phase 22 Status Live-Region Guard & Acoustic Octave-Doubling Lab
+        MasterSearchAnchor("tools:StatusLiveRegionGuardCard") {
         StatusLiveRegionGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticOctaveDoublingCard") {
         AcousticOctaveDoublingCard(
             onPlayTone = { hz -> onPlayFrequencies(listOf(hz), false) },
         )
+        }
 
         // 6x. Phase 23 Input-Label Error Guard & Acoustic Harmonic-Interval Ratio Lab
+        MasterSearchAnchor("tools:InputLabelErrorGuardCard") {
         InputLabelErrorGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticIntervalRatioCard") {
         AcousticIntervalRatioCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6y. Phase 24 Page-Title Focus Guard & Acoustic Beat-Subdivision Millisecond Lab
+        MasterSearchAnchor("tools:PageTitleHeadingGuardCard") {
         PageTitleHeadingGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticSubdivisionMsCard") {
         AcousticSubdivisionMsCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6z. Phase 25 Non-Text UI Contrast Guard & Acoustic Overtone-Cents Lab
+        MasterSearchAnchor("tools:NonTextContrastGuardCard") {
         NonTextContrastGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticOvertoneCentsCard") {
         AcousticOvertoneCentsCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6aa. Phase 26 Single-Tap Alternative Guard & Acoustic 12-TET Semitone-Cents Lab
+        MasterSearchAnchor("tools:SingleTapAltGuardCard") {
         SingleTapAltGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticSemitoneCentsCard") {
         AcousticSemitoneCentsCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6ab. Phase 27 Character-Shortcut Guard & Acoustic Concert-Pitch Calibration Lab
+        MasterSearchAnchor("tools:CharShortcutGuardCard") {
         CharShortcutGuardCard()
+        }
+        MasterSearchAnchor("tools:AcousticConcertPitchCard") {
         AcousticConcertPitchCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6ac. Phase 28 Timing-Adjustable Pause Guard & Equal-Temperament Semitone Frequency Table
+        MasterSearchAnchor("tools:TimingPauseGuardCard") {
         TimingPauseGuardCard()
+        }
+        MasterSearchAnchor("tools:SemitoneFreqTableCard") {
         SemitoneFreqTableCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6ad. Phase 29 Deterministic Tab-Order Guard & Acoustic Octave-Doubling Ratio Lab
+        MasterSearchAnchor("tools:TabOrderGuardCard") {
         TabOrderGuardCard()
+        }
+        MasterSearchAnchor("tools:OctaveRatioTableCard") {
         OctaveRatioTableCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6ae. Phase 30 Text-Spacing Guard & Just-vs-12TET Perfect-Fifth Beat-Rate Lab
+        MasterSearchAnchor("tools:TextSpacingGuardCard") {
         TextSpacingGuardCard()
+        }
+        MasterSearchAnchor("tools:FifthBeatRateCard") {
         FifthBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6af. Phase 31 Motion-Actuation Tap Guard & Just-vs-12TET Major-Third Beat-Rate Lab
+        MasterSearchAnchor("tools:MotionAltGuardCard") {
         MotionAltGuardCard()
+        }
+        MasterSearchAnchor("tools:ThirdBeatRateCard") {
         ThirdBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6ag. Phase 32 Focus-Appearance Guard & Just-vs-12TET Perfect-Fourth Beat-Rate Lab
+        MasterSearchAnchor("tools:FocusAppearGuardCard") {
         FocusAppearGuardCard()
+        }
+        MasterSearchAnchor("tools:FourthBeatRateCard") {
         FourthBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6ah. Phase 33 Reflow 320px Guard & Just-vs-12TET Minor-Third Beat-Rate Lab
+        MasterSearchAnchor("tools:Reflow320GuardCard") {
         Reflow320GuardCard()
+        }
+        MasterSearchAnchor("tools:MinorThirdBeatRateCard") {
         MinorThirdBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6ai. Phase 34 Focus Not Obscured Guard & Just-vs-12TET Major-Sixth Beat-Rate Lab
+        MasterSearchAnchor("tools:FocusNotObscuredCard") {
         FocusNotObscuredCard()
+        }
+        MasterSearchAnchor("tools:MajorSixthBeatRateCard") {
         MajorSixthBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6aj. Phase 35 Drag-Free Guard & Just-vs-12TET Minor-Sixth Beat-Rate Lab
+        MasterSearchAnchor("tools:DragFreeVerifyCard") {
         DragFreeVerifyCard()
+        }
+        MasterSearchAnchor("tools:MinorSixthBeatRateCard") {
         MinorSixthBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6ak. Phase 36 Target-Space Guard & Just-vs-12TET Major-Second Beat-Rate Lab
+        MasterSearchAnchor("tools:TargetSpaceGuardCard") {
         TargetSpaceGuardCard()
+        }
+        MasterSearchAnchor("tools:MajorSecondBeatRateCard") {
         MajorSecondBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6al. Phase 37 Fixed-Help Anchor Guard & Just-vs-12TET Major-Seventh Beat-Rate Lab
+        MasterSearchAnchor("tools:FixedHelpAnchorCard") {
         FixedHelpAnchorCard()
+        }
+        MasterSearchAnchor("tools:MajorSeventhBeatRateCard") {
         MajorSeventhBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 6am. Phase 38 Redundant-Entry Guard & Just-vs-12TET Minor-Seventh Beat-Rate Lab
+        MasterSearchAnchor("tools:RedundantEntryGuardCard") {
         RedundantEntryGuardCard()
+        }
+        MasterSearchAnchor("tools:MinorSeventhBeatRateCard") {
         MinorSeventhBeatRateCard(
             onPlayFrequencies = onPlayFrequencies,
         )
-
-        // 6ao. First 50 of 400-Feature Roadmap (Features 305–354 -> 354/400)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onGloballyPositioned {
-                    sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_ROADMAP_400] = it.positionInParent().y.toInt()
-                },
-        ) {
-            First50ExpansionStudioCards(
-                onPlayChord = onPlayChord,
-                onPlayScaleFormula = onPlayScaleFormula,
-            )
         }
 
+        // 6ao. First 50 of 400-Feature Roadmap (Features 305–354 -> 354/400)
+        First50ExpansionStudioCards(
+            onPlayChord = onPlayChord,
+            onPlayScaleFormula = onPlayScaleFormula,
+            selectedFeatureId = selectedFeatureId400,
+            selectedFeatureNonce = selectedFeatureNonce400,
+        )
+
         // 6ap. Final 46 of 400-Feature Roadmap (Features 355–400 -> 400/400 Milestone)
-        Final46ExpansionStudioCards()
+        Final46ExpansionStudioCards(
+            selectedFeatureId = selectedFeatureId400,
+            selectedFeatureNonce = selectedFeatureNonce400,
+        )
 
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_BACKUP_PRIVACY] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:backup_safety", anchorRegistry),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -3181,7 +3398,9 @@ fun ToolsScreen(
         }
 
         // 7b. Teacher Progress Report Export (SAF CSV / Summary + Share Sheet)
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("tools:teacher_csv", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -3341,7 +3560,9 @@ fun ToolsScreen(
             }.getOrNull() ?: listOf("android.permission.POST_NOTIFICATIONS")
             OfflinePrivacyAuditEngine.buildAudit(progress, declared)
         }
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.masterSearchAnchor("tools:privacy_audit", anchorRegistry),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -3402,41 +3623,40 @@ fun ToolsScreen(
         }
 
         // 7d. Printable Staff Manuscript & Quiz Worksheet PDF Generator
+        MasterSearchAnchor("tools:PrintableWorksheetCard") {
         PrintableWorksheetCard(progress = progress)
+        }
 
         // 7d-2. Offline 16-Bit .WAV Audio Bounce Export
+        MasterSearchAnchor("tools:WavBounceExportCard") {
         WavBounceExportCard(
             selectedVoice = selectedVoice,
             concertA4Hz = concertA4Hz,
             onPlayProgression = onPlayCadence,
             onPlayFrequencies = onPlayFrequencies,
         )
+        }
 
         // 7e. Multi-Profile Local Studio Switcher
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onGloballyPositioned {
-                    sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_PROFILES_PIN] = it.positionInParent().y.toInt()
-                },
-        ) {
-            StudioProfilesCard(
-                profiles = studioProfiles,
-                onCreateStudioProfile = onCreateStudioProfile,
-                onSwitchStudioProfile = onSwitchStudioProfile,
-                onDeleteStudioProfile = { profileId ->
-                    if (studioPinStatus.isEnabled) {
-                        pinGateEntry = ""
-                        pinGateError = null
-                        pendingPinChallenge = "delete_profile:$profileId"
-                    } else {
-                        onDeleteStudioProfile(profileId)
-                    }
-                },
-            )
+        MasterSearchAnchor("tools:StudioProfilesCard") {
+        StudioProfilesCard(
+            profiles = studioProfiles,
+            onCreateStudioProfile = onCreateStudioProfile,
+            onSwitchStudioProfile = onSwitchStudioProfile,
+            onDeleteStudioProfile = { profileId ->
+                if (studioPinStatus.isEnabled) {
+                    pinGateEntry = ""
+                    pinGateError = null
+                    pendingPinChallenge = "delete_profile:$profileId"
+                } else {
+                    onDeleteStudioProfile(profileId)
+                }
+            },
+        )
         }
 
         // 7f. Studio PIN Lock & Tamper-Evident Audit Log
+        MasterSearchAnchor("tools:StudioPinAuditCard") {
         StudioPinAuditCard(
             pinStatus = studioPinStatus,
             auditSnapshot = securityAudit,
@@ -3444,14 +3664,18 @@ fun ToolsScreen(
             onVerifyStudioPin = onVerifyStudioPin,
             onDisableStudioPin = onDisableStudioPin,
         )
+        }
 
         // 7g. Offline HMAC-SHA256 Signed Practice Certificates
+        MasterSearchAnchor("tools:SignedCertificateCard") {
         SignedCertificateCard(
             progress = progress,
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7h. Local Studio Integrity Fingerprint & PIN-Gated Selective Sanitization Vault
+        MasterSearchAnchor("tools:StudioIntegrityVaultCard") {
         StudioIntegrityVaultCard(
             progress = progress,
             pinStatus = studioPinStatus,
@@ -3473,67 +3697,86 @@ fun ToolsScreen(
             },
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7i. Offline Checksummed Recovery Phrase & Dry-Run .mtmenc Verifier
+        MasterSearchAnchor("tools:BackupRecoveryVaultCard") {
         BackupRecoveryVaultCard(
             progress = progress,
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7j. Offline .mtmenc Passphrase Rotation & Entropy Workbench
+        MasterSearchAnchor("tools:BackupRotationWorkbenchCard") {
         BackupRotationWorkbenchCard(
             progress = progress,
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7k. Offline Zero-Knowledge Encrypted Backup Diff & PII Gate
+        MasterSearchAnchor("tools:BackupDiffPiiGateCard") {
         BackupDiffPiiGateCard(
             progress = progress,
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7l. Offline Cryptographic Score & Study-Deck Attestation Signer
+        MasterSearchAnchor("tools:ScoreAttestationSignerCard") {
         ScoreAttestationSignerCard(
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7m. Offline Shamir GF(256) Threshold Recovery Share Splitter
+        MasterSearchAnchor("tools:ShamirShareVaultCard") {
         ShamirShareVaultCard(
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7n. Offline Zero-Knowledge Encrypted Study-Deck Packet Sealer
+        MasterSearchAnchor("tools:StudyDeckPacketSealerCard") {
         StudyDeckPacketSealerCard(
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7o. Offline Cryptographic Audit-Log Hash Chain Verifier
+        MasterSearchAnchor("tools:AuditHashChainCard") {
         AuditHashChainCard(
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7p. Offline Score & Export Metadata PII Scrubber (MTM_CLEAN_V1)
+        MasterSearchAnchor("tools:ScoreExportSanitizerCard") {
         ScoreExportSanitizerCard(
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7q. Offline Cryptographic Bundle Manifest & Merkle-Tree Verifier (MTM_MERKLE_V1)
+        MasterSearchAnchor("tools:BundleMerkleVerifierCard") {
         BundleMerkleVerifierCard(
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 7r. Cross-Platform Compatibility & Universal Snippet Vault Hub (MTM_SNIPPET_VAULT_V1)
+        MasterSearchAnchor("tools:CrossPlatformCompatibilityCard") {
         CrossPlatformCompatibilityCard(
             selectedThemeMode = selectedThemeMode,
             onSelectThemeMode = onSelectThemeMode,
             onRecordAuditEvent = onRecordAuditEvent,
         )
+        }
 
         // 8. About, Privacy Policy & Open-Source Font Licenses Card
         CadenceCard(
-            modifier = Modifier.onGloballyPositioned {
-                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_LICENSES] = it.positionInParent().y.toInt()
-            },
+            modifier = Modifier.masterSearchAnchor("tools:about_licenses", anchorRegistry),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -3918,6 +4161,7 @@ fun ToolsScreen(
                 },
             )
         }
+    }
     }
 }
 

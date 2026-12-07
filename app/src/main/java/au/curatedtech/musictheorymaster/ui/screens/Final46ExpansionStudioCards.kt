@@ -15,6 +15,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,11 +31,15 @@ import au.curatedtech.musictheorymaster.model.Pillar5EngravingFontsEngine
 import au.curatedtech.musictheorymaster.model.Pillar6DictionaryCorporaEngine
 import au.curatedtech.musictheorymaster.model.Pillar7StudioAccessibilityEngine
 import au.curatedtech.musictheorymaster.model.Pillar8GovernancePrintEngine
+import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchor
 import au.curatedtech.musictheorymaster.ui.theme.SmuflMusicTypography
 import au.curatedtech.musictheorymaster.ui.theme.rememberBravuraTextFontFamily
 
 @Composable
-fun Final46ExpansionStudioCards() {
+fun Final46ExpansionStudioCards(
+    selectedFeatureId: Int? = null,
+    selectedFeatureNonce: Int = 0,
+) {
     var p4Idx by remember { mutableIntStateOf(0) }
     var p5Idx by remember { mutableIntStateOf(0) }
     var p6Idx by remember { mutableIntStateOf(0) }
@@ -52,6 +57,24 @@ fun Final46ExpansionStudioCards() {
     var showLicenseText by remember { mutableStateOf(false) }
     val activeNotice = BundledAssetLicenseInspector.notices[selectedNoticeIdx]
 
+    LaunchedEffect(selectedFeatureId, selectedFeatureNonce) {
+        val fid = selectedFeatureId ?: return@LaunchedEffect
+        if (fid >= 1000) {
+            val nIdx = fid - 1000
+            if (nIdx in BundledAssetLicenseInspector.notices.indices) {
+                selectedNoticeIdx = nIdx
+                showLicenseText = true
+            }
+            return@LaunchedEffect
+        }
+        Pillar4AcousticsPart2Engine.stems.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { p4Idx = it }
+        Pillar5EngravingFontsEngine.assets.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { p5Idx = it }
+        Pillar6DictionaryCorporaEngine.corpora.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { p6Idx = it }
+        Pillar7StudioAccessibilityEngine.modules.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { p7Idx = it }
+        Pillar8GovernancePrintEngine.modules.indexOfFirst { it.featureId == fid }.takeIf { it >= 0 }?.let { p8Idx = it }
+    }
+
+    MasterSearchAnchor("tools:pillar4_part2") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -71,7 +94,9 @@ fun Final46ExpansionStudioCards() {
             Text(text = "Parity: ${Pillar4AcousticsPart2Engine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
         }
     }
+    }
 
+    MasterSearchAnchor("tools:pillar5") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -96,7 +121,9 @@ fun Final46ExpansionStudioCards() {
             Text(text = "Parity: ${Pillar5EngravingFontsEngine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
         }
     }
+    }
 
+    MasterSearchAnchor("tools:pillar6") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -116,7 +143,9 @@ fun Final46ExpansionStudioCards() {
             Text(text = "Parity: ${Pillar6DictionaryCorporaEngine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
         }
     }
+    }
 
+    MasterSearchAnchor("tools:pillar7") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -136,7 +165,9 @@ fun Final46ExpansionStudioCards() {
             Text(text = "Parity: ${Pillar7StudioAccessibilityEngine.computeParityToken()}", style = MaterialTheme.typography.labelSmall)
         }
     }
+    }
 
+    MasterSearchAnchor("tools:pillar8") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -156,8 +187,10 @@ fun Final46ExpansionStudioCards() {
             Text(text = "Parity: ${Pillar8GovernancePrintEngine.computePillar8ParityToken()}", style = MaterialTheme.typography.labelSmall)
         }
     }
+    }
 
     // In-App Open-License & Bundled Offline Asset Inspector (OFL-1.1, Apache-2.0, CC0-1.0)
+    MasterSearchAnchor("tools:bundled_license_inspector") {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -197,5 +230,6 @@ fun Final46ExpansionStudioCards() {
                 Text(text = excerpt, style = MaterialTheme.typography.labelSmall)
             }
         }
+    }
     }
 }

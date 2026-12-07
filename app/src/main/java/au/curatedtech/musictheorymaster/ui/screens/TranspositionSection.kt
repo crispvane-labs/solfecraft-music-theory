@@ -83,9 +83,15 @@ fun TranspositionSection(
     onPlayErrorTone: () -> Unit = {},
     onRecordXpBonus: (Int) -> Unit = {},
     onRecordWeakSpotOutcome: (String, WeakSpotCategory, String, Boolean) -> Unit = { _, _, _, _ -> },
+    initialSubTabIndex: Int? = null,
+    initialSubTabNonce: Int = 0,
 ) {
     val haptics = rememberCadenceHaptics()
     var activeTab by remember { mutableStateOf(TransposerTab.Converter) }
+    androidx.compose.runtime.LaunchedEffect(initialSubTabIndex, initialSubTabNonce) {
+        val idx = initialSubTabIndex ?: return@LaunchedEffect
+        TransposerTab.entries.getOrNull(idx)?.let { activeTab = it }
+    }
     var instrument by remember { mutableStateOf(TransposingInstrument.BbInstrument) }
     var direction by remember { mutableStateOf(TranspositionDirection.ConcertToWritten) }
     var keySpecId by remember { mutableStateOf("0") }

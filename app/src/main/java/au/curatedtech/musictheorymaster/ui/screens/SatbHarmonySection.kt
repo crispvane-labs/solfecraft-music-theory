@@ -101,10 +101,16 @@ fun SatbHarmonySection(
     onPlaySuccessChime: () -> Unit = {},
     onPlayErrorTone: () -> Unit = {},
     onRecordXpBonus: (Int) -> Unit = {},
+    initialSubTabIndex: Int? = null,
+    initialSubTabNonce: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
     var subMode by remember { mutableStateOf(SatbTabMode.Workbench) }
+    androidx.compose.runtime.LaunchedEffect(initialSubTabIndex, initialSubTabNonce) {
+        val idx = initialSubTabIndex ?: return@LaunchedEffect
+        SatbTabMode.entries.getOrNull(idx)?.let { subMode = it }
+    }
     var selectedPresetIdx by remember { mutableIntStateOf(0) }
     val preset = SatbVoiceLeadingEngine.presets[selectedPresetIdx.coerceIn(0, SatbVoiceLeadingEngine.presets.lastIndex)]
     var satbMidiStatus by remember { mutableStateOf<String?>(null) }

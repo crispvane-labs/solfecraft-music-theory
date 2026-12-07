@@ -353,8 +353,8 @@ fun MusicTheoryMasterScaffold(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val xpFormatted = NumberFormat.getNumberInstance(Locale.US).format(progress.xpTotal)
-    var pendingMasterScrollTarget by remember { mutableStateOf<MasterSearchCatalog.MasterJumpTarget?>(null) }
-    var pendingMasterScrollNonce by remember { mutableIntStateOf(0) }
+    var pendingMasterJump by remember { mutableStateOf<MasterSearchCatalog.MasterJumpCommand?>(null) }
+    var pendingMasterJumpNonce by remember { mutableIntStateOf(0) }
 
     val navigateToTab: (CadenceDestination) -> Unit = { target ->
         navController.navigate(target.route) {
@@ -584,83 +584,27 @@ fun MusicTheoryMasterScaffold(
                     onPlaySmartMixAudio = onPlayEarSequence,
                     onRecordSmartMixXp = onRecordDrillXpBonus,
                     onPlayErrorTone = onPlayErrorTone,
-                    onJumpToMasterTarget = { target ->
-                        when (target) {
-                            MasterSearchCatalog.MasterJumpTarget.TAB_PATH,
-                            MasterSearchCatalog.MasterJumpTarget.PATH_DAILY_GOAL,
-                            MasterSearchCatalog.MasterJumpTarget.PATH_STREAK_REMINDER,
-                            MasterSearchCatalog.MasterJumpTarget.PATH_LEARNER_PROFILE,
-                            -> navigateToTab(CadenceDestination.Path)
-
-                            MasterSearchCatalog.MasterJumpTarget.TAB_LESSON,
-                            MasterSearchCatalog.MasterJumpTarget.LESSON_GUIDED,
-                            -> {
-                                onSelectLessonMode(LessonTabMode.GuidedLesson)
-                                navigateToTab(CadenceDestination.Lesson)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.LESSON_SPEED_READER -> {
-                                onOpenSpeedReader()
-                                navigateToTab(CadenceDestination.Lesson)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.LESSON_RHYTHM_DRILL -> {
-                                onOpenRhythmDrill()
-                                navigateToTab(CadenceDestination.Lesson)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.LESSON_KEY_SIG_DRILL -> {
-                                onOpenKeySignatureDrill()
-                                navigateToTab(CadenceDestination.Lesson)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.LESSON_WEAK_SPOTS -> {
-                                onOpenWeakSpotReview()
-                                navigateToTab(CadenceDestination.Lesson)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.LESSON_MOCK_EXAM -> {
-                                onOpenMockExam()
-                                navigateToTab(CadenceDestination.Lesson)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.LESSON_TERMS_LAB -> {
-                                onSelectLessonMode(LessonTabMode.TermsLab)
-                                navigateToTab(CadenceDestination.Lesson)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.LESSON_TRANSPOSER -> {
-                                onSelectLessonMode(LessonTabMode.Transposer)
-                                navigateToTab(CadenceDestination.Lesson)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.TAB_HARMONY,
-                            MasterSearchCatalog.MasterJumpTarget.HARMONY_CHORDS,
-                            MasterSearchCatalog.MasterJumpTarget.HARMONY_CADENCES,
-                            MasterSearchCatalog.MasterJumpTarget.HARMONY_BLOG_WCAG,
-                            -> {
-                                pendingMasterScrollTarget = target
-                                pendingMasterScrollNonce++
-                                navigateToTab(CadenceDestination.Harmony)
-                            }
-
-                            MasterSearchCatalog.MasterJumpTarget.TAB_TOOLS,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_SOUND_VOICE,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_CLEF_LABELS,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_FRETBOARD,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_METRONOME,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_DRONE_A4,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_MIDI,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_THEME_A11Y,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_ROADMAP_400,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_BACKUP_PRIVACY,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_PROFILES_PIN,
-                            MasterSearchCatalog.MasterJumpTarget.TOOLS_LICENSES,
-                            -> {
-                                pendingMasterScrollTarget = target
-                                pendingMasterScrollNonce++
-                                navigateToTab(CadenceDestination.Tools)
-                            }
+                    onJumpToMasterCommand = { cmd ->
+                        pendingMasterJump = cmd
+                        pendingMasterJumpNonce++
+                        cmd.lessonId?.let { onOpenLesson(it) }
+                        cmd.transposedKeyId?.let { onOpenTransposedLesson(it) }
+                        when (cmd.lessonModeName) {
+                            null -> Unit
+                            "SpeedReader" -> onOpenSpeedReader()
+                            "RhythmDrill" -> onOpenRhythmDrill()
+                            "KeySignatures" -> onOpenKeySignatureDrill()
+                            "WeakSpotReview" -> onOpenWeakSpotReview()
+                            "MockExam" -> onOpenMockExam()
+                            else -> LessonTabMode.entries
+                                .firstOrNull { it.name == cmd.lessonModeName }
+                                ?.let(onSelectLessonMode)
+                        }
+                        when (cmd.tab) {
+                            MasterSearchCatalog.JumpTab.PATH -> navigateToTab(CadenceDestination.Path)
+                            MasterSearchCatalog.JumpTab.LESSON -> navigateToTab(CadenceDestination.Lesson)
+                            MasterSearchCatalog.JumpTab.HARMONY -> navigateToTab(CadenceDestination.Harmony)
+                            MasterSearchCatalog.JumpTab.TOOLS -> navigateToTab(CadenceDestination.Tools)
                         }
                     },
                 )
@@ -708,6 +652,9 @@ fun MusicTheoryMasterScaffold(
                     onDeleteCustomDeck = onDeleteCustomDeck,
                     onExportCustomDecksJson = onExportCustomDecksJson,
                     onImportCustomDecksJson = onImportCustomDecksJson,
+                    pendingMasterJump = pendingMasterJump,
+                    pendingMasterJumpNonce = pendingMasterJumpNonce,
+                    onConsumeMasterJump = { pendingMasterJump = null },
                 )
             }
             composable(CadenceDestination.Harmony.route) {
@@ -728,9 +675,9 @@ fun MusicTheoryMasterScaffold(
                     onRecordEarWeakSpot = { key, catId, label, ok ->
                         WeakSpotCategory.byId(catId)?.let { onRecordWeakSpotOutcome(key, it, label, ok) }
                     },
-                    pendingMasterScrollTarget = pendingMasterScrollTarget,
-                    pendingMasterScrollNonce = pendingMasterScrollNonce,
-                    onConsumeMasterScrollTarget = { pendingMasterScrollTarget = null },
+                    pendingMasterJump = pendingMasterJump,
+                    pendingMasterJumpNonce = pendingMasterJumpNonce,
+                    onConsumeMasterJump = { pendingMasterJump = null },
                 )
             }
             composable(CadenceDestination.Tools.route) {
@@ -816,9 +763,9 @@ fun MusicTheoryMasterScaffold(
                             au.curatedtech.musictheorymaster.model.StudioHubCatalog.StudioTabTarget.TOOLS -> navigateToTab(CadenceDestination.Tools)
                         }
                     },
-                    pendingMasterScrollTarget = pendingMasterScrollTarget,
-                    pendingMasterScrollNonce = pendingMasterScrollNonce,
-                    onConsumeMasterScrollTarget = { pendingMasterScrollTarget = null },
+                    pendingMasterJump = pendingMasterJump,
+                    pendingMasterJumpNonce = pendingMasterJumpNonce,
+                    onConsumeMasterJump = { pendingMasterJump = null },
                 )
             }
                         }
