@@ -3407,6 +3407,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     SibilanceGuardCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    CompoundDotCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    LowCutRumbleGuardCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

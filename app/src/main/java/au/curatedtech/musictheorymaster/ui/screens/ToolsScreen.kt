@@ -2899,6 +2899,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6aj. Phase 35 Drag-Free Guard & Just-vs-12TET Minor-Sixth Beat-Rate Lab
+        DragFreeVerifyCard()
+        MinorSixthBeatRateCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

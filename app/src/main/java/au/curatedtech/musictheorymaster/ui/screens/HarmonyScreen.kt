@@ -1093,6 +1093,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogKbdVerifierCard()
+
+        // Phase 35: Drop-3 Seventh-Chord Voicing Lab & Blog <samp> Verifier
+        DropThreeVoicingCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogSampVerifierCard()
     }
 }
 

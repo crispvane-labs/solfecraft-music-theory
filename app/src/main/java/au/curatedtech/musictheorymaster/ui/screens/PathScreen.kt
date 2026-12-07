@@ -1452,6 +1452,10 @@ fun PathScreen(
         FreeTierTriadDrillCard()
         PrintableKeyCircleDeckCard()
 
+        // 5al. Phase 35 Seventh-Chord Drill Pack & Printable A4 Interval Reference Deck
+        FreeTierSeventhDrillCard()
+        PrintableIntervalDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

@@ -67,6 +67,7 @@ EXPECTED_PHASE31_PARITY = "DblDot-7to1-875ms125ms-120BPM-NoMic|SmpRate-48kHz-24b
 EXPECTED_PHASE32_PARITY = "QuinSep-5in4_100ms-4in4_125ms-120BPM-NoMic|StBal-0p0dB-Corr0p90-m14LUFS-KidsOK|QuartQuint-C4th_0510-C5th_0714-Offline|BlogDet-WCAG412-DetSum-APA7Note1-AdsOK|MTM_INTQUAL_V1-FreeOnly-m3M3P4P5-0PII|ArticDeckSVG-A4-8cards-InkSave-RFC6962OK|FocApp-WCAG2413-2dp-4p8to1-NeutralUI|FourthBeat-F4_349p23-Just348p83-1p18Hz-p2c-NoMic"
 EXPECTED_PHASE33_PARITY = "CrossRhy-4v3_12p-5v3_15p-NoMic|CrestGrd-12dB-m1dBTP-m14LUFS-KidsOK|UpStruct-DoverC_s11-FsoverC_6st-Offline|BlogDfn-WCAG313-DfnId-APA7Note1-AdsOK|MTM_SCALE_V1-FreeOnly-MajNatHarMel-0PII|ClefRefSVG-A4-8cards-InkSave-RFC6962OK|Reflow320-WCAG1410-0HorizScr-NeutralUI|Min3Beat-Eb4_311p13-Just313p95-14p12Hz-m16c-NoMic"
 EXPECTED_PHASE34_PARITY = "MetGrid-6_8x6-9_8x9-NoMic|SibGrd-5to8kHz-m18dB-m14LUFS-KidsOK|Drop2Lab-Cmaj7_G3C4E4B4-16st-Offline|BlogKbd-WCAG131-KbdTag-APA7Note1-AdsOK|MTM_TRIAD_V1-FreeOnly-MajMinDimAug-0PII|KeyCircSVG-A4-8cards-InkSave-RFC6962OK|FocVis-WCAG2412-0Overlap-100Vis-NeutralUI|Maj6Beat-A4_440p00-Just436p04-11p87Hz-p16c-NoMic"
+EXPECTED_PHASE35_PARITY = "CompDot-12_8x12-4_4x8-NoMic|RumbGrd-HPF80Hz-m36dB-m14LUFS-KidsOK|Drop3Lab-Cmaj7_E3C4G4B4-19st-Offline|BlogSamp-WCAG131-SampTag-APA7Note1-AdsOK|MTM_SEVENTH_V1-FreeOnly-MajMinDomHd-0PII|IntRefSVG-A4-8cards-InkSave-RFC6962OK|DragAlt-WCAG257-0DragOnly-Tap100-NeutralUI|Min6Beat-Ab4_415p30-Just418p60-16p48Hz-m14c-NoMic"
 
 
 def assert_true(cond: bool, msg: str) -> None:
@@ -2614,6 +2615,72 @@ def verify_phase34_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
         assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE34_PARITY, f"Kotlin Phase 34 parity mismatch in XML: {p34_xml_path}")
 
 
+def verify_phase35_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p35_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase35GlobalStudioBridge.ets")
+
+    pwa_p35 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase35ParityVector } from './src/phase35_global_studio.mjs'; console.log(await computePhase35ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p35 == EXPECTED_PHASE35_PARITY, f"PWA Phase 35 parity mismatch: {pwa_p35}")
+
+    ext_p35 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase35ParityVector } from './src/theory_core.mjs'; console.log(await computePhase35ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p35 == EXPECTED_PHASE35_PARITY, f"WebExtension Phase 35 parity mismatch: {ext_p35}")
+
+    jvm_out = subprocess.check_output(
+        [
+            JAVA_BIN,
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase35-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE35_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE35_PARITY, f"JVM Phase 35 parity mismatch: {jvm_out}")
+
+    tmp_p35_mts = "/tmp/mtm_p35_harmony_audit.mts"
+    shutil.copyfile(harmony_p35_ets, tmp_p35_mts)
+    harmony_p35 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase35GlobalStudioBridge }} from '{tmp_p35_mts}'; console.log(Phase35GlobalStudioBridge.computePhase35ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p35 == EXPECTED_PHASE35_PARITY, f"HarmonyOS Phase 35 parity mismatch: {harmony_p35}")
+
+    swift_p35_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase35GlobalStudioCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase35ParityVector()" in swift_p35_txt and "evaluateMinorSixthBeatToken" in swift_p35_txt, "Swift Phase 35 contract missing")
+
+    p35_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase35GlobalStudioEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p35_xml_path):
+        assert_true(os.path.isfile(p35_xml_path), f"Missing Kotlin Phase 35 XML report: {p35_xml_path}")
+        p35_xml_txt = open(p35_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE35_PARITY=([^<\n]+)", p35_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE35_PARITY, f"Kotlin Phase 35 parity mismatch in XML: {p35_xml_path}")
+
+
 def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) -> None:
     gitignore_txt = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
     for pat in ("keystore.properties", "*.jks", "*.keystore", "*.p12"):
@@ -2790,6 +2857,12 @@ def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) ->
     )
     jm34 = re.search(r"JVM_PHASE34_PARITY=(.+)", jar_out34)
     assert_true(jm34 is not None and jm34.group(1).strip() == EXPECTED_PHASE34_PARITY, f"Portable JAR Phase 34 parity mismatch: {jar_out34}")
+    jar_out35 = subprocess.check_output(
+        [JAVA_BIN, "-jar", jar_path, "--phase35-check"],
+        text=True,
+    )
+    jm35 = re.search(r"JVM_PHASE35_PARITY=(.+)", jar_out35)
+    assert_true(jm35 is not None and jm35.group(1).strip() == EXPECTED_PHASE35_PARITY, f"Portable JAR Phase 35 parity mismatch: {jar_out35}")
 
     pwa_zip = os.path.join(PLATFORMS, "pwa-universal-snippet-vault/dist/mtm-offline-pwa-1.0.0.zip")
     assert_true(os.path.isfile(pwa_zip), f"Missing portable Offline PWA ZIP: {pwa_zip}")
@@ -2861,6 +2934,7 @@ def main() -> int:
     verify_phase32_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_phase33_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_phase34_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase35_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_cross_runtime_json_interop()
     verify_manifests_and_assets()
     verify_security_and_zero_pii()
@@ -2883,7 +2957,8 @@ def main() -> int:
         f"phase27={EXPECTED_PHASE27_PARITY} phase28={EXPECTED_PHASE28_PARITY} "
         f"phase29={EXPECTED_PHASE29_PARITY} phase30={EXPECTED_PHASE30_PARITY} "
         f"phase31={EXPECTED_PHASE31_PARITY} phase32={EXPECTED_PHASE32_PARITY} "
-        f"phase33={EXPECTED_PHASE33_PARITY} phase34={EXPECTED_PHASE34_PARITY}"
+        f"phase33={EXPECTED_PHASE33_PARITY} phase34={EXPECTED_PHASE34_PARITY} "
+        f"phase35={EXPECTED_PHASE35_PARITY}"
     )
     return 0
 
