@@ -113,6 +113,12 @@ import {
   EXPECTED_PHASE20_PARITY,
   verifyHandoutAttributionPacket,
 } from '../src/phase20_global_studio.mjs';
+import {
+  computePhase21ParityVector,
+  evaluateBeatIntervalBpmToken,
+  EXPECTED_PHASE21_PARITY,
+  verifyAttentionPacePacket,
+} from '../src/phase21_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -423,4 +429,14 @@ test('Phase 20 Anacrusis, PlaylistGuard, SeqLab, BlogQuote, Handout, ClefDeck, N
   assert.equal(handoutLeak.redactedPiiCount, 1);
   assert.equal(handoutLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateFrequencyToMidiToken(440, 261.63), 'FreqMidi-A440Hz-M69-C261p63-M60-NoMic');
+});
+
+test('Phase 21 AsymMeter, AudioSpec, Dia7Lab, BlogGloss, AttentionPace, IntDeck, FocusClear & BpmMath pass in PWA', async () => {
+  const parity21 = await computePhase21ParityVector();
+  console.log(`PWA_PHASE21_PARITY=${parity21}`);
+  assert.equal(parity21, EXPECTED_PHASE21_PARITY);
+  const paceLeak = verifyAttentionPacePacket('Send schedule to parent@example.com', 10, 2, true);
+  assert.equal(paceLeak.redactedPiiCount, 1);
+  assert.equal(paceLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateBeatIntervalBpmToken(500, 1000), 'BpmMath-500ms_120BPM-1000ms_60BPM-NoMic');
 });

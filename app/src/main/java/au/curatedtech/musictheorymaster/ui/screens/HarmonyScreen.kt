@@ -1009,6 +1009,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogBlockquoteCitationVerifierCard()
+
+        // Phase 21: Diatonic Seventh-Chord Lab & Blog Glossary List Verifier
+        DiatonicSeventhQualityLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogGlossaryListVerifierCard()
     }
 }
 

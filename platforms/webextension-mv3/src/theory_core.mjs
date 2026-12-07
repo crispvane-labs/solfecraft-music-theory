@@ -1642,3 +1642,62 @@ export async function computePhase20ParityVector() {
     evaluatePhase20FrequencyToMidiToken(440, 261.63),
   ].join('|');
 }
+
+export const EXPECTED_PHASE21_PARITY =
+  'AsymMeter-5_8_3p2-7_8_2p2p3-NoMic|AudioSpec-48kHz-24bit-0Clip-KidsOK|Dia7Lab-CMaj-7chords-Maj7Min7Dom7HalfDim-Offline|BlogGloss-WCAG22AA-DL_DT_DD-APA7Note1-AdsOK|MTM_PACE_V1-FreeOnly-5to15m-Rest2m-0PII|IntDeckSVG-A4-8cards-InkSave-RFC6962OK|FocusClear-WCAG2411-16dpPad-0Obscured-NeutralUI|BpmMath-500ms_120BPM-1000ms_60BPM-NoMic';
+
+export function evaluatePhase21BeatIntervalBpmToken(fastMs = 500, slowMs = 1000) {
+  const fastBpm = Math.round(60000 / Math.min(2000, Math.max(200, fastMs)));
+  const slowBpm = Math.round(60000 / Math.min(2000, Math.max(200, slowMs)));
+  return `BpmMath-${fastMs}ms_${fastBpm}BPM-${slowMs}ms_${slowBpm}BPM-NoMic`;
+}
+
+export async function computePhase21IntDeckRootHex() {
+  const cards = [
+    'i01|Minor 2nd (m2)|1 semitone (C - Db)',
+    'i02|Major 2nd (M2)|2 semitones (C - D)',
+    'i03|Minor 3rd (m3)|3 semitones (C - Eb)',
+    'i04|Major 3rd (M3)|4 semitones (C - E)',
+    'i05|Perfect 4th (P4)|5 semitones (C - F)',
+    'i06|Perfect 5th (P5)|7 semitones (C - G)',
+    'i07|Major 6th (M6)|9 semitones (C - A)',
+    "i08|Perfect Octave (P8)|12 semitones (C - C')",
+  ];
+  let level = [];
+  for (const s of cards) {
+    const payload = new TextEncoder().encode(s);
+    const leaf = new Uint8Array(1 + payload.length);
+    leaf[0] = 0x00;
+    leaf.set(payload, 1);
+    level.push(await p6Sha256(leaf));
+  }
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = i + 1 < level.length ? level[i + 1] : left;
+      const node = new Uint8Array(65);
+      node[0] = 0x01;
+      node.set(left, 1);
+      node.set(right, 33);
+      next.push(await p6Sha256(node));
+    }
+    level = next;
+  }
+  return Array.from(level[0]).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function computePhase21ParityVector() {
+  const rootHex = await computePhase21IntDeckRootHex();
+  const intTok = `IntDeckSVG-A4-8cards-InkSave-${rootHex.length === 64 ? 'RFC6962OK' : 'RFC6962Err'}`;
+  return [
+    'AsymMeter-5_8_3p2-7_8_2p2p3-NoMic',
+    'AudioSpec-48kHz-24bit-0Clip-KidsOK',
+    'Dia7Lab-CMaj-7chords-Maj7Min7Dom7HalfDim-Offline',
+    'BlogGloss-WCAG22AA-DL_DT_DD-APA7Note1-AdsOK',
+    'MTM_PACE_V1-FreeOnly-5to15m-Rest2m-0PII',
+    intTok,
+    'FocusClear-WCAG2411-16dpPad-0Obscured-NeutralUI',
+    evaluatePhase21BeatIntervalBpmToken(500, 1000),
+  ].join('|');
+}

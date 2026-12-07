@@ -3323,6 +3323,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     PlaylistSequenceHygieneCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    AsymmetricMeterGroupingCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    AudioMasterSpecPrecheckCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

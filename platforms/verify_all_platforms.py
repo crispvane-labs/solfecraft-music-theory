@@ -53,6 +53,7 @@ EXPECTED_PHASE17_PARITY = "Hemiola-3vs2-6eighths-BarSpan2-NoMic|CaptionSafe-4p5t
 EXPECTED_PHASE18_PARITY = "DotRhythm-4_4-Dot1p5x-DblDot1p75x-NoMic|TitleLang-BCP47enAU-Max70ch-0AllCaps-KidsOK|SuspLab-CMaj-4types-43_98_76_23-Offline|BlogHead-WCAG246-1H1-NoSkip-APA7Note1-AdsOK|MTM_JARGON_V1-FreeOnly-GlossOK-0Unexplained-PII0|DynArtSVG-A4-8cards-InkSave-RFC6962OK|ErrPrev-WCAG334-ConfirmUndo-0AutoLoss-NeutralUI|CentMath-P5_3to2-701p96c-Plus1p96c-NoMic"
 EXPECTED_PHASE19_PARITY = "TupletLab-3in2_0p67x-5in4_0p80x-NoMic|ThumbGuard-1280x720-4p5to1-Text20pct-KidsOK|PedalLab-CMaj-TonicC_DomG-4chords-Offline|BlogLink-WCAG244-0Generic-NoOpener-APA7Note1-AdsOK|MTM_ENCOURAGE_V1-FreeOnly-GrowthOK-0Shame-PII0|TempoDeckSVG-A4-8cards-InkSave-RFC6962OK|HelpGuard-WCAG326-ConsistentPos-Offline0Net-NeutralUI|TetRatio-2pow1_12-1p0595-A440_As466-NoMic"
 EXPECTED_PHASE20_PARITY = "Anacrusis-4_4-Pickup1b-Final3b-NoMic|PlaylistGuard-EduCat-Seq8-Max3Tags-KidsOK|SeqLab-CMaj-Desc5ths-8chords-Offline|BlogQuote-WCAG22AA-BlockCite-APA7Note1-AdsOK|MTM_HANDOUT_V1-FreeOnly-PD1931OK-0PII|ClefDeckSVG-A4-8cards-InkSave-RFC6962OK|NoReEntry-WCAG337-LocalOnly-0Cloud-NeutralUI|FreqMidi-A440Hz-M69-C261p63-M60-NoMic"
+EXPECTED_PHASE21_PARITY = "AsymMeter-5_8_3p2-7_8_2p2p3-NoMic|AudioSpec-48kHz-24bit-0Clip-KidsOK|Dia7Lab-CMaj-7chords-Maj7Min7Dom7HalfDim-Offline|BlogGloss-WCAG22AA-DL_DT_DD-APA7Note1-AdsOK|MTM_PACE_V1-FreeOnly-5to15m-Rest2m-0PII|IntDeckSVG-A4-8cards-InkSave-RFC6962OK|FocusClear-WCAG2411-16dpPad-0Obscured-NeutralUI|BpmMath-500ms_120BPM-1000ms_60BPM-NoMic"
 
 
 def assert_true(cond: bool, msg: str) -> None:
@@ -1676,6 +1677,72 @@ def verify_phase20_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
         assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE20_PARITY, f"Kotlin Phase 20 parity mismatch in XML: {p20_xml_path}")
 
 
+def verify_phase21_six_runtime_parity(require_kotlin_xml: bool = True) -> None:
+    pwa_dir = os.path.join(PLATFORMS, "pwa-universal-snippet-vault")
+    ext_dir = os.path.join(PLATFORMS, "webextension-mv3")
+    java_dir = os.path.join(PLATFORMS, "desktop-posix-jvm")
+    harmony_p21_ets = os.path.join(PLATFORMS, "harmonyos-next/Phase21GlobalStudioBridge.ets")
+
+    pwa_p21 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase21ParityVector } from './src/phase21_global_studio.mjs'; console.log(await computePhase21ParityVector());",
+        ],
+        cwd=pwa_dir,
+        text=True,
+    ).strip()
+    assert_true(pwa_p21 == EXPECTED_PHASE21_PARITY, f"PWA Phase 21 parity mismatch: {pwa_p21}")
+
+    ext_p21 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            "import { computePhase21ParityVector } from './src/theory_core.mjs'; console.log(await computePhase21ParityVector());",
+        ],
+        cwd=ext_dir,
+        text=True,
+    ).strip()
+    assert_true(ext_p21 == EXPECTED_PHASE21_PARITY, f"WebExtension Phase 21 parity mismatch: {ext_p21}")
+
+    jvm_out = subprocess.check_output(
+        [
+            JAVA_BIN,
+            "-cp", os.path.join(java_dir, "out"),
+            "au.curatedtech.musictheorymaster.desktop.UniversalVaultCli",
+            "--phase21-check",
+        ],
+        text=True,
+    )
+    jm = re.search(r"JVM_PHASE21_PARITY=(.+)", jvm_out)
+    assert_true(jm is not None and jm.group(1).strip() == EXPECTED_PHASE21_PARITY, f"JVM Phase 21 parity mismatch: {jvm_out}")
+
+    tmp_p21_mts = "/tmp/mtm_p21_harmony_audit.mts"
+    shutil.copyfile(harmony_p21_ets, tmp_p21_mts)
+    harmony_p21 = subprocess.check_output(
+        [
+            "node", "--input-type=module", "-e",
+            f"import {{ Phase21GlobalStudioBridge }} from '{tmp_p21_mts}'; console.log(Phase21GlobalStudioBridge.computePhase21ParityVector());",
+        ],
+        text=True,
+    ).strip()
+    assert_true(harmony_p21 == EXPECTED_PHASE21_PARITY, f"HarmonyOS Phase 21 parity mismatch: {harmony_p21}")
+
+    swift_p21_txt = open(
+        os.path.join(PLATFORMS, "apple-swift-shell/Sources/MusicTheoryMasterCore/Phase21GlobalStudioCore.swift"),
+        encoding="utf-8",
+    ).read()
+    assert_true("computePhase21ParityVector()" in swift_p21_txt and "evaluateBeatIntervalBpmToken" in swift_p21_txt, "Swift Phase 21 contract missing")
+
+    p21_xml_path = os.path.join(
+        ROOT,
+        "app/build/test-results/testDebugUnitTest/TEST-au.curatedtech.musictheorymaster.model.Phase21GlobalStudioEnginesTest.xml",
+    )
+    if require_kotlin_xml or os.path.isfile(p21_xml_path):
+        assert_true(os.path.isfile(p21_xml_path), f"Missing Kotlin Phase 21 XML report: {p21_xml_path}")
+        p21_xml_txt = open(p21_xml_path, "r", encoding="utf-8").read()
+        km = re.search(r"KOTLIN_PHASE21_PARITY=([^<\n]+)", p21_xml_txt)
+        assert_true(km is not None and km.group(1).strip() == EXPECTED_PHASE21_PARITY, f"Kotlin Phase 21 parity mismatch in XML: {p21_xml_path}")
+
+
 def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) -> None:
     gitignore_txt = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
     for pat in ("keystore.properties", "*.jks", "*.keystore", "*.p12"):
@@ -1768,6 +1835,12 @@ def verify_signing_hygiene_and_portable_bundles(require_mapping: bool = True) ->
     )
     jm20 = re.search(r"JVM_PHASE20_PARITY=(.+)", jar_out20)
     assert_true(jm20 is not None and jm20.group(1).strip() == EXPECTED_PHASE20_PARITY, f"Portable JAR Phase 20 parity mismatch: {jar_out20}")
+    jar_out21 = subprocess.check_output(
+        [JAVA_BIN, "-jar", jar_path, "--phase21-check"],
+        text=True,
+    )
+    jm21 = re.search(r"JVM_PHASE21_PARITY=(.+)", jar_out21)
+    assert_true(jm21 is not None and jm21.group(1).strip() == EXPECTED_PHASE21_PARITY, f"Portable JAR Phase 21 parity mismatch: {jar_out21}")
 
     pwa_zip = os.path.join(PLATFORMS, "pwa-universal-snippet-vault/dist/mtm-offline-pwa-1.0.0.zip")
     assert_true(os.path.isfile(pwa_zip), f"Missing portable Offline PWA ZIP: {pwa_zip}")
@@ -1825,6 +1898,7 @@ def main() -> int:
     verify_phase18_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_phase19_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_phase20_six_runtime_parity(require_kotlin_xml=not pre_gradle)
+    verify_phase21_six_runtime_parity(require_kotlin_xml=not pre_gradle)
     verify_cross_runtime_json_interop()
     verify_manifests_and_assets()
     verify_security_and_zero_pii()
@@ -1840,7 +1914,8 @@ def main() -> int:
         f"phase13={EXPECTED_PHASE13_PARITY} phase14={EXPECTED_PHASE14_PARITY} "
         f"phase15={EXPECTED_PHASE15_PARITY} phase16={EXPECTED_PHASE16_PARITY} "
         f"phase17={EXPECTED_PHASE17_PARITY} phase18={EXPECTED_PHASE18_PARITY} "
-        f"phase19={EXPECTED_PHASE19_PARITY} phase20={EXPECTED_PHASE20_PARITY}"
+        f"phase19={EXPECTED_PHASE19_PARITY} phase20={EXPECTED_PHASE20_PARITY} "
+        f"phase21={EXPECTED_PHASE21_PARITY}"
     )
     return 0
 

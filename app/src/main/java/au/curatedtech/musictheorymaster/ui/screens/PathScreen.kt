@@ -1396,6 +1396,10 @@ fun PathScreen(
         FreeTierHandoutAttributionCard()
         PrintableClefLandmarkDeckCard()
 
+        // 5x. Phase 21 Attention-Pace Verifier & Printable A4 Interval Reference Cards
+        FreeTierAttentionPaceCard()
+        PrintableIntervalReferenceDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

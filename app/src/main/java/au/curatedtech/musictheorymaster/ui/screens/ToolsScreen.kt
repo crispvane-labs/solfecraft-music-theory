@@ -2815,6 +2815,12 @@ fun ToolsScreen(
             onPlayFrequencies = onPlayFrequencies,
         )
 
+        // 6v. Phase 21 Focus-Clearance Guard & Acoustic Beat-Interval-to-BPM Lab
+        FocusClearanceGuardCard()
+        AcousticBeatIntervalBpmCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(
