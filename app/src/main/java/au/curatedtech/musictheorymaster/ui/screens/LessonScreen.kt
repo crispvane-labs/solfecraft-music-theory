@@ -3335,6 +3335,12 @@ private fun RhythmSightReadingSection(
     )
     Spacer(modifier = Modifier.height(10.dp))
     VideoMasterSpecPrecheckCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    SwingRatioShuffleCard(
+        onPlayPattern = onPlayEarSequence,
+    )
+    Spacer(modifier = Modifier.height(10.dp))
+    AudioMonoCompatPrecheckCard()
 }
 
 private fun formatComboMultiplier(multiplier: Double): String = when {

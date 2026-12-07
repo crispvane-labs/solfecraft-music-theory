@@ -1404,6 +1404,10 @@ fun PathScreen(
         FreeTierWarmupRoutineCard()
         PrintableScaleModeDeckCard()
 
+        // 5z. Phase 23 Sight-Reading Difficulty-Ramp Verifier & Printable A4 Key-Signature Deck
+        FreeTierSightReadRampCard()
+        PrintableKeySigDeckCard()
+
         // 6. Lifetime Harmony Mastery Footer Card
         CadenceCard {
             Row(

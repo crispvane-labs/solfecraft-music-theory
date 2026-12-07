@@ -1021,6 +1021,12 @@ fun HarmonyScreen(
             onPlayCadence = onPlayCadence,
         )
         BlogCodeBlockVerifierCard()
+
+        // Phase 23: Relative/Parallel Key-Pair Lab & Blog Skip-Link Verifier
+        RelativeParallelKeyLabCard(
+            onPlayCadence = onPlayCadence,
+        )
+        BlogSkipLinkVerifierCard()
     }
 }
 

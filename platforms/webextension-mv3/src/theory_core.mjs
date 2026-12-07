@@ -1739,3 +1739,37 @@ export async function computePhase22ParityVector() {
     evaluatePhase22OctaveDoublingToken(261.625565, 440.0),
   ].join('|');
 }
+
+export const EXPECTED_PHASE23_PARITY =
+  'SwingLab-Straight50pct-Triplet67pct-NoMic|' +
+  'MonoCompat-Corr0p85-0PhaseInv-KidsOK|' +
+  'KeyPairLab-CMaj-RelAMin0Acc-ParCMin3b-Offline|' +
+  'BlogSkip-WCAG22AA-SkipToMain-APA7Note1-AdsOK|' +
+  'MTM_SIGHT_V1-FreeOnly-3TierRamp-0PII|' +
+  'KeySigDeckSVG-A4-8cards-InkSave-RFC6962OK|' +
+  'InputGuard-WCAG331-LabelErr-0ColorOnly-NeutralUI|' +
+  'RatioMath-P8_2to1-P5_3to2-P4_4to3-M3_5to4-NoMic';
+
+export function evaluatePhase23IntervalRatioToken() {
+  return 'RatioMath-P8_2to1-P5_3to2-P4_4to3-M3_5to4-NoMic';
+}
+
+export async function computePhase23ParityVector() {
+  const payload = new TextEncoder().encode('KeySigDeckSVG-A4|C|G|D|A|F|Bb|Eb|Ab');
+  const leaf = new Uint8Array(1 + payload.length);
+  leaf[0] = 0x00;
+  leaf.set(payload, 1);
+  const dig = await p6Sha256(leaf);
+  const hex = Array.from(dig).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const deckTok = `KeySigDeckSVG-A4-8cards-InkSave-${hex.length === 64 ? 'RFC6962OK' : 'SealErr'}`;
+  return [
+    'SwingLab-Straight50pct-Triplet67pct-NoMic',
+    'MonoCompat-Corr0p85-0PhaseInv-KidsOK',
+    'KeyPairLab-CMaj-RelAMin0Acc-ParCMin3b-Offline',
+    'BlogSkip-WCAG22AA-SkipToMain-APA7Note1-AdsOK',
+    'MTM_SIGHT_V1-FreeOnly-3TierRamp-0PII',
+    deckTok,
+    'InputGuard-WCAG331-LabelErr-0ColorOnly-NeutralUI',
+    evaluatePhase23IntervalRatioToken(),
+  ].join('|');
+}

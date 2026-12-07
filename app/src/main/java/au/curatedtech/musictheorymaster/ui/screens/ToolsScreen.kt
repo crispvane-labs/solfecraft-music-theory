@@ -2827,6 +2827,12 @@ fun ToolsScreen(
             onPlayTone = { hz -> onPlayFrequencies(listOf(hz), false) },
         )
 
+        // 6x. Phase 23 Input-Label Error Guard & Acoustic Harmonic-Interval Ratio Lab
+        InputLabelErrorGuardCard()
+        AcousticIntervalRatioCard(
+            onPlayFrequencies = onPlayFrequencies,
+        )
+
         // 7. Zero-Permission Local Progress Backup & Safety Card
         CadenceCard {
             Row(

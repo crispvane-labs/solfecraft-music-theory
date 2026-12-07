@@ -125,6 +125,12 @@ import {
   EXPECTED_PHASE22_PARITY,
   verifyWarmupRoutinePacket,
 } from '../src/phase22_global_studio.mjs';
+import {
+  computePhase23ParityVector,
+  evaluateIntervalRatioToken,
+  EXPECTED_PHASE23_PARITY,
+  verifySightReadRampPacket,
+} from '../src/phase23_global_studio.mjs';
 
 test('Universal Snippet Vault roundtrip, 1-bit tamper rejection & PII block', async () => {
   const starters = defaultStarterSnippets();
@@ -455,4 +461,14 @@ test('Phase 22 Backbeat, VideoSpec, InvLab, BlogCode, WarmupRoutine, ModeDeck, L
   assert.equal(warmupLeak.redactedPiiCount, 1);
   assert.equal(warmupLeak.parityToken.includes('-PaidBlocked-'), true);
   assert.equal(evaluateOctaveDoublingToken(261.625565, 440.0), 'OctaveMath-C4_261p63-C5_523p25-A3_220-NoMic');
+});
+
+test('Phase 23 SwingLab, MonoCompat, KeyPairLab, BlogSkip, SightRead, KeySigDeck, InputGuard & RatioMath pass in PWA', async () => {
+  const parity23 = await computePhase23ParityVector();
+  console.log(`PWA_PHASE23_PARITY=${parity23}`);
+  assert.equal(parity23, EXPECTED_PHASE23_PARITY);
+  const sightLeak = verifySightReadRampPacket('Send sheet to student@example.com', true);
+  assert.equal(sightLeak.redactedPiiCount, 1);
+  assert.equal(sightLeak.parityToken.includes('-PaidBlocked-'), true);
+  assert.equal(evaluateIntervalRatioToken(), 'RatioMath-P8_2to1-P5_3to2-P4_4to3-M3_5to4-NoMic');
 });
