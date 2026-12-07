@@ -353,6 +353,8 @@ fun MusicTheoryMasterScaffold(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val xpFormatted = NumberFormat.getNumberInstance(Locale.US).format(progress.xpTotal)
+    var pendingMasterScrollTarget by remember { mutableStateOf<MasterSearchCatalog.MasterJumpTarget?>(null) }
+    var pendingMasterScrollNonce by remember { mutableIntStateOf(0) }
 
     val navigateToTab: (CadenceDestination) -> Unit = { target ->
         navController.navigate(target.route) {
@@ -632,11 +634,31 @@ fun MusicTheoryMasterScaffold(
                                 navigateToTab(CadenceDestination.Lesson)
                             }
 
-                            MasterSearchCatalog.MasterJumpTarget.TAB_HARMONY -> {
+                            MasterSearchCatalog.MasterJumpTarget.TAB_HARMONY,
+                            MasterSearchCatalog.MasterJumpTarget.HARMONY_CHORDS,
+                            MasterSearchCatalog.MasterJumpTarget.HARMONY_CADENCES,
+                            MasterSearchCatalog.MasterJumpTarget.HARMONY_BLOG_WCAG,
+                            -> {
+                                pendingMasterScrollTarget = target
+                                pendingMasterScrollNonce++
                                 navigateToTab(CadenceDestination.Harmony)
                             }
 
-                            MasterSearchCatalog.MasterJumpTarget.TAB_TOOLS -> {
+                            MasterSearchCatalog.MasterJumpTarget.TAB_TOOLS,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_SOUND_VOICE,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_CLEF_LABELS,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_FRETBOARD,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_METRONOME,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_DRONE_A4,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_MIDI,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_THEME_A11Y,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_ROADMAP_400,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_BACKUP_PRIVACY,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_PROFILES_PIN,
+                            MasterSearchCatalog.MasterJumpTarget.TOOLS_LICENSES,
+                            -> {
+                                pendingMasterScrollTarget = target
+                                pendingMasterScrollNonce++
                                 navigateToTab(CadenceDestination.Tools)
                             }
                         }
@@ -706,6 +728,9 @@ fun MusicTheoryMasterScaffold(
                     onRecordEarWeakSpot = { key, catId, label, ok ->
                         WeakSpotCategory.byId(catId)?.let { onRecordWeakSpotOutcome(key, it, label, ok) }
                     },
+                    pendingMasterScrollTarget = pendingMasterScrollTarget,
+                    pendingMasterScrollNonce = pendingMasterScrollNonce,
+                    onConsumeMasterScrollTarget = { pendingMasterScrollTarget = null },
                 )
             }
             composable(CadenceDestination.Tools.route) {
@@ -791,6 +816,9 @@ fun MusicTheoryMasterScaffold(
                             au.curatedtech.musictheorymaster.model.StudioHubCatalog.StudioTabTarget.TOOLS -> navigateToTab(CadenceDestination.Tools)
                         }
                     },
+                    pendingMasterScrollTarget = pendingMasterScrollTarget,
+                    pendingMasterScrollNonce = pendingMasterScrollNonce,
+                    onConsumeMasterScrollTarget = { pendingMasterScrollTarget = null },
                 )
             }
                         }

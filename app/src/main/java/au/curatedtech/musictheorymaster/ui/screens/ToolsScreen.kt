@@ -31,6 +31,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -234,9 +237,33 @@ fun ToolsScreen(
     onClearMockExamScores: () -> Unit = {},
     onClearCustomDecks: () -> Unit = {},
     onNavigateToStudioTab: (StudioHubCatalog.StudioTabTarget) -> Unit = {},
+    pendingMasterScrollTarget: MasterSearchCatalog.MasterJumpTarget? = null,
+    pendingMasterScrollNonce: Int = 0,
+    onConsumeMasterScrollTarget: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
+    val scrollState = rememberScrollState()
+    val sectionYOffsets = remember { mutableMapOf<MasterSearchCatalog.MasterJumpTarget, Int>() }
+
+    LaunchedEffect(pendingMasterScrollTarget, pendingMasterScrollNonce) {
+        val target = pendingMasterScrollTarget ?: return@LaunchedEffect
+        if (!target.isToolsTarget) return@LaunchedEffect
+        if (target == MasterSearchCatalog.MasterJumpTarget.TAB_TOOLS) {
+            scrollState.animateScrollTo(0)
+            onConsumeMasterScrollTarget()
+            return@LaunchedEffect
+        }
+        var y: Int? = sectionYOffsets[target]
+        var attempts = 0
+        while (y == null && attempts < 12) {
+            kotlinx.coroutines.delay(40)
+            y = sectionYOffsets[target]
+            attempts++
+        }
+        y?.let { scrollState.animateScrollTo(it.coerceAtLeast(0)) }
+        onConsumeMasterScrollTarget()
+    }
     val view = LocalView.current
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -577,7 +604,7 @@ fun ToolsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(CadenceCanvasBase)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -1351,7 +1378,11 @@ fun ToolsScreen(
         )
 
         // 3c. Synth Voice & ADSR Timbre Card
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_SOUND_VOICE] = it.positionInParent().y.toInt()
+            },
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1564,7 +1595,11 @@ fun ToolsScreen(
         }
 
         // 3e. Keybed & Staff Preferences Card
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_CLEF_LABELS] = it.positionInParent().y.toInt()
+            },
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1804,7 +1839,11 @@ fun ToolsScreen(
                 capoFret = effectiveCapo,
             )
         }
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_FRETBOARD] = it.positionInParent().y.toInt()
+            },
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1997,7 +2036,12 @@ fun ToolsScreen(
         }
 
         // 5. Practice Metronome Card
-        CadenceCard(borderColor = if (metronomeRunning) CadenceSecondary.copy(alpha = 0.45f) else CadenceCardBorder) {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_METRONOME] = it.positionInParent().y.toInt()
+            },
+            borderColor = if (metronomeRunning) CadenceSecondary.copy(alpha = 0.45f) else CadenceCardBorder,
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2248,7 +2292,12 @@ fun ToolsScreen(
         // 5b. Sustained Practice Drone & Concert Pitch Reference (A4 = 415–444 Hz)
         val dronePitchNames = listOf("C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")
         val droneRootLabel = dronePitchNames.getOrElse(((droneRootPitchClass % 12) + 12) % 12) { "C" }
-        CadenceCard(borderColor = if (droneRunning) CadenceAmberGold.copy(alpha = 0.5f) else CadenceCardBorder) {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_DRONE_A4] = it.positionInParent().y.toInt()
+            },
+            borderColor = if (droneRunning) CadenceAmberGold.copy(alpha = 0.5f) else CadenceCardBorder,
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2528,6 +2577,9 @@ fun ToolsScreen(
 
         // 6. Offline USB MIDI Keyboard Card
         CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_MIDI] = it.positionInParent().y.toInt()
+            },
             borderColor = if (midiState.isListening) CadenceEmerald.copy(alpha = 0.45f) else CadenceCardBorder,
         ) {
             Row(
@@ -2594,7 +2646,11 @@ fun ToolsScreen(
         }
 
         // 6b. Appearance & Accessibility Theme Card
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_THEME_A11Y] = it.positionInParent().y.toInt()
+            },
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -2926,16 +2982,28 @@ fun ToolsScreen(
         )
 
         // 6ao. First 50 of 400-Feature Roadmap (Features 305–354 -> 354/400)
-        First50ExpansionStudioCards(
-            onPlayChord = onPlayChord,
-            onPlayScaleFormula = onPlayScaleFormula,
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned {
+                    sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_ROADMAP_400] = it.positionInParent().y.toInt()
+                },
+        ) {
+            First50ExpansionStudioCards(
+                onPlayChord = onPlayChord,
+                onPlayScaleFormula = onPlayScaleFormula,
+            )
+        }
 
         // 6ap. Final 46 of 400-Feature Roadmap (Features 355–400 -> 400/400 Milestone)
         Final46ExpansionStudioCards()
 
         // 7. Zero-Permission Local Progress Backup & Safety Card
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_BACKUP_PRIVACY] = it.positionInParent().y.toInt()
+            },
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -3345,20 +3413,28 @@ fun ToolsScreen(
         )
 
         // 7e. Multi-Profile Local Studio Switcher
-        StudioProfilesCard(
-            profiles = studioProfiles,
-            onCreateStudioProfile = onCreateStudioProfile,
-            onSwitchStudioProfile = onSwitchStudioProfile,
-            onDeleteStudioProfile = { profileId ->
-                if (studioPinStatus.isEnabled) {
-                    pinGateEntry = ""
-                    pinGateError = null
-                    pendingPinChallenge = "delete_profile:$profileId"
-                } else {
-                    onDeleteStudioProfile(profileId)
-                }
-            },
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned {
+                    sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_PROFILES_PIN] = it.positionInParent().y.toInt()
+                },
+        ) {
+            StudioProfilesCard(
+                profiles = studioProfiles,
+                onCreateStudioProfile = onCreateStudioProfile,
+                onSwitchStudioProfile = onSwitchStudioProfile,
+                onDeleteStudioProfile = { profileId ->
+                    if (studioPinStatus.isEnabled) {
+                        pinGateEntry = ""
+                        pinGateError = null
+                        pendingPinChallenge = "delete_profile:$profileId"
+                    } else {
+                        onDeleteStudioProfile(profileId)
+                    }
+                },
+            )
+        }
 
         // 7f. Studio PIN Lock & Tamper-Evident Audit Log
         StudioPinAuditCard(
@@ -3454,7 +3530,11 @@ fun ToolsScreen(
         )
 
         // 8. About, Privacy Policy & Open-Source Font Licenses Card
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.TOOLS_LICENSES] = it.positionInParent().y.toInt()
+            },
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

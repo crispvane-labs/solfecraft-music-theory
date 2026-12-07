@@ -21,6 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
@@ -119,9 +123,33 @@ fun HarmonyScreen(
     onPlayErrorTone: () -> Unit = {},
     onRecordDrillXpBonus: (Int) -> Unit = {},
     onRecordEarWeakSpot: (String, String, String, Boolean) -> Unit = { _, _, _, _ -> },
+    pendingMasterScrollTarget: MasterSearchCatalog.MasterJumpTarget? = null,
+    pendingMasterScrollNonce: Int = 0,
+    onConsumeMasterScrollTarget: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberCadenceHaptics()
+    val scrollState = rememberScrollState()
+    val sectionYOffsets = remember { mutableMapOf<MasterSearchCatalog.MasterJumpTarget, Int>() }
+
+    LaunchedEffect(pendingMasterScrollTarget, pendingMasterScrollNonce) {
+        val target = pendingMasterScrollTarget ?: return@LaunchedEffect
+        if (!target.isHarmonyTarget) return@LaunchedEffect
+        if (target == MasterSearchCatalog.MasterJumpTarget.TAB_HARMONY) {
+            scrollState.animateScrollTo(0)
+            onConsumeMasterScrollTarget()
+            return@LaunchedEffect
+        }
+        var y: Int? = sectionYOffsets[target]
+        var attempts = 0
+        while (y == null && attempts < 12) {
+            kotlinx.coroutines.delay(40)
+            y = sectionYOffsets[target]
+            attempts++
+        }
+        y?.let { scrollState.animateScrollTo(it.coerceAtLeast(0)) }
+        onConsumeMasterScrollTarget()
+    }
     var deckMode by remember { mutableStateOf(EarDeckMode.Triads) }
     val deck = MusicTheoryCatalog.earQuizDeckFor(deckMode)
 
@@ -144,7 +172,7 @@ fun HarmonyScreen(
         modifier = modifier
             .fillMaxSize()
             .background(CadenceCanvasBase)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -658,7 +686,11 @@ fun HarmonyScreen(
         }
 
         // 4. Voicing Architecture Card
-        CadenceCard {
+        CadenceCard(
+            modifier = Modifier.onGloballyPositioned {
+                sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.HARMONY_CHORDS] = it.positionInParent().y.toInt()
+            },
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -866,12 +898,20 @@ fun HarmonyScreen(
         }
 
         // Phase 1: Functional Cadence + Drone Ear & Riemannian Funktionstheorie Explorer
-        FunctionalDroneEarCard(
-            onPlayEarSequence = onPlayEarSequence,
-            onPlayCadence = onPlayCadence,
-            onPlaySuccessChime = onPlaySuccessChime,
-            onRecordXpBonus = onRecordDrillXpBonus,
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned {
+                    sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.HARMONY_CADENCES] = it.positionInParent().y.toInt()
+                },
+        ) {
+            FunctionalDroneEarCard(
+                onPlayEarSequence = onPlayEarSequence,
+                onPlayCadence = onPlayCadence,
+                onPlaySuccessChime = onPlaySuccessChime,
+                onRecordXpBonus = onRecordDrillXpBonus,
+            )
+        }
         RiemannianFunctionCard(
             onPlayCadence = onPlayCadence,
         )
@@ -917,9 +957,17 @@ fun HarmonyScreen(
         )
 
         // Phase 7: Blogger/AdSense Semantic Lesson HTML & Historical Temperament Continuo Lab
-        BloggerLessonHtmlExporterCard(
-            onPlayCadence = onPlayCadence,
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned {
+                    sectionYOffsets[MasterSearchCatalog.MasterJumpTarget.HARMONY_BLOG_WCAG] = it.positionInParent().y.toInt()
+                },
+        ) {
+            BloggerLessonHtmlExporterCard(
+                onPlayCadence = onPlayCadence,
+            )
+        }
         HistoricalTemperamentContinuoCard(
             onPlayCadence = onPlayCadence,
         )
