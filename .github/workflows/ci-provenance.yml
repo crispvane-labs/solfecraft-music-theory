@@ -23,7 +23,7 @@ jobs:
   verify-build-and-provenance:
     name: Zero-PII Gate, 6-Runtime Parity, Release Build & SLSA v1.0 Provenance
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository (full history for zero-PII audit)
@@ -141,12 +141,11 @@ jobs:
           python3 platforms/generate_sbom.py
           git diff --exit-code sbom.cdx.json
 
-      - name: Run Android 162 unit suites, Lint, Release AAB/APK & 6-runtime parity
+      - name: Run Android 197 unit suites, Lint, Release AAB/APK & 6-runtime parity
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest lintDebug --no-daemon --max-workers=2
-          ./gradlew bundleRelease assembleRelease --no-daemon --max-workers=2
+          ./gradlew testDebugUnitTest lintDebug bundleRelease assembleRelease --no-daemon --max-workers=2
           python3 platforms/verify_all_platforms.py
 
       - name: Audit 16 KB ELF64 alignment on Release AAB and APK
