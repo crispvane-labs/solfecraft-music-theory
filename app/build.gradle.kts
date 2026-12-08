@@ -28,7 +28,7 @@ android {
         applicationId = customAppId.ifEmpty { "org.solfecraft.musictheory" }
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0.0"
 
         buildConfigField("String", "STORE_PRIVACY_POLICY_URL", "\"$storePrivacyPolicyUrl\"")
@@ -68,6 +68,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
