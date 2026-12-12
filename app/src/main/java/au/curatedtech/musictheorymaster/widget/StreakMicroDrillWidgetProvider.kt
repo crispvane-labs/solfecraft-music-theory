@@ -66,6 +66,7 @@ class StreakMicroDrillWidgetProvider : AppWidgetProvider() {
             progress: UserProgress,
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_streak_micro_drill)
+            views.setTextViewText(R.id.widget_brand_text, context.getString(R.string.widget_brand_name))
             views.setTextViewText(R.id.widget_streak_text, "${progress.streakDays}d Streak")
             views.setTextViewText(
                 R.id.widget_xp_text,
