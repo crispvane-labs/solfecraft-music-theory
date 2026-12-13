@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var widgetTargetState by mutableStateOf<WidgetDeepLinkTarget?>(null)
+    private var widgetPinKeyState by mutableStateOf<String?>(null)
     private var widgetNonceState by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MusicTheoryMasterApp(
                 initialWidgetTarget = widgetTargetState,
+                initialWidgetPinKey = widgetPinKeyState,
                 widgetTargetNonce = widgetNonceState,
             )
         }
@@ -55,8 +57,13 @@ class MainActivity : ComponentActivity() {
         val parsed = WidgetDeepLinkTarget.parseOrNull(
             incoming?.getStringExtra(WidgetDeepLinkTarget.EXTRA_WIDGET_TARGET),
         ) ?: return
+        val parsedPinKey = WidgetDeepLinkTarget.parsePinKeyOrNull(
+            incoming?.getStringExtra(WidgetDeepLinkTarget.EXTRA_WIDGET_PIN_KEY),
+        )
         widgetTargetState = parsed
+        widgetPinKeyState = parsedPinKey
         widgetNonceState += 1
         incoming?.removeExtra(WidgetDeepLinkTarget.EXTRA_WIDGET_TARGET)
+        incoming?.removeExtra(WidgetDeepLinkTarget.EXTRA_WIDGET_PIN_KEY)
     }
 }

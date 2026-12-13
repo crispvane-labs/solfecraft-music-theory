@@ -9,4 +9,12 @@
     <string name="widget_review_ready">Daily practice ready</string>
     <string name="widget_btn_speed_drill">Speed Drill</string>
     <string name="widget_btn_rhythm_lab">Rhythm Lab</string>
+    <string name="widget_pinned_tools_name">Solfecraft • Pinned Tools &amp; Search</string>
+    <string name="widget_pinned_tools_description">Solfecraft one-tap launcher for your starred Pinned Tools and Master Search.</string>
+    <string name="widget_pinned_search_cta">Search Solfecraft…</string>
+    <string name="widget_pinned_default_status">Tap Pin in app</string>
+    <string name="widget_pinned_slot_1_default">Circle of 5ths</string>
+    <string name="widget_pinned_slot_2_default">Harmony Lab</string>
+    <string name="widget_pinned_slot_3_default">Speed Reader</string>
+    <string name="widget_pinned_slot_fallback">Search</string>
 </resources>

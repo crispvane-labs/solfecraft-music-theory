@@ -103,6 +103,7 @@ import java.util.Locale
 fun MusicTheoryMasterApp(
     viewModel: MusicTheoryViewModel = viewModel(),
     initialWidgetTarget: WidgetDeepLinkTarget? = null,
+    initialWidgetPinKey: String? = null,
     widgetTargetNonce: Int = 0,
     modifier: Modifier = Modifier,
 ) {
@@ -243,6 +244,7 @@ fun MusicTheoryMasterApp(
             onClearCustomDecks = viewModel::clearCustomDecks,
             onTogglePinnedFeature = viewModel::togglePinnedFeature,
             initialWidgetTarget = initialWidgetTarget,
+            initialWidgetPinKey = initialWidgetPinKey,
             widgetTargetNonce = widgetTargetNonce,
             modifier = modifier,
         )
@@ -351,6 +353,7 @@ fun MusicTheoryMasterScaffold(
     onClearCustomDecks: () -> Unit = {},
     onTogglePinnedFeature: (String) -> Unit = {},
     initialWidgetTarget: WidgetDeepLinkTarget? = null,
+    initialWidgetPinKey: String? = null,
     widgetTargetNonce: Int = 0,
     modifier: Modifier = Modifier,
 ) {
@@ -368,33 +371,6 @@ fun MusicTheoryMasterScaffold(
             }
             launchSingleTop = true
             restoreState = true
-        }
-    }
-
-    LaunchedEffect(initialWidgetTarget, widgetTargetNonce) {
-        when (initialWidgetTarget) {
-            null -> Unit
-            WidgetDeepLinkTarget.Path -> navigateToTab(CadenceDestination.Path)
-            WidgetDeepLinkTarget.SpeedReader -> {
-                onOpenSpeedReader()
-                navigateToTab(CadenceDestination.Lesson)
-            }
-            WidgetDeepLinkTarget.RhythmDrill -> {
-                onOpenRhythmDrill()
-                navigateToTab(CadenceDestination.Lesson)
-            }
-            WidgetDeepLinkTarget.SatbLab -> {
-                onSelectLessonMode(LessonTabMode.SatbLab)
-                navigateToTab(CadenceDestination.Lesson)
-            }
-            WidgetDeepLinkTarget.AnalysisLab -> {
-                onSelectLessonMode(LessonTabMode.AnalysisLab)
-                navigateToTab(CadenceDestination.Lesson)
-            }
-            WidgetDeepLinkTarget.CustomDecks -> {
-                onSelectLessonMode(LessonTabMode.CustomDecks)
-                navigateToTab(CadenceDestination.Lesson)
-            }
         }
     }
 
@@ -420,6 +396,42 @@ fun MusicTheoryMasterScaffold(
             MasterSearchCatalog.JumpTab.HARMONY -> navigateToTab(CadenceDestination.Harmony)
             MasterSearchCatalog.JumpTab.TOOLS -> navigateToTab(CadenceDestination.Tools)
             MasterSearchCatalog.JumpTab.SEARCH -> navigateToTab(CadenceDestination.Search)
+        }
+    }
+
+    LaunchedEffect(initialWidgetTarget, initialWidgetPinKey, widgetTargetNonce) {
+        when (initialWidgetTarget) {
+            null -> Unit
+            WidgetDeepLinkTarget.Path -> navigateToTab(CadenceDestination.Path)
+            WidgetDeepLinkTarget.SpeedReader -> {
+                onOpenSpeedReader()
+                navigateToTab(CadenceDestination.Lesson)
+            }
+            WidgetDeepLinkTarget.RhythmDrill -> {
+                onOpenRhythmDrill()
+                navigateToTab(CadenceDestination.Lesson)
+            }
+            WidgetDeepLinkTarget.SatbLab -> {
+                onSelectLessonMode(LessonTabMode.SatbLab)
+                navigateToTab(CadenceDestination.Lesson)
+            }
+            WidgetDeepLinkTarget.AnalysisLab -> {
+                onSelectLessonMode(LessonTabMode.AnalysisLab)
+                navigateToTab(CadenceDestination.Lesson)
+            }
+            WidgetDeepLinkTarget.CustomDecks -> {
+                onSelectLessonMode(LessonTabMode.CustomDecks)
+                navigateToTab(CadenceDestination.Lesson)
+            }
+            WidgetDeepLinkTarget.Search -> navigateToTab(CadenceDestination.Search)
+            WidgetDeepLinkTarget.PinnedFeature -> {
+                val resolved = initialWidgetPinKey?.let(MasterSearchCatalog::resolvePinnedItem)
+                if (resolved != null) {
+                    handleMasterJump(resolved.command)
+                } else {
+                    navigateToTab(CadenceDestination.Search)
+                }
+            }
         }
     }
 

@@ -25,6 +25,7 @@ import au.curatedtech.musictheorymaster.model.ProgressionBuilderEngine
 import au.curatedtech.musictheorymaster.model.ProgressionSlot
 import au.curatedtech.musictheorymaster.model.StaffClefMode
 import au.curatedtech.musictheorymaster.ui.theme.AppThemeMode
+import au.curatedtech.musictheorymaster.widget.PinnedToolsLauncherWidgetProvider
 import au.curatedtech.musictheorymaster.widget.StreakMicroDrillWidgetProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -830,6 +831,7 @@ class ProgressRepository(
             appendAuditToPrefs(prefs, category = "BACKUP", summary = "Progress backup imported")
         }
         StreakMicroDrillWidgetProvider.requestUpdate(context)
+        PinnedToolsLauncherWidgetProvider.requestUpdate(context)
         return result
     }
 
@@ -1059,6 +1061,7 @@ class ProgressRepository(
             val updated = PinnedFeaturesCodec.toggle(current, clean)
             prefs[Keys.PINNED_FEATURE_IDS] = PinnedFeaturesCodec.encode(updated)
         }
+        PinnedToolsLauncherWidgetProvider.requestUpdate(context)
     }
 }
 
