@@ -90,3 +90,9 @@ python3 platforms/generate_sbom.py
 - **Privacy Policy:** [PRIVACY.md](./PRIVACY.md)
 - **Security & Vulnerability Disclosure:** [SECURITY.md](./SECURITY.md)
 - **Third-Party Notices, Lockfile & SBOM:** [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md), [app/gradle.lockfile](./app/gradle.lockfile) & [sbom.cdx.json](./sbom.cdx.json)
+
+## Official Website & Legal Documentation
+
+- **Official Website:** [https://www.crispvanelabs.com/](https://www.crispvanelabs.com/)
+- **Privacy Policy:** [https://www.crispvanelabs.com/solfecraft-privacy](https://www.crispvanelabs.com/solfecraft-privacy)
+- **Terms of Service:** [https://www.crispvanelabs.com/solfecraft-terms](https://www.crispvanelabs.com/solfecraft-terms)

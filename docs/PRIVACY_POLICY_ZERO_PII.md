@@ -49,3 +49,9 @@ This zero-PII offline design aligns with:
 ## 6. Privacy Inquiries
 
 For platform store submissions (such as Google Play Console), official developer privacy contact details are maintained directly in the verified store developer profile (`<Play Console Verified Developer Contact>`).
+
+## Official Website & Legal Documentation
+
+- **Official Website:** [https://www.crispvanelabs.com/](https://www.crispvanelabs.com/)
+- **Privacy Policy:** [https://www.crispvanelabs.com/solfecraft-privacy](https://www.crispvanelabs.com/solfecraft-privacy)
+- **Terms of Service:** [https://www.crispvanelabs.com/solfecraft-terms](https://www.crispvanelabs.com/solfecraft-terms)

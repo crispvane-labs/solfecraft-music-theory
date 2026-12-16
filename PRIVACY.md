@@ -45,3 +45,9 @@ Designed in compliance with the **Australian Privacy Act 1988 (Cth)**, the **Aus
 ## 5. Statutory Consumer Guarantees
 
 Nothing in this Privacy Policy excludes, restricts, or modifies any non-excludable statutory consumer guarantee or right under applicable law, including the **Australian Consumer Law** (*Competition and Consumer Act 2010 (Cth)*).
+
+## Official Website & Legal Documentation
+
+- **Official Website:** [https://www.crispvanelabs.com/](https://www.crispvanelabs.com/)
+- **Privacy Policy:** [https://www.crispvanelabs.com/solfecraft-privacy](https://www.crispvanelabs.com/solfecraft-privacy)
+- **Terms of Service:** [https://www.crispvanelabs.com/solfecraft-terms](https://www.crispvanelabs.com/solfecraft-terms)
