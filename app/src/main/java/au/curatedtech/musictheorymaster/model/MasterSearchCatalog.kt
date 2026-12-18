@@ -781,6 +781,14 @@ object MasterSearchCatalog {
             priorityBoost = 4,
         )
         list += MasterSearchItem(
+            id = "setting-shortcut-keys",
+            title = "Settings: Shortcut Keys Customizer",
+            subtitle = "Assign, change, or clear keyboard shortcuts for all app elements (A–Z; default none assigned)",
+            command = MasterJumpCommand(tab = JumpTab.TOOLS, badge = "Tools • Setting", anchorId = "tools:ShortcutKeysSettingsCard"),
+            keywords = listOf("shortcut", "shortcut keys", "shortcuts", "keyboard", "keybindings", "hotkeys", "help", "settings", "remap", "custom keys"),
+            priorityBoost = 5,
+        )
+        list += MasterSearchItem(
             id = "setting-about-privacy-policy-licenses",
             title = "About Solfecraft, Privacy Policy & Open-Source Font Licenses",
             subtitle = "Read full offline Privacy Policy, version info, and SIL OFL / Apache-2.0 / CC0 attributions",

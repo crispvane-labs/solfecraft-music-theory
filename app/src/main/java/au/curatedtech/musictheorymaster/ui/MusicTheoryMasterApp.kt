@@ -22,10 +22,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.runtime.Composable
@@ -74,10 +71,13 @@ import au.curatedtech.musictheorymaster.model.KeyLabelMode
 import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
 import au.curatedtech.musictheorymaster.model.MusicTheoryCatalog
 import au.curatedtech.musictheorymaster.model.ProgressionSlot
+import au.curatedtech.musictheorymaster.model.ShortcutAction
+import au.curatedtech.musictheorymaster.model.ShortcutKeysEngine
 import au.curatedtech.musictheorymaster.model.StaffClefMode
 import au.curatedtech.musictheorymaster.navigation.CadenceDestination
 import au.curatedtech.musictheorymaster.ui.components.CadenceTopBar
 import au.curatedtech.musictheorymaster.ui.components.FeaturePinController
+import au.curatedtech.musictheorymaster.ui.components.HelpShortcutKeysDialog
 import au.curatedtech.musictheorymaster.ui.components.LocalFeaturePinController
 import au.curatedtech.musictheorymaster.ui.components.LocalHapticsEnabled
 import au.curatedtech.musictheorymaster.ui.screens.HarmonyScreen
@@ -243,6 +243,8 @@ fun MusicTheoryMasterApp(
             onClearMockExamScores = viewModel::clearMockExamScores,
             onClearCustomDecks = viewModel::clearCustomDecks,
             onTogglePinnedFeature = viewModel::togglePinnedFeature,
+            onSetShortcutKeyBinding = viewModel::setShortcutKeyBinding,
+            onClearAllShortcutKeyBindings = viewModel::clearAllShortcutKeyBindings,
             initialWidgetTarget = initialWidgetTarget,
             initialWidgetPinKey = initialWidgetPinKey,
             widgetTargetNonce = widgetTargetNonce,
@@ -352,6 +354,8 @@ fun MusicTheoryMasterScaffold(
     onClearMockExamScores: () -> Unit = {},
     onClearCustomDecks: () -> Unit = {},
     onTogglePinnedFeature: (String) -> Unit = {},
+    onSetShortcutKeyBinding: (String, String?) -> Unit = { _, _ -> },
+    onClearAllShortcutKeyBindings: () -> Unit = {},
     initialWidgetTarget: WidgetDeepLinkTarget? = null,
     initialWidgetPinKey: String? = null,
     widgetTargetNonce: Int = 0,
@@ -363,6 +367,7 @@ fun MusicTheoryMasterScaffold(
     val xpFormatted = NumberFormat.getNumberInstance(Locale.US).format(progress.xpTotal)
     var pendingMasterJump by remember { mutableStateOf<MasterSearchCatalog.MasterJumpCommand?>(null) }
     var pendingMasterJumpNonce by remember { mutableIntStateOf(0) }
+    var showShortcutKeysHelpDialog by remember { mutableStateOf(false) }
 
     val navigateToTab: (CadenceDestination) -> Unit = { target ->
         navController.navigate(target.route) {
@@ -452,34 +457,135 @@ fun MusicTheoryMasterScaffold(
                 .background(CadenceCanvasBase)
                 .onPreviewKeyEvent { keyEvent ->
                     if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when {
-                        keyEvent.key == Key.Escape -> {
+                    if (showShortcutKeysHelpDialog || progress.shortcutKeyBindings.isEmpty()) {
+                        return@onPreviewKeyEvent false
+                    }
+                    val combo = ShortcutKeysEngine.formatKeyEvent(keyEvent) ?: return@onPreviewKeyEvent false
+                    val action = ShortcutKeysEngine.matchAction(progress.shortcutKeyBindings, combo)
+                        ?: return@onPreviewKeyEvent false
+                    when (action) {
+                        ShortcutAction.ANALYSIS_LAB -> {
+                            onSelectLessonMode(LessonTabMode.AnalysisLab)
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.CIRCLE_OF_FIFTHS -> {
+                            handleMasterJump(
+                                MasterSearchCatalog.MasterJumpCommand(
+                                    tab = MasterSearchCatalog.JumpTab.TOOLS,
+                                    anchorId = "tools:circle_of_fifths",
+                                ),
+                            )
+                            true
+                        }
+                        ShortcutAction.CONCERT_A4_TONE -> {
+                            onPlayConcertA4Reference()
+                            true
+                        }
+                        ShortcutAction.CUSTOM_DECKS -> {
+                            onSelectLessonMode(LessonTabMode.CustomDecks)
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.DIATONIC_CHORDS -> {
+                            handleMasterJump(
+                                MasterSearchCatalog.MasterJumpCommand(
+                                    tab = MasterSearchCatalog.JumpTab.TOOLS,
+                                    anchorId = "tools:diatonic_chords",
+                                ),
+                            )
+                            true
+                        }
+                        ShortcutAction.GUIDED_LESSONS -> {
+                            onSelectLessonMode(LessonTabMode.GuidedLesson)
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.HARMONY_TAB -> {
+                            navigateToTab(CadenceDestination.Harmony)
+                            true
+                        }
+                        ShortcutAction.HELP_SHORTCUT_KEYS -> {
+                            showShortcutKeysHelpDialog = true
+                            true
+                        }
+                        ShortcutAction.KEY_SIGNATURE_DRILL -> {
+                            onOpenKeySignatureDrill()
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.LESSON_TAB -> {
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.MASTER_SEARCH_TAB -> {
+                            navigateToTab(CadenceDestination.Search)
+                            true
+                        }
+                        ShortcutAction.METRONOME_TOGGLE -> {
+                            onToggleMetronome()
+                            true
+                        }
+                        ShortcutAction.METRONOME_TAP_TEMPO -> {
+                            onTapTempo()
+                            true
+                        }
+                        ShortcutAction.MOCK_EXAM -> {
+                            onOpenMockExam()
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.PATH_TAB -> {
+                            navigateToTab(CadenceDestination.Path)
+                            true
+                        }
+                        ShortcutAction.RHYTHM_DRILL -> {
+                            onOpenRhythmDrill()
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.SATB_LAB -> {
+                            onSelectLessonMode(LessonTabMode.SatbLab)
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.SETTINGS_SHORTCUT_KEYS -> {
+                            handleMasterJump(
+                                MasterSearchCatalog.MasterJumpCommand(
+                                    tab = MasterSearchCatalog.JumpTab.TOOLS,
+                                    anchorId = "tools:ShortcutKeysSettingsCard",
+                                ),
+                            )
+                            true
+                        }
+                        ShortcutAction.SOUND_MUTE_TOGGLE -> {
+                            onToggleSound()
+                            true
+                        }
+                        ShortcutAction.SPEED_READER -> {
+                            onOpenSpeedReader()
+                            navigateToTab(CadenceDestination.Lesson)
+                            true
+                        }
+                        ShortcutAction.STOP_ALL_AUDIO -> {
                             val hadActiveAudio = droneRunning || metronomeRunning
                             if (droneRunning) onToggleDrone()
                             if (metronomeRunning) onToggleMetronome()
                             hadActiveAudio
                         }
-                        keyEvent.isAltPressed && keyEvent.key == Key.One -> {
-                            navigateToTab(CadenceDestination.Path)
+                        ShortcutAction.TONIC_DRONE_TOGGLE -> {
+                            onToggleDrone()
                             true
                         }
-                        keyEvent.isAltPressed && keyEvent.key == Key.Two -> {
-                            navigateToTab(CadenceDestination.Lesson)
-                            true
-                        }
-                        keyEvent.isAltPressed && keyEvent.key == Key.Three -> {
-                            navigateToTab(CadenceDestination.Harmony)
-                            true
-                        }
-                        keyEvent.isAltPressed && keyEvent.key == Key.Four -> {
+                        ShortcutAction.TOOLS_SETTINGS_TAB -> {
                             navigateToTab(CadenceDestination.Tools)
                             true
                         }
-                        keyEvent.isAltPressed && keyEvent.key == Key.Five -> {
-                            navigateToTab(CadenceDestination.Search)
+                        ShortcutAction.WEAK_SPOT_REVIEW -> {
+                            onOpenWeakSpotReview()
+                            navigateToTab(CadenceDestination.Lesson)
                             true
                         }
-                        else -> false
                     }
                 },
         ) {
@@ -492,6 +598,15 @@ fun MusicTheoryMasterScaffold(
                         streakLabel = "${progress.streakDays}d",
                         xpLabel = xpFormatted,
                         initials = progress.learnerInitials,
+                        onOpenShortcutKeysHelp = { showShortcutKeysHelpDialog = true },
+                        onOpenShortcutKeysSettings = {
+                            handleMasterJump(
+                                MasterSearchCatalog.MasterJumpCommand(
+                                    tab = MasterSearchCatalog.JumpTab.TOOLS,
+                                    anchorId = "tools:ShortcutKeysSettingsCard",
+                                ),
+                            )
+                        },
                     )
                 },
                 bottomBar = {
@@ -805,6 +920,8 @@ fun MusicTheoryMasterScaffold(
                     onClearWeakSpots = onClearWeakSpots,
                     onClearMockExamScores = onClearMockExamScores,
                     onClearCustomDecks = onClearCustomDecks,
+                    onSetShortcutKeyBinding = onSetShortcutKeyBinding,
+                    onClearAllShortcutKeyBindings = onClearAllShortcutKeyBindings,
                     onNavigateToStudioTab = { tab ->
                         when (tab) {
                             au.curatedtech.musictheorymaster.model.StudioHubCatalog.StudioTabTarget.LESSON -> navigateToTab(CadenceDestination.Lesson)
@@ -828,6 +945,21 @@ fun MusicTheoryMasterScaffold(
                         }
                     }
                 }
+            }
+
+            if (showShortcutKeysHelpDialog) {
+                HelpShortcutKeysDialog(
+                    bindings = progress.shortcutKeyBindings,
+                    onDismiss = { showShortcutKeysHelpDialog = false },
+                    onOpenSettings = {
+                        handleMasterJump(
+                            MasterSearchCatalog.MasterJumpCommand(
+                                tab = MasterSearchCatalog.JumpTab.TOOLS,
+                                anchorId = "tools:ShortcutKeysSettingsCard",
+                            ),
+                        )
+                    },
+                )
             }
         }
     }

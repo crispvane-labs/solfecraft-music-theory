@@ -36,6 +36,7 @@ import au.curatedtech.musictheorymaster.model.MasterSearchCatalog
 import au.curatedtech.musictheorymaster.ui.components.LocalMasterSearchAnchorRegistry
 import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchor
 import au.curatedtech.musictheorymaster.ui.components.MasterSearchAnchorRegistry
+import au.curatedtech.musictheorymaster.ui.components.SettingsShortcutKeysCard
 import au.curatedtech.musictheorymaster.ui.components.masterSearchAnchor
 import au.curatedtech.musictheorymaster.ui.components.masterSearchScrollContainer
 import androidx.compose.material.icons.Icons
@@ -240,6 +241,8 @@ fun ToolsScreen(
     onClearWeakSpots: () -> Unit = {},
     onClearMockExamScores: () -> Unit = {},
     onClearCustomDecks: () -> Unit = {},
+    onSetShortcutKeyBinding: (String, String?) -> Unit = { _, _ -> },
+    onClearAllShortcutKeyBindings: () -> Unit = {},
     onNavigateToStudioTab: (StudioHubCatalog.StudioTabTarget) -> Unit = {},
     pendingMasterJump: MasterSearchCatalog.MasterJumpCommand? = null,
     pendingMasterJumpNonce: Int = 0,
@@ -1618,6 +1621,15 @@ fun ToolsScreen(
                 )
             }
         }
+        }
+
+        // 3d-bis. Shortcut Keys Customizer Card (Settings)
+        MasterSearchAnchor("tools:ShortcutKeysSettingsCard") {
+            SettingsShortcutKeysCard(
+                bindings = progress.shortcutKeyBindings,
+                onSetBinding = onSetShortcutKeyBinding,
+                onClearAll = onClearAllShortcutKeyBindings,
+            )
         }
 
         // 3e. Keybed & Staff Preferences Card

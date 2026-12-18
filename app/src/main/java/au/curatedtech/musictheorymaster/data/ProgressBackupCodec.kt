@@ -9,6 +9,7 @@ import au.curatedtech.musictheorymaster.model.MockExamScorer
 import au.curatedtech.musictheorymaster.model.MusicTheoryCatalog
 import au.curatedtech.musictheorymaster.model.ProgressionBuilderEngine
 import au.curatedtech.musictheorymaster.model.RhythmDrillCatalog
+import au.curatedtech.musictheorymaster.model.ShortcutKeysEngine
 import au.curatedtech.musictheorymaster.model.StaffClefMode
 import au.curatedtech.musictheorymaster.ui.theme.AppThemeMode
 import java.io.ByteArrayOutputStream
@@ -126,6 +127,12 @@ object ProgressBackupCodec {
             sb,
             "pinnedFeatureIds",
             progress.pinnedFeatureIds.mapNotNull(PinnedFeaturesCodec::sanitizeId).distinct().take(500),
+            comma = true,
+        )
+        appendField(
+            sb,
+            "shortcutKeyBindings",
+            ShortcutKeysEngine.encode(progress.shortcutKeyBindings),
             comma = true,
         )
         appendField(sb, "themeModeId", AppThemeMode.byId(progress.themeModeId).id, comma = false)
@@ -290,6 +297,7 @@ object ProgressBackupCodec {
             ?.distinct()
             ?.take(500)
             ?: emptyList()
+        val shortcutKeyBindings = ShortcutKeysEngine.decode(strField("shortcutKeyBindings", ""))
 
         val progress = UserProgress(
             xpTotal = intField("xpTotal", 0, 0, 10_000_000),
@@ -338,6 +346,7 @@ object ProgressBackupCodec {
             concertA4Hz = intField("concertA4Hz", 440, 415, 444),
             themeModeId = AppThemeMode.byId(strField("themeModeId", AppThemeMode.MidnightDark.id)).id,
             pinnedFeatureIds = rawPinnedFeatureIds,
+            shortcutKeyBindings = shortcutKeyBindings,
         )
 
         return BackupImportResult.Success(

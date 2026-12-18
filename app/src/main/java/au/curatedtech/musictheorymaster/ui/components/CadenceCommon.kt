@@ -20,16 +20,26 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,8 +77,11 @@ fun CadenceTopBar(
     streakLabel: String = "14d",
     xpLabel: String = "1,280",
     initials: String = "AX",
+    onOpenShortcutKeysHelp: () -> Unit = {},
+    onOpenShortcutKeysSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    var helpMenuExpanded by remember { mutableStateOf(false) }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -133,6 +146,82 @@ fun CadenceTopBar(
                     text = xpLabel,
                     accent = CadenceSecondary,
                 )
+                Box {
+                    Surface(
+                        color = CadenceSurfaceContainerHigh,
+                        shape = RoundedCornerShape(999.dp),
+                        border = BorderStroke(1.dp, CadenceSecondary.copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable { helpMenuExpanded = true },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+                                contentDescription = "Help menu",
+                                tint = CadenceSecondary,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(
+                                text = "Help",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = CadenceOnSurface,
+                            )
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = helpMenuExpanded,
+                        onDismissRequest = { helpMenuExpanded = false },
+                        containerColor = CadenceSurfaceContainerHigh,
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "Shortcut Keys",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = CadenceOnSurface,
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Keyboard,
+                                    contentDescription = null,
+                                    tint = CadenceSecondary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick = {
+                                helpMenuExpanded = false
+                                onOpenShortcutKeysHelp()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "Customize Shortcut Keys",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = CadenceOnSurface,
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Tune,
+                                    contentDescription = null,
+                                    tint = CadencePrimary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick = {
+                                helpMenuExpanded = false
+                                onOpenShortcutKeysSettings()
+                            },
+                        )
+                    }
+                }
                 Box(
                     modifier = Modifier
                         .size(32.dp)

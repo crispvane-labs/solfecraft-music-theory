@@ -753,6 +753,18 @@ class MusicTheoryViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    fun setShortcutKeyBinding(actionId: String, rawCombo: String?) {
+        viewModelScope.launch {
+            repository.setShortcutKeyBinding(actionId = actionId, rawCombo = rawCombo)
+        }
+    }
+
+    fun clearAllShortcutKeyBindings() {
+        viewModelScope.launch {
+            repository.clearAllShortcutKeyBindings()
+        }
+    }
+
     override fun onCleared() {
         stopMetronome()
         stopDrone()

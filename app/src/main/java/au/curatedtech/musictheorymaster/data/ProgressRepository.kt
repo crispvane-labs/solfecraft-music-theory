@@ -23,6 +23,7 @@ import au.curatedtech.musictheorymaster.model.MockExamScorer
 import au.curatedtech.musictheorymaster.model.MusicTheoryCatalog
 import au.curatedtech.musictheorymaster.model.ProgressionBuilderEngine
 import au.curatedtech.musictheorymaster.model.ProgressionSlot
+import au.curatedtech.musictheorymaster.model.ShortcutKeysEngine
 import au.curatedtech.musictheorymaster.model.StaffClefMode
 import au.curatedtech.musictheorymaster.ui.theme.AppThemeMode
 import au.curatedtech.musictheorymaster.widget.PinnedToolsLauncherWidgetProvider
@@ -84,6 +85,7 @@ data class UserProgress(
     val concertA4Hz: Int = 440,
     val themeModeId: String = AppThemeMode.MidnightDark.id,
     val pinnedFeatureIds: List<String> = emptyList(),
+    val shortcutKeyBindings: Map<String, String> = ShortcutKeysEngine.DEFAULT_BINDINGS,
 ) {
     val pinnedFeatureIdSet: Set<String>
         get() = pinnedFeatureIds.toSet()
@@ -191,6 +193,7 @@ class ProgressRepository(
         val STUDIO_PIN_RECORD = stringPreferencesKey("studio_pin_v1")
         val SECURITY_AUDIT_LOG = stringPreferencesKey("security_audit_log_v1")
         val PINNED_FEATURE_IDS = stringPreferencesKey("pinned_feature_ids_v1")
+        val SHORTCUT_KEY_BINDINGS = stringPreferencesKey("shortcut_key_bindings_v1")
 
         fun lessonStepKey(lessonId: String) = intPreferencesKey("lesson_step_$lessonId")
         fun transposedStepKey(lessonId: String, keyId: String) = intPreferencesKey("lesson_step_${lessonId}_$keyId")
@@ -335,6 +338,7 @@ class ProgressRepository(
             concertA4Hz = (prefs[Keys.CONCERT_A4_HZ] ?: 440).coerceIn(415, 444),
             themeModeId = AppThemeMode.byId(prefs[Keys.THEME_MODE_ID] ?: AppThemeMode.MidnightDark.id).id,
             pinnedFeatureIds = PinnedFeaturesCodec.decode(prefs[Keys.PINNED_FEATURE_IDS]),
+            shortcutKeyBindings = ShortcutKeysEngine.decode(prefs[Keys.SHORTCUT_KEY_BINDINGS]),
         )
     }
 
@@ -785,6 +789,7 @@ class ProgressRepository(
         prefs[Keys.CONCERT_A4_HZ] = imported.concertA4Hz.coerceIn(415, 444)
         prefs[Keys.THEME_MODE_ID] = AppThemeMode.byId(imported.themeModeId).id
         prefs[Keys.PINNED_FEATURE_IDS] = PinnedFeaturesCodec.encode(imported.pinnedFeatureIds)
+        prefs[Keys.SHORTCUT_KEY_BINDINGS] = ShortcutKeysEngine.encode(imported.shortcutKeyBindings)
     }
 
     private fun appendAuditToPrefs(
@@ -1062,6 +1067,24 @@ class ProgressRepository(
             prefs[Keys.PINNED_FEATURE_IDS] = PinnedFeaturesCodec.encode(updated)
         }
         PinnedToolsLauncherWidgetProvider.requestUpdate(context)
+    }
+
+    suspend fun setShortcutKeyBinding(actionId: String, rawCombo: String?) {
+        dataStore.edit { prefs ->
+            val current = ShortcutKeysEngine.decode(prefs[Keys.SHORTCUT_KEY_BINDINGS])
+            val updated = ShortcutKeysEngine.assignBinding(
+                current = current,
+                actionId = actionId,
+                rawCombo = rawCombo,
+            )
+            prefs[Keys.SHORTCUT_KEY_BINDINGS] = ShortcutKeysEngine.encode(updated)
+        }
+    }
+
+    suspend fun clearAllShortcutKeyBindings() {
+        dataStore.edit { prefs ->
+            prefs.remove(Keys.SHORTCUT_KEY_BINDINGS)
+        }
     }
 }
 
